@@ -1,0 +1,49 @@
+{
+  "name": "magic-glyphs-mcp",
+  "version": "0.8.9",
+  "mcpName": "io.github.lewisjohnvillamor/magic-glyphs",
+  "description": "MCP server for Magic Glyphs: lets a coding assistant search the animated icon library, insert icons and pick or customise their sounds.",
+  "license": "MIT",
+  "author": {
+    "name": "Magic Glyphs",
+    "url": "https://magicglyphs.com"
+  },
+  "bin": {
+    "magic-glyphs-mcp": "index.js"
+  },
+  "files": [
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "magic-glyphs": "^0.8.13",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.0 || ^4.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "mcp server",
+    "model context protocol",
+    "icons",
+    "animated icons",
+    "claude",
+    "cursor",
+    "coding assistant",
+    "react icons",
+    "svg icons",
+    "sound effects"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lewisjohnvillamor/magicglyphs.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lewisjohnvillamor/magicglyphs/issues",
+    "email": "support@magicglyphs.com"
+  },
+  "homepage": "https://magicglyphs.com/docs/mcp/"
+}

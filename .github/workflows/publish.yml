@@ -18,7 +18,7 @@ name: Publish
 on:
   push:
     branches: [main]
-    paths: [package.json, jsr.json, rust/Cargo.toml, nuget/MagicGlyphs.Avalonia/src/MagicGlyphs.Avalonia.csproj]
+    paths: [package.json, jsr.json, rust/Cargo.toml, nuget/MagicGlyphs.Avalonia/src/MagicGlyphs.Avalonia.csproj, mcp-package/package.json]
   workflow_dispatch:
 
 permissions:
@@ -137,3 +137,27 @@ jobs:
       - name: Publish ${{ needs.version.outputs.v }}
         if: steps.have.outputs.skip != '1'
         run: dotnet nuget push ../out/*.nupkg --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+  # The MCP server package keeps its own version: it only changes when its README or dependencies do.
+  # One-time setup: npmjs.com -> magic-glyphs-mcp -> Settings -> Trusted Publisher -> GitHub Actions, workflow publish.yml
+  mcp:
+    needs: [version, npm]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp-package
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@latest
+      - id: have
+        name: Already on npm?
+        run: |
+          v=$(node -p "require('./package.json').version"); echo "v=$v" >> "$GITHUB_OUTPUT"
+          if npm view "magic-glyphs-mcp@$v" version >/dev/null 2>&1; then echo "skip=1" >> "$GITHUB_OUTPUT"; echo "npm already has magic-glyphs-mcp $v, skipping"; fi
+      - name: Publish magic-glyphs-mcp ${{ steps.have.outputs.v }}
+        if: steps.have.outputs.skip != '1'
+        run: npm publish --provenance --access public

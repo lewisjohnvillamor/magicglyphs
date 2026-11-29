@@ -1,17 +1,17 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.lewisjohnvillamor/magic-glyphs",
-  "description": "Search 8,000+ animated icons with sound and insert them as React, Vue, HTML, SVG or Lottie.",
+  "description": "Search 10,100+ animated icons with sound and insert them as React, Vue, HTML, SVG or Lottie.",
   "repository": {
     "url": "https://github.com/lewisjohnvillamor/magicglyphs",
     "source": "github"
   },
-  "version": "0.8.8",
+  "version": "0.8.9",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "magic-glyphs-mcp",
-      "version": "0.8.8",
+      "version": "0.8.9",
       "transport": {
         "type": "stdio"
       },
