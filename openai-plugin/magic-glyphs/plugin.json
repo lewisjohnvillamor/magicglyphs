@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "magic-glyphs",
-  "version": "1.0.0",
-  "description": "Find animated icons with sound from the Magic Glyphs library (10,100+ icons, 120 free) and add them to web, mobile and desktop projects with ready-to-paste code.",
+  "version": "1.1.0",
+  "description": "Animated icons with sound from Magic Glyphs (10,100+ icons, 120 free): add them to any project, switch from Lucide, Heroicons or Font Awesome, pick sounds, and animate your own logo.",
   "author": {
     "name": "Lewis John Villamor",
     "email": "support@magicglyphs.com",
@@ -40,8 +40,8 @@
         "termsOfServiceURL": "https://magicglyphs.com/legal/terms/",
         "defaultPrompt": [
           "Find an animated bell icon for my notifications button",
-          "Set up Magic Glyphs in my Next.js app",
-          "Which free icons work for a checkout flow?"
+          "Switch this file from Lucide to Magic Glyphs",
+          "What sound should play when a payment fails?"
         ],
         "brandColor": "#4A35D6",
         "composerIcon": "./assets/icon.png",
@@ -79,6 +79,24 @@
               "prompt": "Is there a Magic Glyphs lathe icon, and can I use it for free?",
               "tools_triggered": "search_icons, get_icon",
               "expected_behavior": "Finds the lathe icon, says it is part of the paid library and needs a licence key, and gives its code and the licence page link without asking for a key."
+            },
+            {
+              "description": "Suggest sounds for an action",
+              "prompt": "What sound should play when a payment fails?",
+              "tools_triggered": "suggest_sounds",
+              "expected_behavior": "Suggests the error sound first, with a short reason for each suggestion and how to use it."
+            },
+            {
+              "description": "Icons for a whole screen",
+              "prompt": "Suggest Magic Glyphs icons for these buttons: <button>Add to cart</button><button>Checkout</button><button>Sign out</button>",
+              "tools_triggered": "icons_for_ui",
+              "expected_behavior": "Returns an icon and a sound for each button, such as cart with pickup for Add to cart, and marks paid icons."
+            },
+            {
+              "description": "Switch from another icon set",
+              "prompt": "Convert this to Magic Glyphs: import { Trash2 } from 'lucide-react'; export const A = () => <Trash2 size={16} />;",
+              "tools_triggered": "migrate_icons",
+              "expected_behavior": "Matches Trash2 to the free trash icon and returns the code rewritten to use MagicGlyph from magic-glyphs/react."
             }
           ],
           "negative": [

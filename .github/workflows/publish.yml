@@ -18,7 +18,7 @@ name: Publish
 on:
   push:
     branches: [main]
-    paths: [package.json, jsr.json, rust/Cargo.toml, nuget/MagicGlyphs.Avalonia/src/MagicGlyphs.Avalonia.csproj, mcp-package/package.json]
+    paths: [package.json, jsr.json, rust/Cargo.toml, nuget/MagicGlyphs.Avalonia/src/MagicGlyphs.Avalonia.csproj, mcp-package/package.json, server.json]
   workflow_dispatch:
 
 permissions:
@@ -161,3 +161,27 @@ jobs:
       - name: Publish magic-glyphs-mcp ${{ steps.have.outputs.v }}
         if: steps.have.outputs.skip != '1'
         run: npm publish --provenance --access public
+
+  # The official MCP Registry (registry.modelcontextprotocol.io), which the VS Code MCP gallery, GitHub's MCP registry,
+  # PulseMCP and others read from. server.json must carry the same version as mcp-package/package.json.
+  # No setup needed: the registry trusts this repository's GitHub identity for the io.github.lewisjohnvillamor/* names.
+  registry:
+    needs: [mcp]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: server.json matches the MCP package
+        run: |
+          a=$(node -p "require('./server.json').version"); b=$(node -p "require('./server.json').packages[0].version"); c=$(node -p "require('./mcp-package/package.json').version")
+          echo "server.json $a / $b · magic-glyphs-mcp $c"
+          if [ "$a" != "$c" ] || [ "$b" != "$c" ]; then echo "::error::Set server.json version and packages[0].version to $c"; exit 1; fi
+      - name: Install mcp-publisher
+        run: curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+      - name: Log in with this repository's GitHub identity
+        run: ./mcp-publisher login github-oidc
+      - name: Publish
+        run: |
+          if out=$(./mcp-publisher publish 2>&1); then echo "$out"; exit 0; fi
+          echo "$out"
+          if echo "$out" | grep -qiE "already (exists|published)|duplicate|cannot publish duplicate"; then echo "The registry already has this version, skipping"; exit 0; fi
+          exit 1
