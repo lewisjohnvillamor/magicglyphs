@@ -32,10 +32,12 @@ Use Magic Glyphs without leaving the tool you work in. They all load icons from 
 |---|---|---|
 | VS Code, Cursor, Windsurf | [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=lewisjohnvillamor.magic-glyphs) | Search and preview icons in a side panel, then insert them as React or Vue components, HTML tags or native code. ([docs](https://magicglyphs.com/docs/vscode/)) |
 | Framer | [Framer Marketplace](https://www.framer.com/marketplace/plugins/magic-glyphs/) | Insert animated icons with style, colour, trigger and sound controls, or as static SVG. ([docs](https://magicglyphs.com/docs/framer/)) |
-| Claude | Claude's connector directory, or the server URL `https://magicglyphs.com/mcp` | Ask Claude for an icon and get code that fits your project. ([docs](https://magicglyphs.com/docs/mcp/)) |
+| Claude | Claude's connector directory, or the server URL `https://magicglyphs.com/mcp` | Ask Claude for an icon, a sound or icons for a whole page, and get code that fits your project. ([docs](https://magicglyphs.com/docs/ai/claude/)) |
 | Figma | [Figma plugin](https://magicglyphs.com/docs/figma/) | Place icons in your designs and export their motion. |
 | WordPress | [Download the plugin](https://magicglyphs.com/downloads/magic-glyphs-wordpress.zip) | A block and a shortcode for animated icons. ([docs](https://magicglyphs.com/docs/site-builders/)) |
-| Coding assistants | `npx magic-glyphs-mcp` | The [MCP server](#mcp-server-for-coding-assistants) for Cursor, Claude Code, Windsurf and others. |
+| Coding assistants | `npx magic-glyphs-mcp` | The [MCP server](#mcp-server-for-coding-assistants) for Cursor, Claude Code, Codex, Copilot, Windsurf and others. |
+| Gemini CLI | `gemini extensions install https://github.com/lewisjohnvillamor/magicglyphs` | The MCP server plus a guide for Gemini, in one step. Listed in the [Gemini CLI extensions gallery](https://geminicli.com/extensions/). ([docs](https://magicglyphs.com/docs/ai/gemini/)) |
+| ChatGPT | Add the server URL `https://magicglyphs.com/mcp` as a custom app | Find icons, pick sounds and convert code from other icon sets in the chat. ([docs](https://magicglyphs.com/docs/ai/chatgpt/)) |
 
 ## Install
 
@@ -54,6 +56,7 @@ deno add jsr:@magicglyphs/magic-glyphs   # or: npx jsr add @magicglyphs/magic-gl
 | Avalonia (.NET) | `dotnet add package MagicGlyphs.Avalonia` ([NuGet](https://www.nuget.org/packages/MagicGlyphs.Avalonia)) |
 | Godot 4 | the [magicglyphs-godot](https://github.com/lewisjohnvillamor/magicglyphs-godot) add-on |
 | Coding assistants | `claude mcp add magic-glyphs -- npx -y magic-glyphs-mcp` ([MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.lewisjohnvillamor/magic-glyphs)) |
+| Gemini CLI | `gemini extensions install https://github.com/lewisjohnvillamor/magicglyphs` |
 | Everything else | the [command line tool](https://magicglyphs.com/docs/cli/) exports for SwiftUI, Compose, Flutter, React Native, WinUI, MAUI, Qt, Unity, Lottie, GIF and MP4 |
 
  No install at all: `<script src="https://cdn.jsdelivr.net/npm/magic-glyphs/web/magic-glyphs.all.js" defer></script>` gives you the free icons.
@@ -213,6 +216,8 @@ What your assistant can do with it:
 - **Animate your logo** (paid plans): "the outer star bounces, the inner star spins". It splits your SVG or PNG into parts, gives each its motion, checks a preview and saves the icon in your project.
 
 [![Magic Glyphs MCP server](https://mcprush.com/badge/magic-glyphs-mcp/card.svg)](https://mcprush.com/to/magic-glyphs-mcp?ref=badge)
+
+**Gemini CLI extension.** This repository is also a Gemini CLI extension: `gemini extensions install https://github.com/lewisjohnvillamor/magicglyphs` sets up the server and a short guide ([`GEMINI.md`](GEMINI.md)) so Gemini knows when to use each tool.
 
 **Claude Code plugin.** The plugin bundles the hosted MCP server (`https://magicglyphs.com/mcp`, nothing to install) with skills that pick the right icon and set up your framework. See [`plugins/magic-glyphs`](https://github.com/lewisjohnvillamor/magicglyphs/tree/main/plugins/magic-glyphs).
 

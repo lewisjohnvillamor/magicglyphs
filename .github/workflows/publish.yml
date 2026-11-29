@@ -47,6 +47,8 @@ jobs:
           if [ "$npm_v" != "$jsr_v" ] || [ "$npm_v" != "$crate_v" ] || [ "$npm_v" != "$nuget_v" ]; then
             echo "::error::Versions differ. Set the same version in package.json, jsr.json, rust/Cargo.toml and the NuGet .csproj."; exit 1
           fi
+          gem_v=$(node -p "require('./gemini-extension.json').version")
+          if [ "$npm_v" != "$gem_v" ]; then echo "::error::Set the version in gemini-extension.json to $npm_v too (Gemini CLI updates by it)."; exit 1; fi
           echo "v=$npm_v" >> "$GITHUB_OUTPUT"
 
   npm:

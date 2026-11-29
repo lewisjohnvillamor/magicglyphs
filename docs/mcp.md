@@ -22,6 +22,12 @@ With Claude Code:
 claude mcp add magic-glyphs -- npx -y magic-glyphs-mcp
 ```
 
+With Gemini CLI, install the extension, which sets up the server and a short guide for Gemini:
+
+```bash
+gemini extensions install https://github.com/lewisjohnvillamor/magicglyphs
+```
+
 The server lives in its own small package, `magic-glyphs-mcp`, so that installing the icons does not pull in the MCP libraries. It uses the same licence login as the command line tool.
 
 ## Remote server (no install)
