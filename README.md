@@ -218,6 +218,7 @@ Buy a licence at **[magicscraper.gumroad.com/l/vjaxbp](https://magicscraper.gumr
 | Rust (egui, iced, Slint) | `cargo add magic-glyphs`, `--format rust` | tested |
 | Email, slides, Canva, Notion, Slack, Discord | `--format gif`, `apng`, `mp4`, `webm` | decoded and checked |
 | Framer | [Magic Glyphs plugin](https://www.framer.com/marketplace/plugins/magic-glyphs/) | live on the Framer Marketplace |
+| VS Code, Cursor, Windsurf | [Magic Glyphs extension](https://marketplace.visualstudio.com/items?itemName=lewisjohnvillamor.magic-glyphs) | live on the Visual Studio Marketplace |
 | Webflow, Framer, Wix, Squarespace, Ghost | script + embed | |
 | Figma, FigJam, Figma Slides | Magic Glyphs plugin | panel tested |
 | Tauri, Dioxus, Leptos | web setup | |
