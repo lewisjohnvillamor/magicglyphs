@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Previews use the Magic Glyphs 0.8.14 renderer: wheels on vehicles no longer show the body's outline through them.
+
 ## 1.0.0
 
 - Side panel to search 10,100+ animated icons, preview them with their motion, and insert them.

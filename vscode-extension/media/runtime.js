@@ -24,7 +24,16 @@
     var ic=REG[name];if(!ic)return '';
     opt=opt||{};var style=opt.style||'outline',size=/^\d*\.?\d+(px|em|rem|%)?$/.test(String(opt.size))?opt.size:24,gid='mg'+(++uid); // a size that is not a plain length falls back to 24, so it can never carry markup
     var defs=style==='glass'?'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--mg-secondary,currentColor)" stop-opacity=".8"/><stop offset="1" stop-color="var(--mg-secondary,currentColor)" stop-opacity=".12"/></linearGradient></defs>':'';
-    var body=ic.L.map(function(l){return '<g data-l="'+esc(l.i)+'" '+paint(style,l.k,gid)+'>'+l.p.map(function(s){return '<path d="'+esc(s.d)+'"'+(s.f?' fill="'+esc(s.f)+'"':'')+(s.r?' transform="rotate('+s.r.map(Number).join(' ')+')"':'')+'/>'}).join('')+'</g>'}).join('');
+    var paths=function(l){return l.p.map(function(s){return '<path d="'+esc(s.d)+'"'+(s.f?' fill="'+esc(s.f)+'"':'')+(s.r?' transform="rotate('+s.r.map(Number).join(' ')+')"':'')+'/>'}).join('')};
+    var layer=function(l){return '<g data-l="'+esc(l.i)+'" '+paint(style,l.k==='k'?'c':l.k,gid)+'>'+paths(l)+'</g>'};
+    // knockout layers (wheels over a truck body) hide the lines behind them: the layers drawn before the last one sit in a mask
+    // with a hole the shape of each knockout. The hole copies carry data-l too, so they move with the real shapes.
+    var lastK=-1;ic.L.forEach(function(l,i){if(l.k==='k')lastK=i});
+    var body;
+    if(lastK<0||style==='solid')body=ic.L.map(layer).join('');
+    else{var hole=ic.L.filter(function(l){return l.k==='k'}).map(function(l){return '<g data-l="'+esc(l.i)+'" fill="#000" stroke="none">'+paths(l)+'</g>'}).join('');
+      defs+='<defs><mask id="'+gid+'k" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72"><rect x="-24" y="-24" width="72" height="72" fill="#fff"/>'+hole+'</mask></defs>';
+      body='<g mask="url(#'+gid+'k)">'+ic.L.slice(0,lastK).filter(function(l){return l.k!=='k'}).map(layer).join('')+'</g>'+ic.L.map(function(l,i){return i>=lastK||l.k==='k'?layer(l):''}).join('')}
     var a11y=opt.title?'role="img" aria-label="'+esc(opt.title)+'"':'aria-hidden="true"';
     return '<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" '+STROKE+' '+a11y+' overflow="visible">'+defs+body+'</svg>';
   }
@@ -54,11 +63,11 @@
   function attach(host,name){
     var ic=REG[name];if(!ic)return{play:function(){}};
     var layers={},org=origins(ic),st=state(ic),raf=0,last=0;
-    Array.prototype.forEach.call(host.querySelectorAll('g[data-l]'),function(g){layers[g.getAttribute('data-l')]=g});
+    Array.prototype.forEach.call(host.querySelectorAll('g[data-l]'),function(g){var id=g.getAttribute('data-l');(layers[id]=layers[id]||[]).push(g)});
     function frame(now){
       var acc=st.step((now-last)/1000);last=now;
-      if(!acc){raf=0;for(var id in layers)layers[id].removeAttribute('transform');return}
-      for(var k in acc){var g=layers[k];if(g)g.setAttribute('transform',transform(acc[k],org[k+'|r']||org[k+'|s']||[12,12],org[k+'|s']||org[k+'|r']||[12,12]))}
+      if(!acc){raf=0;for(var id in layers)layers[id].forEach(function(g){g.removeAttribute('transform')});return}
+      for(var k in acc){var gs=layers[k];if(gs){var t=transform(acc[k],org[k+'|r']||org[k+'|s']||[12,12],org[k+'|s']||org[k+'|r']||[12,12]);gs.forEach(function(g){g.setAttribute('transform',t)})}}
       raf=requestAnimationFrame(frame);
     }
     return{play:function(){
