@@ -205,6 +205,13 @@ npx -y magic-glyphs-mcp
 
 Lets Claude, Cursor and other MCP clients search the library and insert icons in your project's format. It lives in the separate [`magic-glyphs-mcp`](https://www.npmjs.com/package/magic-glyphs-mcp) package so the icon package stays small.
 
+What your assistant can do with it:
+
+- **Find and add icons:** search, preview how an icon moves, and write icon files in any format, from React and Vue to SwiftUI, Compose, Flutter, Lottie, GIF and video.
+- **Switch from another icon set:** move a project from Lucide, Heroicons, react-icons, Font Awesome, Material, Tabler, Phosphor, Feather, Radix or Iconoir in one step.
+- **Fill a whole screen:** give it a page and get an icon and a sound for every button, link and menu item, plus sounds for any action ("payment failed", "added to cart").
+- **Animate your logo** (paid plans): "the outer star bounces, the inner star spins". It splits your SVG or PNG into parts, gives each its motion, checks a preview and saves the icon in your project.
+
 [![Magic Glyphs MCP server](https://mcprush.com/badge/magic-glyphs-mcp/card.svg)](https://mcprush.com/to/magic-glyphs-mcp?ref=badge)
 
 **Claude Code plugin.** The plugin bundles the hosted MCP server (`https://magicglyphs.com/mcp`, nothing to install) with skills that pick the right icon and set up your framework. See [`plugins/magic-glyphs`](https://github.com/lewisjohnvillamor/magicglyphs/tree/main/plugins/magic-glyphs).

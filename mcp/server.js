@@ -41,4 +41,133 @@ server.registerTool('list_sounds',{title:'List sounds',
 server.registerTool('usage_guide',{title:'Usage guide',description:'How to install and use Magic Glyphs in a given kind of project.',
   inputSchema:{platform:z.enum(['html','react','vue','angular','wordpress','shopify','rust','ios','android','windows','flutter']).describe('The project type')},annotations:{readOnlyHint:true}},
   async({platform})=>text(require('./guides.js')[platform]));
+
+// ---------------- new in 0.9: previews, the icon maker, moving from other icon sets, whole-screen suggestions ----------------
+const fs=require('fs'),path=require('path'),Lic=require('../licence.js');
+const image=(buf,mime)=>({type:'image',data:Buffer.from(buf).toString('base64'),mimeType:mime||'image/png'});
+const both=(t,img)=>({content:[{type:'text',text:t},img]});
+const HEX=z.string().regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
+const paidOk=()=>Lic.current().ok;
+const buy='https://magicglyphs.com/#pricing';
+// where icons made here are saved: the first folder in MAGIC_GLYPHS_CUSTOM, or ./magic-glyphs-icons in the project
+const saveDir=(want)=>{if(want)return path.resolve(want);const c=(process.env.MAGIC_GLYPHS_CUSTOM||'').split(path.delimiter).filter(Boolean)[0];
+  if(c&&(!fs.existsSync(c)||fs.statSync(c).isDirectory()))return path.resolve(c);return path.resolve('magic-glyphs-icons')};
+const madeDirs=new Set();
+function artwork(svg,file){
+  if(svg&&file)throw new Error('Give either svg or file, not both.');
+  if(svg)return svg;if(!file)throw new Error('Give the artwork: svg (the SVG markup) or file (a path to an .svg or .png file).');
+  const f=path.resolve(file);if(!fs.existsSync(f))throw new Error('No such file: '+file);if(fs.statSync(f).size>20e6)throw new Error('That file is over 20 MB.');
+  if(/\.svg$/i.test(f))return fs.readFileSync(f,'utf8');if(/\.png$/i.test(f))return fs.readFileSync(f);
+  throw new Error('Use an .svg or .png file. Save JPG or WebP images as PNG first.')}
+const MK=()=>require('../tools/maker.js');
+// files under a folder that may import icons
+function projectFiles(dir) {
+  const out = [], skip = new Set(['node_modules', '.git', 'dist', 'build', '.next', '.nuxt', '.svelte-kit', 'out', 'coverage', '.output', '.vercel']);
+  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (skip.has(e.name) || e.name.startsWith('.')) continue; const p = path.join(d, e.name);
+    if (e.isDirectory()) walk(p); else if (/\.(jsx?|tsx?|vue|svelte|astro|mdx)$/.test(e.name) && fs.statSync(p).size < 1e6) out.push(p); if (out.length > 5000) return; } };
+  walk(dir); return out;
+}
+
+
+server.registerTool('preview_icon',{title:'Preview an icon\'s animation',
+  description:'See how an icon moves: returns one picture with frames of its animation from start to finish, left to right. Use it to check an icon before suggesting it, or to show the user an icon made with make_icon. Works for library icons the user can use and for icons made with make_icon.',
+  inputSchema:{name:z.string().describe('Icon name'),style:z.enum(L.STYLES).optional().describe('Default "outline"'),color:HEX.optional().describe('Hex colour, default near-black'),frames:z.number().int().min(3).max(12).optional().describe('How many frames, default 8')},
+  annotations:{readOnlyHint:true}},
+  async({name,style,color,frames})=>{
+    if(!L.byName.has(name)){if(L.known.has(name))return err(paidOk()?'"'+name+'" is in the paid set but not on this computer yet. Run: npx magic-glyphs sync':Lic.lockedMessage([name]));const s=L.search(name,{limit:5}).map(x=>x.name);return err('No icon named "'+name+'".'+(s.length?' Did you mean: '+s.join(', ')+'?':''))}
+    if(L.locked([name]).length)return err(Lic.lockedMessage([name]));
+    if(style==='glass')style='duotone';
+    const ic=L.byName.get(name),f=MK().filmstrip(L.MG,ic,{style,color,frames});
+    return both('"'+name+'" moves for about '+f.seconds+' s. Frames left to right at '+f.times.join(', ')+' s. Sound: '+((ic.S&&ic.S.custom)?'its own custom sound':ic.s||'none')+'.',image(f.png))});
+
+server.registerTool('icon_parts',{title:'Show the parts of a logo or drawing',
+  description:'First step of animating the user\'s own logo or drawing. Reads an SVG (markup or file) or a PNG file, splits it into parts the way the icon maker does, and returns a picture with each part in its own colour plus a numbered list (size, position, holes). Use the part numbers with make_icon to give parts their own motion, e.g. "the outer star bounces, the small star spins". A shape with a hole in it is one part; only separately drawn shapes can move on their own.',
+  inputSchema:{svg:z.string().max(400000).optional().describe('SVG markup'),file:z.string().optional().describe('Path to an .svg or .png file')},annotations:{readOnlyHint:true}},
+  async({svg,file})=>{try{const M=MK(),a=M.load(artwork(svg,file)),d=M.describe(a.parts);
+    const col=['red','blue','green','orange','purple','yellow','teal','pink','indigo','brown'];
+    return both((a.traced?'Traced from the image. ':'')+a.parts.length+' part'+(a.parts.length>1?'s':'')+', drawn as '+(a.mode==='filled'?'filled shapes':'lines')+':\n'+d.map((p,i)=>p.text+' — '+col[i%col.length]+' in the picture').join('\n')+
+      '\n\nNext: make_icon with the same artwork, a motion for everything, and parts: [{part, motion, delay}] for parts that move on their own.'+(paidOk()?'':'\nNote: make_icon needs a Magic Glyphs licence (the icon maker is in every paid plan): '+buy),image(M.partsPicture(L.MG,a.parts,a.mode)))}catch(e){return err(e.message)}});
+
+const MOTION_NAMES=Object.keys(require('../tools/maker.js').MOTIONS);
+server.registerTool('make_icon',{title:'Animate a logo or drawing (icon maker)',
+  description:'Turn the user\'s own SVG or PNG into an animated icon with sound, like the icon maker at magicglyphs.com/maker. Give a motion for the whole thing and, optionally, a different motion or a start delay per part (part numbers from icon_parts). Saves the icon as JSON in the project (magic-glyphs-icons/ or the MAGIC_GLYPHS_CUSTOM folder) so get_icon, add_icons and the CLI can use it by name, and returns a preview and ready code. Motions: '+MOTION_NAMES.map(n=>n+' ('+require('../tools/maker.js').MOTIONS[n].about+')').join(', ')+'. Needs a Magic Glyphs licence.',
+  inputSchema:{svg:z.string().max(400000).optional().describe('SVG markup'),file:z.string().optional().describe('Path to an .svg or .png file'),
+    name:z.string().regex(/^[a-z0-9][a-z0-9-]{0,59}$/).describe('Lowercase name with dashes, e.g. "acme-logo"'),
+    motion:z.enum(MOTION_NAMES).optional().describe('Motion for every part not given its own. Default "pop"'),
+    parts:z.array(z.object({part:z.number().int().min(1).describe('Part number from icon_parts'),motion:z.enum(MOTION_NAMES).optional(),delay:z.number().min(0).max(3000).optional().describe('ms before this part starts'),
+      still:z.boolean().optional().describe('Keep this part still'),path:z.object({pts:z.array(z.tuple([z.number(),z.number(),z.number()])).min(2).max(60)}).optional().describe('For motion "path": [[ms, x, y], ...] in grid units (the icon is 24 wide) from where the part starts')})).optional(),
+    strength:z.number().min(.2).max(2).optional().describe('How far it moves, 1 = normal'),feel:z.enum(['snappy','normal','bouncy']).optional(),
+    sound:z.string().regex(/^[a-z0-9]{1,20}$/).optional().describe('Sound name (see list_sounds or suggest_sounds). Default: the first motion\'s own sound'),
+    mode:z.enum(['auto','filled','outline']).optional().describe('auto keeps filled shapes filled and lines as lines'),
+    details:z.array(z.number().int().min(1)).optional().describe('Parts that are small inner marks (an eye, a dot), kept as lines in the solid style'),
+    tags:z.string().max(200).optional(),save_to:z.string().optional().describe('Folder to save the icon JSON in'),
+    format:z.enum(['html','react','vue','svg','lottie','json']).optional().describe('Code to return, default "react"')}},
+  async(a)=>{
+    if(!paidOk())return err('Making icons needs a Magic Glyphs licence; the icon maker is included in every paid plan. '+(Lic.current().reason||'')+'\nBuy: '+buy+'  Then: npx magic-glyphs login YOUR-KEY\nTell the user, and offer icon_parts (free) to show how their logo would be split.');
+    try{const M=MK(),art=M.load(artwork(a.svg,a.file));
+      if(L.known.has(a.name)&&!L.custom.has(a.name))return err('"'+a.name+'" is already a library icon name. Pick another name.');
+      if(a.sound&&!(L.MG.sound.builtIn(a.sound)||(L.MG.sound.steps&&L.MG.sound.steps(a.sound))))return err('No sound named "'+a.sound+'". Use suggest_sounds or list_sounds.');
+      const raw=M.build({name:a.name,parts:art.parts,mode:a.mode,motion:a.motion,each:a.parts,strength:a.strength,feel:a.feel,sound:a.sound,details:a.details,tags:a.tags});
+      if(!a.sound&&!L.MG.sound.builtIn(raw.s))raw.s='pop';
+      const ic=L.checkIcon(raw,'make_icon'),dir=saveDir(a.save_to);fs.mkdirSync(dir,{recursive:true});
+      const file=path.join(dir,a.name+'.json');fs.writeFileSync(file,JSON.stringify(ic)+'\n');L.addCustom(file);madeDirs.add(dir);
+      const f=M.filmstrip(L.MG,ic,{}),code=L.render(a.name,a.format||'react',{});
+      const desc=M.describe(art.parts),own=(a.parts||[]).map(p=>'part '+p.part+': '+(p.still?'still':(p.motion||a.motion||'pop'))+(p.delay?' after '+p.delay+' ms':'')).join('; ');
+      return{content:[{type:'text',text:'Made "'+a.name+'" from '+art.parts.length+' part'+(art.parts.length>1?'s':'')+'. Everything: '+(a.motion||'pop')+(own?'; '+own:'')+'. Sound: '+ic.s+'. Saved to '+file+'.\n'+desc.map(p=>p.text).join('\n')+
+        '\nFrames left to right at '+f.times.join(', ')+' s; check the picture matches what the user asked for and adjust if not.'+
+        '\nTo use it by name everywhere (CLI, other sessions), set MAGIC_GLYPHS_CUSTOM='+dir+'. More formats: add_icons with name "'+a.name+'". Fine-tune it visually at https://magicglyphs.com/maker (Import JSON).\n\nFile: '+code.file+'\n\n'+code.text},image(f.png)]}}
+    catch(e){return err(e.message)}});
+
+server.registerTool('migrate_icons',{title:'Switch from another icon set',
+  description:'Move a project from Lucide, Heroicons, react-icons, Font Awesome, Material (MUI), Tabler, Phosphor, Feather, Radix or Iconoir to Magic Glyphs. Finds the icon imports, matches each icon to a Magic Glyphs icon, and rewrites React and Vue code to <MagicGlyph name="..." />. Give code (returns the rewritten code), a file, or a folder (scans the project). With write: true it changes the files; without, it only reports the plan. Icons with no good match are left as they are.',
+  inputSchema:{code:z.string().max(500000).optional().describe('Source code of one file'),file:z.string().optional(),folder:z.string().optional().describe('Project folder to scan'),write:z.boolean().optional().describe('Change the files. Default false: report only')}},
+  async({code,file,folder,write})=>{try{const G=require('../tools/migrate.js');
+    const fmt=(c)=>c.map(x=>'  '+x.from+' → '+x.to+'  ('+x.how+(x.free?', free':', paid')+')').join('\n');
+    const tail=(all)=>{const paid=[...new Set(all.filter(x=>!x.free).map(x=>x.to))];return(paid.length&&!paidOk()?'\n\nPaid icons used: '+paid.join(', ')+'. They need a licence ('+buy+'), or use search_icons for free alternatives.':'')+'\nInstall: npm install magic-glyphs'};
+    if(code){const r=G.rewrite(L,code,file||'');if(!r.changes.length)return text('No imports from a supported icon set were found.');
+      return text('Matched '+r.changes.length+' icon'+(r.changes.length>1?'s':'')+':\n'+fmt(r.changes)+(r.skipped.length?'\nLeft as they are (no good match): '+r.skipped.join(', '):'')+tail(r.changes)+'\n\nRewritten code:\n'+r.code)}
+    const list=file?[path.resolve(file)]:folder?projectFiles(path.resolve(folder)):null;if(!list)return err('Give code, file or folder.');
+    const all=[],report=[];let changed=0;
+    for(const f of list){const src=fs.readFileSync(f,'utf8');if(!G.scan(src).length)continue;const r=G.rewrite(L,src,f);if(!r.changes.length&&!r.skipped.length)continue;
+      report.push(path.relative(process.cwd(),f)+': '+r.changes.length+' replaced'+(r.skipped.length?', kept '+r.skipped.join(', '):''));all.push(...r.changes);
+      if(write&&r.code!==src){fs.writeFileSync(f,r.code);changed++}}
+    if(!report.length)return text('No imports from a supported icon set were found in '+list.length+' file'+(list.length>1?'s':'')+'.');
+    const uniq=[...new Map(all.map(x=>[x.from,x])).values()];
+    return text((write?'Changed '+changed+' file'+(changed!==1?'s':'')+'.':'Plan only (run again with write: true to change the files).')+'\n'+report.join('\n')+'\n\nIcon matches:\n'+fmt(uniq)+tail(uniq)+(write?'\nRemove the old icon package from package.json when nothing else uses it.':''))}
+    catch(e){return err(e.message)}});
+
+server.registerTool('icons_for_ui',{title:'Icons and sounds for a whole screen',
+  description:'Give a component, page or screen (code or a file) and get an icon and a sound for each button, link, menu item and labelled control, chosen for what it does (delete, send, checkout, sign out...). Use it to add icons to a page in one go.',
+  inputSchema:{code:z.string().max(500000).optional(),file:z.string().optional()},annotations:{readOnlyHint:true}},
+  async({code,file})=>{try{if(!code&&file)code=fs.readFileSync(path.resolve(file),'utf8');if(!code)return err('Give code or file.');
+    const rows=require('../tools/suggest.js').forUi(L,code);if(!rows.length)return text('No buttons, links, menu items or labels were found.');
+    return text(rows.map(r=>'"'+r.label+'" ('+r.kind+'): '+(r.icon?r.icon+(r.free?'':' [paid]')+(r.alternatives.length?' (or '+r.alternatives.join(', ')+')':''):'no icon match')+'  sound: '+r.sound+(r.soundWhy?' — '+r.soundWhy:'')).join('\n')+
+      '\n\nUse: <magic-glyph name="cart" sound sound-name="pickup"></magic-glyph>, or in React <MagicGlyph name="cart" soundOptions={{ sound: \'pickup\' }} />. preview_icon shows how any of them move.'+(rows.some(r=>r.icon&&!r.free)&&!paidOk()?'\n[paid] icons need a licence: '+buy:''))}catch(e){return err(e.message)}});
+
+server.registerTool('suggest_sounds',{title:'Suggest sounds for an action',
+  description:'Sounds for what an interface does, e.g. "payment failed", "added to cart", "message sent", "toggle dark mode". Returns a few sounds with why each fits.',
+  inputSchema:{purpose:z.string().max(120).describe('What happens, in a few words')},annotations:{readOnlyHint:true}},
+  async({purpose})=>{const r=require('../tools/suggest.js').sounds(L,purpose);
+    return text((r.purpose?'For "'+r.purpose+'":\n':'')+r.sounds.map(s=>'  '+s.sound+' — '+s.why+(s.extraPack?' (extra sound pack)':'')).join('\n')+'\n\nUse: sound-name="'+r.sounds[0].sound+'" on <magic-glyph>, or soundOptions={{ sound: \''+r.sounds[0].sound+'\' }} in React and Vue. Extra-pack sounds need: import pack from \'magic-glyphs/sounds\'; MagicGlyphs.sound.add(pack);')});
+
+server.registerTool('add_icons',{title:'Add icon files to the project',
+  description:'Write icon files into the project, in any format: react, vue, html, svg, lottie, json, gif, apng, webm, mp4, wav, spritesheet, and native: react-native, swiftui, compose, flutter, winui, maui, avalonia, qml, godot, unity, compose-multiplatform, rust. React and Vue come out in TypeScript when the project has a tsconfig.json. Use names from search_icons or icons made with make_icon.',
+  inputSchema:{names:z.array(z.string()).min(1).max(200),format:z.enum(L.FORMATS),out:z.string().optional().describe('Folder to write to, e.g. "src/icons". Default "magic-glyphs"'),
+    style:z.enum(L.STYLES).optional(),color:HEX.optional(),background:HEX.optional(),size:z.number().positive().max(2048).optional(),project:z.string().optional().describe('Project folder, default the current one')}},
+  async({names,format,out,style,color,background,size,project})=>{
+    const args=[path.join(__dirname,'..','cli','index.js'),'add',...names,'--format',format,'--out',out||'magic-glyphs'];
+    if(style)args.push('--style',style);if(color)args.push('--color',color);if(background)args.push('--background',background);if(size)args.push('--size',String(size));
+    const dirs=[...madeDirs,...(process.env.MAGIC_GLYPHS_CUSTOM||'').split(path.delimiter).filter(Boolean)];
+    const r=require('child_process').spawnSync(process.execPath,args,{cwd:project?path.resolve(project):process.cwd(),encoding:'utf8',timeout:300000,env:Object.assign({},process.env,dirs.length?{MAGIC_GLYPHS_CUSTOM:dirs.join(path.delimiter)}:{})});
+    const o=((r.stdout||'')+(r.stderr||'')).trim();return r.status===0?text(o||'Done.'):err(o||'The command failed.')});
+
+server.registerTool('licence_status',{title:'Licence status',
+  description:'Which Magic Glyphs plan this computer has, whether paid icons and the icon maker are available, and what to do if not. Use it when a paid icon will not load.',inputSchema:{},annotations:{readOnlyHint:true}},
+  async()=>{const c=Lic.current(),full=fs.existsSync(L.fullFile());
+    if(!c.ok)return text('No valid licence on this computer ('+c.reason+').\nFree: 120 icons, every motion and sound. Paid plans add every icon ('+L.total+') and the icon maker (make_icon).\nBuy: '+buy+'\nThen: npx magic-glyphs login YOUR-KEY (or set MAGIC_GLYPHS_KEY).');
+    const p=c.payload||{},em=String(p.email||'').replace(/^(.).*(@.*)$/,'$1***$2');
+    return text('Plan: '+(p.plan||'paid')+(p.seats?' ('+p.seats+' '+(p.seats>1?'people':'person')+')':'')+'\nLicensed to: '+em+(p.expires?'\nValid until: '+p.expires:'')+
+      '\nIcons on this computer: '+L.byName.size+' of '+L.total+(full?'':'\nThe full set is not downloaded yet. Run: npx magic-glyphs sync')+'\nIcon maker (make_icon): available'+(L.custom.size?'\nYour own icons loaded: '+[...L.custom].join(', '):'')+
+      '\nDevices and seats are managed at https://magicglyphs.com (the key\'s Gumroad receipt).')});
+
 server.connect(new StdioServerTransport()).catch(e=>{process.stderr.write('magic-glyphs-mcp: '+e.message+'\n');process.exit(1)});

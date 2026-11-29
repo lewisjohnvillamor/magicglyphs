@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.9.0
+
+The MCP server (`npx -y magic-glyphs-mcp`) goes from 5 tools to 13:
+
+- `make_icon` and `icon_parts`: the icon maker for coding assistants (paid plans). Give an SVG or PNG logo; it is split into numbered parts, and each part can have its own motion, start delay or stay still ("the outer star bounces, the inner star spins"). The icon is saved in your project as JSON, works by name in every tool and the CLI, and comes back with a preview and ready code.
+- `preview_icon`: a frame-by-frame picture of any icon's animation, so the assistant can check it.
+- `migrate_icons`: switch code from Lucide, Heroicons, react-icons, Font Awesome, Material, Tabler, Phosphor, Feather, Radix or Iconoir. Reports the plan first; changes files only with `write: true`.
+- `icons_for_ui`: an icon and a sound for every button, link and menu item in a page.
+- `suggest_sounds`: sounds for an action, with why each fits.
+- `add_icons`: writes icon files in any format, including GIF, video, sprite sheets and the native formats.
+- `licence_status`: your plan and what is available on this computer.
+- New module `magic-glyphs/maker` (`tools/maker.js`): the icon maker's motions, SVG reading and PNG tracing, without a browser.
+- The icon maker on magicglyphs.com opens icon JSON files, so you can fine-tune an icon your assistant made.
+- The hosted server at magicglyphs.com/mcp adds `preview_icon`, `suggest_sounds`, `icons_for_ui` and `migrate_icons` (one file at a time).
+
 ## 0.8.16
 
 - Native exports are now built in their real toolchains in CI: SwiftUI, Jetpack Compose, Compose Multiplatform, Flutter, WinUI, Avalonia and .NET MAUI.
