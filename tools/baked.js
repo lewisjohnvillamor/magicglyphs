@@ -15,6 +15,7 @@ function matrix(v,oR,oS){
 function paint(style,k){
   if(k==='f')return{fill:'fg'};if(k==='d')return{fill:style==='solid'?'bg':'fg'};
   if(k==='o')return{stroke:'fg'};if(k==='i')return{stroke:style==='solid'?'bg':'fg'};
+  if(k==='k')return style==='solid'?{fill:'fg',stroke:'fg'}:{fill:'bg',stroke:'fg'};
   if(style==='solid')return{fill:'fg',stroke:'fg'};if(style==='duotone')return{fill:'sec',fillOpacity:.18,stroke:'fg'};
   return{stroke:'fg'};
 }

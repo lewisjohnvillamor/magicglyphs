@@ -75,7 +75,7 @@ const PATH_OK=/^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s+-]*$/,ID_OK=/^[A-Za-z0-9_-]{1,40}
 function checkIcon(ic,src){const bad=m=>{throw new Error(src+': '+m)};
   if(!ic||typeof ic!=='object')bad('not an icon');if(typeof ic.n!=='string'||!NAME_OK.test(ic.n))bad('the name must be lowercase letters, numbers and dashes');
   if(!Array.isArray(ic.L)||!ic.L.length||ic.L.length>200)bad('"'+ic.n+'" has no drawing');
-  for(const l of ic.L){if(!ID_OK.test(String(l.i))||!['c','o','i','d','f'].includes(l.k)||!Array.isArray(l.p))bad('"'+ic.n+'" has a malformed layer');
+  for(const l of ic.L){if(!ID_OK.test(String(l.i))||!['c','o','i','d','f','k'].includes(l.k)||!Array.isArray(l.p))bad('"'+ic.n+'" has a malformed layer');
     for(const p of l.p){if(typeof p.d!=='string'||p.d.length>100000||!PATH_OK.test(p.d))bad('"'+ic.n+'" has path data that is not plain drawing commands');
       for(const k of Object.keys(p))if(!['d','r'].includes(k))bad('"'+ic.n+'" has an unknown path field "'+k+'"');
       if(p.r!==undefined&&!(Array.isArray(p.r)&&p.r.length===3&&p.r.every(Number.isFinite)))bad('"'+ic.n+'" has a malformed rotation')}}

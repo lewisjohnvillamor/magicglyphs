@@ -333,7 +333,7 @@ func _draw() -> void:
 
 // ---------- Rust (the magic-glyphs crate) ----------
 function rust(ic,o){
-  const b=B.bake(o.MG,ic,{style:'outline',fps:30}),k={c:'Main',o:'Line',i:'Detail',d:'Dot',f:'Fill'};
+  const b=B.bake(o.MG,ic,{style:'outline',fps:30}),k={c:'Main',o:'Line',i:'Detail',d:'Dot',f:'Fill',k:'Knockout'};
   const layers=ic.L.map((l,i)=>`        Layer { kind: Kind::${k[l.k]}, paths: &[${l.p.map(p=>`Path { d: ${JSON.stringify(p.d)}, turn: ${p.r?`Some([${p.r.map(fl).join(', ')}])`:'None'}, fill: ${p.f?`Some(${JSON.stringify(p.f)})`:'None'} }`).join(', ')}], motion: ${b.layers[i].m?'Some(&['+b.layers[i].m.flat().map(fl).join(', ')+'])':'None'} },`).join('\n');
   return{file:snake(ic.n)+'.rs',text:`// Animated "${ic.n}" icon from Magic Glyphs, for the magic-glyphs crate (cargo add magic-glyphs).
 // Use: mod ${snake(ic.n)}; let icon = ${snake(ic.n)}::ICON;   then icon.svg_at(t, &style) or the egui widget.

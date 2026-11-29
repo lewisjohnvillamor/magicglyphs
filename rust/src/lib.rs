@@ -43,6 +43,8 @@ pub enum Kind {
     Dot,
     /// Always filled.
     Fill,
+    /// A shape over other shapes (a wheel over a truck body): filled with the background so the lines behind it are hidden; filled in solid.
+    Knockout,
 }
 
 /// One SVG path. `turn` is a fixed rotation `[degrees, cx, cy]`; `fill` a colour of its own (flags).
@@ -180,6 +182,8 @@ fn paint<'a>(st: &'a Style, k: Kind, sec: &'a str) -> (&'a str, &'a str, f32) {
         (Kind::Main, Variant::Solid) => (fg, fg, 1.0),
         (Kind::Main, Variant::Duotone) => (sec, fg, st.secondary_opacity),
         (Kind::Main, Variant::Outline) => ("none", fg, 1.0),
+        (Kind::Knockout, Variant::Solid) => (fg, fg, 1.0),
+        (Kind::Knockout, _) => (bg, fg, 1.0),
     }
 }
 

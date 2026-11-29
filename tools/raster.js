@@ -33,6 +33,8 @@ function paints(style,kind,o){
   if(kind==='d')return[F(style==='solid'?bg:col)];
   if(kind==='o')return[S(col)];
   if(kind==='i')return[S(style==='solid'?bg:col)];
+  // knockout: on a transparent canvas it erases what lies behind it, otherwise it paints the background colour
+  if(kind==='k')return style==='solid'?paints(style,'c',o):[o.erase?{t:'fill',c:bg,a:1,erase:true}:F(bg)].concat(paints(style,'c',o));
   if(style==='solid')return[F(col),S(col)];
   if(style==='duotone')return[F(sec,so),S(col)];
   if(style==='glass')return[{t:'fill',c:sec,a:1,glass:true},S(col,.6)];
@@ -44,7 +46,7 @@ function geometry(ic,style,o){
   const list=[];
   for(const l of ic.L){const ps=paints(style,l.k,o);
     for(const p of l.p){const polys=flatten(p.d,p.r,.02);
-      for(const pt of ps)list.push({layer:l.i,t:pt.t,c:pt.t==='fill'&&p.f?hex(p.f):pt.c,a:pt.a,glass:pt.glass,polys})}}
+      for(const pt of ps)list.push({layer:l.i,t:pt.t,c:pt.t==='fill'&&p.f?hex(p.f):pt.c,a:pt.a,glass:pt.glass,erase:pt.erase,polys})}}
   return list;
 }
 
@@ -70,9 +72,10 @@ class Canvas{
   constructor(w,h,bg){this.w=w;this.h=h;this.px=new Float32Array(w*h*4);this.cov=new Float32Array(w*h);this.bg=bg;this.clear()}
   clear(){const p=this.px;if(this.bg){for(let i=0;i<p.length;i+=4){p[i]=this.bg[0];p[i+1]=this.bg[1];p[i+2]=this.bg[2];p[i+3]=1}}else p.fill(0)}
   // composite the coverage buffer in colour c with opacity a (premultiplied "over"), alphaAt for gradients
-  paint(c,a,box,alphaAt){const{w,px,cov}=this;
+  paint(c,a,box,alphaAt,erase){const{w,px,cov}=this;
     for(let y=box[1];y<box[3];y++)for(let x=box[0];x<box[2];x++){const i=y*w+x,k=cov[i];if(!k)continue;cov[i]=0;
       const al=Math.min(1,k)*a*(alphaAt?alphaAt(x+.5,y+.5):1),j=i*4,q=1-al;
+      if(erase){px[j]*=q;px[j+1]*=q;px[j+2]*=q;px[j+3]*=q;continue}
       px[j]=c[0]*al+px[j]*q;px[j+1]=c[1]*al+px[j+1]*q;px[j+2]=c[2]*al+px[j+2]*q;px[j+3]=al+px[j+3]*q}}
   fill(polys){const{w,h,cov}=this,edges=[];let x0=w,x1=0,y0=h,y1=0;
     for(const q of polys){const p=q.pts,n=p.length/2;for(let i=0;i<n;i++){const j=(i+1)%n;if(j===0&&n<3)break;
@@ -108,7 +111,7 @@ class Canvas{
 function render(MG,ic,o){
   o=o||{};const style=o.style||'outline',size=Math.max(16,Math.min(2048,o.size||256)),pad=o.pad===undefined?2.5:o.pad,fps=o.fps||50;
   const bg=hex(o.background||'transparent',null),col=hex(o.color||'#000000'),sec=o.secondary?hex(o.secondary):null;
-  const geo=geometry(ic,style,{color:col,secondary:sec,bg:bg||[1,1,1],secondaryOpacity:o.secondaryOpacity});
+  const geo=geometry(ic,style,{color:col,secondary:sec,bg:bg||[1,1,1],erase:!bg,secondaryOpacity:o.secondaryOpacity});
   const org=MG.origins(ic),k=size/(24+pad*2),Z=null;
   const samples=sample(MG,ic,fps,o.maxSeconds);
   const cv=new Canvas(size,size,bg),frames=[];
@@ -122,7 +125,7 @@ function render(MG,ic,o){
       // glass: the runtime's gradient runs corner to corner of each shape, from .8 to .12 opacity
       if(g.glass){let a=1/0,b=1/0,c=-1/0,d=-1/0;for(const q of polys)for(let i=0;i<q.pts.length;i+=2){a=Math.min(a,q.pts[i]);c=Math.max(c,q.pts[i]);b=Math.min(b,q.pts[i+1]);d=Math.max(d,q.pts[i+1])}
         alphaAt=(x,y)=>{const u=c>a?(x-a)/(c-a):0,w=d>b?(y-b)/(d-b):0,t=Math.max(0,Math.min(1,(u+w)/2));return .8+(.12-.8)*t}}
-      cv.paint(g.c,g.a,box,alphaAt)}
+      cv.paint(g.c,g.a,box,alphaAt,g.erase)}
     const out=new Uint8ClampedArray(size*size*4),p=cv.px;
     // un-premultiply for the encoders
     for(let i=0;i<p.length;i+=4){const a=p[i+3];if(a<=0){out[i+3]=0;continue}out[i]=p[i]/a*255+.5;out[i+1]=p[i+1]/a*255+.5;out[i+2]=p[i+2]/a*255+.5;out[i+3]=a*255+.5}

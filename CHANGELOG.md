@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.14
+
+- Fixed: in vehicles and other icons with wheels (85 icons, including the free `truck` and `car`), the body's outline no longer shows through the wheels in the outline, duotone and glass styles. Wheels are a new layer kind, `k` ("knockout"), which hides the lines behind it.
+- In the browser this is a mask, so it works on any background with nothing to set. Transparent GIF, APNG, PNG and video exports erase the lines behind the wheels; Lottie, native and Rust output fill the wheels with the background colour when you give one (`--background`).
+- Older versions draw `k` layers like ordinary shapes, exactly as before, so nothing breaks if your runtime and your icon data are on different versions.
+
 ## 0.8.13
 
 - Fixed: `import 'magic-glyphs/all'` failed in Next.js and other bundlers that load it as a CommonJS module ("MagicGlyphs is not defined"). It now works in bundlers and as a script tag.

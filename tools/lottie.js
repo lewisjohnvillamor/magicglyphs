@@ -57,6 +57,8 @@ function toLottie(ic,opt){
     if(k==='d')return[fill(style==='solid'?bg:col)];
     if(k==='o')return[stroke(col)];
     if(k==='i')return[stroke(style==='solid'?bg:col)];
+    // knockout (a wheel over a body): with a background colour it hides the lines behind it; Lottie cannot erase, so without one it is a main shape
+    if(k==='k')return style!=='solid'&&opt.background?paint('c').concat([fill(bg)]):paint('c');
     if(style==='solid')return[stroke(col),fill(col)];
     if(style==='duotone')return[stroke(col),fill(sec,secO)];
     return[stroke(col)];
