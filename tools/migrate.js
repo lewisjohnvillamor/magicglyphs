@@ -85,7 +85,9 @@ function rewrite(L, code, file) {
   const map = new Map();
   for (const im of imports) for (const n of im.names) {
     if (im.set === 'fontawesome' && /^fa[A-Z]/.test(n.imported)) { const mt = match(L, plain('fontawesome', n.imported)); map.set(n.local, { ...mt, from: n.imported, set: im.set, fa: true }); continue; }
-    const mt = match(L, plain(im.set, n.imported)); map.set(n.local, { ...mt, from: n.imported, set: im.set });
+    const mt = match(L, plain(im.set, n.imported));
+    const solid = (im.set === 'heroicons' && /\/solid$/.test(im.from)) || (im.set === 'react-icons' && /(^[A-Z][a-z0-9]*Fill|Fill$|Solid$)/.test(n.imported)) || /Solid$|Filled$/.test(n.imported);
+    map.set(n.local, { ...mt, from: n.imported, set: im.set, variant: solid ? 'solid' : null });
   }
   let out = code;
   for (const [local, mt] of map) {
@@ -95,12 +97,35 @@ function rewrite(L, code, file) {
       // <FontAwesomeIcon icon={faBell} ... />
       out = out.replace(new RegExp(`<FontAwesomeIcon([^>]*?)\\sicon=\\{\\s*${local}\\s*\\}([^>]*?)(/?)>`, 'g'), (_, a, b, self) => { used = true; return `<MagicGlyph name="${mt.icon}"${a}${b}${self ? ' /' : ''}>`; });
     } else {
-      out = out.replace(new RegExp(`<${local}(?=[\\s/>])`, 'g'), () => { used = true; return `<MagicGlyph name="${mt.icon}"`; }).replace(new RegExp(`</${local}>`, 'g'), '</MagicGlyph>');
-      // props that mean the same thing; size and className pass straight through
-      out = out.replace(/(<MagicGlyph name="[^"]*"[^>]*?)\s(strokeWidth|stroke-width|absoluteStrokeWidth|weight)=(\{[^}]*\}|"[^"]*")/g, '$1');
+      out = out.replace(new RegExp(`<${local}(?=[\\s/>])`, 'g'), () => { used = true; return `<MagicGlyph name="${mt.icon}"${mt.variant ? ' variant="solid"' : ''}`; }).replace(new RegExp(`</${local}>`, 'g'), '</MagicGlyph>');
     }
     if (used) changes.push({ from: mt.from, to: mt.icon, how: mt.how, free: mt.free }); else skipped.push(local);
   }
+  // props: keep size, className, style; translate the ones that have a Magic Glyphs meaning; drop the rest and say so
+  const dropped = new Set();
+  out = out.replace(/<MagicGlyph name="([^"]*)"([^>]*?)(\/?)>/g, (all, name, rest, self) => {
+    const attrs = []; const re = /\s+([:@]?[A-Za-z][\w:.-]*)(?:=(\{(?:[^{}]|\{[^{}]*\})*\}|"[^"]*"|'[^']*'))?/g; let m;
+    let tail = rest; while ((m = re.exec(rest))) attrs.push([m[1], m[2]]);
+    const keep = []; let variant = null, style = null, color = null;
+    for (const [raw, v] of attrs) {
+      // Vue: :prop and @event; events and v- directives pass straight through
+      if (/^@|^v-on:|^v-(if|else|show|for)/.test(raw)) { keep.push(v === undefined ? raw : `${raw}=${v}`); continue; }
+      const k = raw.replace(/^:|^v-bind:/, ''), bound = k !== raw;
+      const lit = v && /^["']/.test(v) && !bound ? v.slice(1, -1) : null;
+      if (bound && ['size', 'class', 'style', 'variant', 'trigger', 'sound', 'key', 'id'].includes(k)) { keep.push(`${raw}=${v}`); continue; }
+      if (k === 'size' && lit !== null && !/^\d+(\.\d+)?$/.test(lit)) { dropped.add('size="' + lit + '"'); continue; }
+      if (k === 'size' && lit !== null) { keep.push(`size={${lit}}`); continue; }
+      if (['size', 'className', 'class', 'style', 'variant', 'trigger', 'sound', 'soundOptions', 'playerRef', 'key', 'ref', 'onClick', 'id'].includes(k)) { if (k === 'style') style = v; else if (k === 'variant') variant = v; else keep.push(v === undefined ? k : `${k}=${v}`); continue; }
+      if (k === 'title' || k === 'aria-label') { keep.push(`label=${v}`); continue; }
+      if (k === 'weight' && lit) { if (lit === 'fill') variant = '"solid"'; else if (lit === 'duotone') variant = '"duotone"'; else dropped.add('weight'); continue; }
+      if (k === 'fontSize' && lit) { const px = { small: 20, medium: 24, large: 35 }[lit]; if (px) keep.push(`size={${px}}`); continue; }
+      if (k === 'color' && lit && !['inherit', 'currentColor', 'action', 'primary', 'secondary', 'disabled', 'error', 'info', 'success', 'warning'].includes(lit)) { color = lit; continue; }
+      if (['strokeWidth', 'stroke-width', 'stroke', 'absoluteStrokeWidth', 'aria-hidden', 'focusable', 'mirrored', 'fixedWidth', 'fw'].includes(k)) continue;
+      dropped.add(k);
+    }
+    if (color && !style) style = vue ? `"color: ${color}"` : `{{ color: '${color}' }}`; else if (color) dropped.add('color');
+    return `<MagicGlyph name="${name}"${variant ? ` variant=${variant}` : ''}${keep.map((x) => ' ' + x).join('')}${style ? ` style=${style}` : ''}${self ? ' /' : ''}>`;
+  });
   // drop the old imports whose names are all replaced
   for (const im of imports) {
     const left = im.names.filter((n) => skipped.includes(n.local));
@@ -113,7 +138,7 @@ function rewrite(L, code, file) {
     if (vue) out = out.replace(/(<script[^>]*>\s*\n?)/, `$1${line}`);
     else { const m = out.match(/^(['"]use client['"];?\s*\n)/); out = m ? out.replace(m[1], m[1] + line) : line + out; }
   }
-  out = out.replace(/\n{3,}/g, '\n\n');
-  return { code: out, changes, skipped };
+  out = out.replace(/\n{3,}/g, '\n\n').replace(/(<script[^>]*>\n)\n+/, '$1');
+  return { code: out, changes, skipped, dropped: [...dropped] };
 }
 module.exports = { scan, rewrite, match, plain, SETS };

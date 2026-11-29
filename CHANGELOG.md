@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.1
+
+- `migrate_icons` carries props over properly: `size`, `className`, `style` and event handlers are kept; `color` becomes a CSS colour; `title` becomes `label`; MUI `fontSize` becomes a pixel `size`; Phosphor `weight="fill"` and Heroicons `solid` icons become `variant="solid"`. Props with no Magic Glyphs meaning (stroke widths, MUI `sx`, Font Awesome word sizes) are removed and listed.
+- `migrate_icons` handles Vue templates (`:size`, `@click`, `style="color: ..."`).
+- `suggest_sounds`: "message sent" now suggests sending sounds, not receiving ones.
+- Docs: a tutorial for each assistant feature, and one for switching from each supported icon set.
+
 ## 0.9.0
 
 The MCP server (`npx -y magic-glyphs-mcp`) goes from 5 tools to 13:

@@ -125,7 +125,7 @@ server.registerTool('migrate_icons',{title:'Switch from another icon set',
     const fmt=(c)=>c.map(x=>'  '+x.from+' → '+x.to+'  ('+x.how+(x.free?', free':', paid')+')').join('\n');
     const tail=(all)=>{const paid=[...new Set(all.filter(x=>!x.free).map(x=>x.to))];return(paid.length&&!paidOk()?'\n\nPaid icons used: '+paid.join(', ')+'. They need a licence ('+buy+'), or use search_icons for free alternatives.':'')+'\nInstall: npm install magic-glyphs'};
     if(code){const r=G.rewrite(L,code,file||'');if(!r.changes.length)return text('No imports from a supported icon set were found.');
-      return text('Matched '+r.changes.length+' icon'+(r.changes.length>1?'s':'')+':\n'+fmt(r.changes)+(r.skipped.length?'\nLeft as they are (no good match): '+r.skipped.join(', '):'')+tail(r.changes)+'\n\nRewritten code:\n'+r.code)}
+      return text('Matched '+r.changes.length+' icon'+(r.changes.length>1?'s':'')+':\n'+fmt(r.changes)+(r.skipped.length?'\nLeft as they are (no good match): '+r.skipped.join(', '):'')+(r.dropped.length?'\nRemoved props with no Magic Glyphs equivalent: '+r.dropped.join(', ')+' (size, className, style, colour and title are kept or translated).':'')+tail(r.changes)+'\n\nRewritten code:\n'+r.code)}
     const list=file?[path.resolve(file)]:folder?projectFiles(path.resolve(folder)):null;if(!list)return err('Give code, file or folder.');
     const all=[],report=[];let changed=0;
     for(const f of list){const src=fs.readFileSync(f,'utf8');if(!G.scan(src).length)continue;const r=G.rewrite(L,src,f);if(!r.changes.length&&!r.skipped.length)continue;

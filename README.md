@@ -215,6 +215,8 @@ What your assistant can do with it:
 - **Fill a whole screen:** give it a page and get an icon and a sound for every button, link and menu item, plus sounds for any action ("payment failed", "added to cart").
 - **Animate your logo** (paid plans): "the outer star bounces, the inner star spins". It splits your SVG or PNG into parts, gives each its motion, checks a preview and saves the icon in your project.
 
+A short tutorial for each, plus one for switching from each icon set: [What your AI assistant can do](https://magicglyphs.com/docs/features/).
+
 [![Magic Glyphs MCP server](https://mcprush.com/badge/magic-glyphs-mcp/card.svg)](https://mcprush.com/to/magic-glyphs-mcp?ref=badge)
 
 **Gemini CLI extension.** This repository is also a Gemini CLI extension: `gemini extensions install https://github.com/lewisjohnvillamor/magicglyphs` sets up the server and a short guide ([`GEMINI.md`](GEMINI.md)) so Gemini knows when to use each tool.
