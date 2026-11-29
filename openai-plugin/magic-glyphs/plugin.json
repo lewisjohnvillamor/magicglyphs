@@ -65,24 +65,6 @@
               "expected_behavior": "Returns ready-to-paste React code for the heart icon with variant duotone, and the install command."
             },
             {
-              "description": "Set up the library in a project",
-              "prompt": "How do I set up Magic Glyphs in my Next.js app?",
-              "tools_triggered": "get_guide",
-              "expected_behavior": "Fetches the React/Next.js guide and gives the install command and a client component example."
-            },
-            {
-              "description": "Browse by category",
-              "prompt": "What categories of Magic Glyphs icons are there, and which have free icons?",
-              "tools_triggered": "list_categories",
-              "expected_behavior": "Lists the icon categories with how many icons and how many free icons each has."
-            },
-            {
-              "description": "Check whether an icon is free",
-              "prompt": "Is there a Magic Glyphs lathe icon, and can I use it for free?",
-              "tools_triggered": "search_icons, get_icon",
-              "expected_behavior": "Finds the lathe icon, says it is part of the paid library and needs a licence key, and gives its code and the licence page link without asking for a key."
-            },
-            {
               "description": "Suggest sounds for an action",
               "prompt": "What sound should play when a payment fails?",
               "tools_triggered": "suggest_sounds",
