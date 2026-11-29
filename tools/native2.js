@@ -171,6 +171,7 @@ function maui(ic,o){
   return{file:P+'Glyph.Maui.cs',text:`// Animated "${ic.n}" icon from Magic Glyphs for .NET MAUI (Android, iOS, macOS, Windows).
 // Needs: dotnet add package SkiaSharp.Extended.UI.Maui   and in MauiProgram.cs: builder.UseSkiaSharp();
 // Sound, optional: dotnet add package Plugin.Maui.Audio, add ${ic.n}.wav under Resources/Raw, then pass an IAudioManager.
+using System;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;

@@ -137,15 +137,15 @@ class ${P}Glyph extends StatefulWidget {
 
 class _${P}GlyphState extends State<${P}Glyph> with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(vsync: this);
-  final AudioPlayer _audio = AudioPlayer();
+  AudioPlayer? _audio;   // created on the first sound, so icons without sound never start an audio player
 
   void play() {
     _controller.forward(from: 0);
-    if (widget.sound) _audio.play(AssetSource('${ic.n}.wav'));
+    if (widget.sound) (_audio ??= AudioPlayer()).play(AssetSource('${ic.n}.wav'));
   }
 
   @override
-  void dispose() { _controller.dispose(); _audio.dispose(); super.dispose(); }
+  void dispose() { _controller.dispose(); _audio?.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {
