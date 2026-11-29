@@ -26,7 +26,7 @@
       "interface": {
         "displayName": "Magic Glyphs",
         "shortDescription": "Animated icons for any app",
-        "longDescription": "Magic Glyphs is a library of 10,100+ animated icons with spring motion and optional sound, in outline, solid, duotone and glass styles. This plugin finds the right icon for a button or state, says whether it is free (120 icons are MIT-licensed) or part of the paid library, and gives ready-to-paste code for plain HTML, React, Next.js, Vue, Nuxt, Svelte, Astro, shadcn, React Native, SwiftUI, Jetpack Compose, Flutter and more. It can also fetch the official setup guide for each framework.\n\nTools: search_icons, get_icon, list_categories and get_guide. All tools are read-only, use public catalogue data and need no account. The plugin never asks for a licence key; users enter it in their own terminal.",
+        "longDescription": "Magic Glyphs is a library of 10,100+ animated icons with spring motion and optional sound, in outline, solid, duotone and glass styles. This plugin finds the right icon for a button or state and gives ready-to-paste code for plain HTML, React, Next.js, Vue, Nuxt, Svelte, Astro, shadcn, React Native, SwiftUI, Jetpack Compose, Flutter and more. It can also fetch the official setup guide for each framework.\n\nTools: search_icons, get_icon, list_categories and get_guide. All tools are read-only, use public catalogue data and need no account.",
         "developerName": "Lewis John Villamor",
         "category": "Developer Tools",
         "capabilities": [

@@ -2,7 +2,7 @@
 
 ## 1.0.1
 
-- Previews use the Magic Glyphs 0.8.14 renderer: wheels on vehicles no longer show the body's outline through them.
+- Previews use the Magic Glyphs 0.8.15 renderer: wheels on vehicles no longer show the body's outline through them.
 
 ## 1.0.0
 
