@@ -1,6 +1,6 @@
 # Magic Glyphs: animated icons with sound
 
-[![npm](https://img.shields.io/npm/v/magic-glyphs?logo=npm&label=npm)](https://www.npmjs.com/package/magic-glyphs) [![crates.io](https://img.shields.io/crates/v/magic-glyphs?logo=rust&label=crates.io)](https://crates.io/crates/magic-glyphs) [![JSR](https://jsr.io/badges/@magicglyphs/magic-glyphs)](https://jsr.io/@magicglyphs/magic-glyphs) [![NuGet](https://img.shields.io/nuget/v/MagicGlyphs.Avalonia?logo=nuget&label=NuGet)](https://www.nuget.org/packages/MagicGlyphs.Avalonia) [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-000000?logo=modelcontextprotocol)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.lewisjohnvillamor/magic-glyphs) [![GitHub stars](https://img.shields.io/github/stars/lewisjohnvillamor/magicglyphs?style=social)](https://github.com/lewisjohnvillamor/magicglyphs/stargazers)
+[![npm](https://img.shields.io/npm/v/magic-glyphs?logo=npm&label=npm)](https://www.npmjs.com/package/magic-glyphs) [![crates.io](https://img.shields.io/crates/v/magic-glyphs?logo=rust&label=crates.io)](https://crates.io/crates/magic-glyphs) [![JSR](https://jsr.io/badges/@magicglyphs/magic-glyphs)](https://jsr.io/@magicglyphs/magic-glyphs) [![NuGet](https://img.shields.io/nuget/v/MagicGlyphs.Avalonia?logo=nuget&label=NuGet)](https://www.nuget.org/packages/MagicGlyphs.Avalonia) [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-000000?logo=modelcontextprotocol)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.lewisjohnvillamor/magic-glyphs) [![GitHub stars](https://img.shields.io/github/stars/lewisjohnvillamor/magicglyphs?style=social)](https://github.com/lewisjohnvillamor/magicglyphs/stargazers) [![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/lewisjohnvillamor.magic-glyphs?label=VS%20Code&logo=visualstudiocode&logoColor=white&color=007ACC)](https://marketplace.visualstudio.com/items?itemName=lewisjohnvillamor.magic-glyphs) [![Framer](https://img.shields.io/badge/Framer-plugin-0055FF?logo=framer&logoColor=white)](https://www.framer.com/marketplace/plugins/magic-glyphs/)
 
 **Animated icons with sound, for the web, mobile, desktop, games and design tools.** Every icon has its own spring animation and a short sound you can shape, in four styles: outline, solid, duotone and glass. It includes an icon maker for your own artwork, a command line tool, and an MCP server so coding assistants can insert icons for you.
 
@@ -11,8 +11,8 @@
 **[Live demo, docs and free icon browser →](https://magicglyphs.com)**
 
 - **120 free icons** in this package, free for personal and commercial use.
-- **8,000+ icons** in the full library with a licence key: interface, arrows, files, commerce, devices, media, food, nature, people, travel and flags.
-- **Tiny:** about 10 KB compressed for the code that draws, animates and plays every icon, about 0.2 KB per icon (import single icons: `magic-glyphs/icons/heart`), and no browser dependencies.
+- **10,100+ icons** in the full library with a licence key: interface, arrows, files, commerce, devices, media, food, nature, people, travel and flags.
+- **Tiny:** about 12 KB compressed for the code that draws, animates and plays every icon, about 0.25 KB per icon (import single icons: `magic-glyphs/icons/heart`), and no browser dependencies.
 - **Animated GIF, APNG, MP4 and WebM** for places that cannot run code: `--format gif`, video with the sound baked in.
 - **Accessible:** respects reduced motion, takes an accessible label, and sound is easy to mute.
 
@@ -23,6 +23,19 @@
 **Mobile and desktop:** [![React Native](https://img.shields.io/badge/React_Native-20232A?logo=react&logoColor=61DAFB)](https://magicglyphs.com/docs/react-native/) [![SwiftUI](https://img.shields.io/badge/SwiftUI-F05138?logo=swift&logoColor=white)](https://magicglyphs.com/docs/swiftui/) [![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-4285F4?logo=jetpackcompose&logoColor=white)](https://magicglyphs.com/docs/jetpack-compose/) [![Compose Multiplatform](https://img.shields.io/badge/Compose_Multiplatform-7F52FF?logo=kotlin&logoColor=white)](https://magicglyphs.com/docs/jetpack-compose/) [![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)](https://magicglyphs.com/docs/flutter/) [![Windows (WinUI)](https://img.shields.io/badge/Windows_%28WinUI%29-0078D4)](https://magicglyphs.com/docs/windows/) [![.NET MAUI](https://img.shields.io/badge/.NET_MAUI-512BD4?logo=dotnet&logoColor=white)](https://magicglyphs.com/docs/maui/) [![Avalonia](https://img.shields.io/badge/Avalonia-8B44AC)](https://magicglyphs.com/docs/avalonia/) [![Qt](https://img.shields.io/badge/Qt-41CD52?logo=qt&logoColor=white)](https://magicglyphs.com/docs/qt/) [![Tauri](https://img.shields.io/badge/Tauri-24C8DB?logo=tauri&logoColor=white)](https://magicglyphs.com/docs/tauri-rust/) [![Rust](https://img.shields.io/badge/Rust-000000?logo=rust&logoColor=white)](https://magicglyphs.com/docs/rust/)
 
 **Games, design and more:** [![Godot](https://img.shields.io/badge/Godot-478CBF)](https://magicglyphs.com/docs/godot/) [![Unity](https://img.shields.io/badge/Unity-000000?logo=unity&logoColor=white)](https://magicglyphs.com/docs/unity/) [![Figma](https://img.shields.io/badge/Figma-F24E1E?logo=figma&logoColor=white)](https://magicglyphs.com/docs/figma/) [![Framer](https://img.shields.io/badge/Framer-0055FF?logo=framer&logoColor=white)](https://magicglyphs.com/docs/framer/) [![Lottie](https://img.shields.io/badge/Lottie-00B39B?logo=lottiefiles&logoColor=white)](https://magicglyphs.com/docs/native-lottie/) [![GIF, MP4 and WebM](https://img.shields.io/badge/GIF,_MP4_and_WebM-555555)](https://magicglyphs.com/docs/images-video/) [![MCP server](https://img.shields.io/badge/MCP_server-000000?logo=modelcontextprotocol&logoColor=white)](https://magicglyphs.com/docs/mcp/)
+
+## Plugins and extensions
+
+Use Magic Glyphs without leaving the tool you work in. They all load icons from the same library, so new icons appear in each one without an update.
+
+| Where | Get it | What it does |
+|---|---|---|
+| VS Code, Cursor, Windsurf | [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=lewisjohnvillamor.magic-glyphs) | Search and preview icons in a side panel, then insert them as React or Vue components, HTML tags or native code. ([docs](https://magicglyphs.com/docs/vscode/)) |
+| Framer | [Framer Marketplace](https://www.framer.com/marketplace/plugins/magic-glyphs/) | Insert animated icons with style, colour, trigger and sound controls, or as static SVG. ([docs](https://magicglyphs.com/docs/framer/)) |
+| Claude | Claude's connector directory, or the server URL `https://magicglyphs.com/mcp` | Ask Claude for an icon and get code that fits your project. ([docs](https://magicglyphs.com/docs/mcp/)) |
+| Figma | [Figma plugin](https://magicglyphs.com/docs/figma/) | Place icons in your designs and export their motion. |
+| WordPress | [Download the plugin](https://magicglyphs.com/downloads/magic-glyphs-wordpress.zip) | A block and a shortcode for animated icons. ([docs](https://magicglyphs.com/docs/site-builders/)) |
+| Coding assistants | `npx magic-glyphs-mcp` | The [MCP server](#mcp-server-for-coding-assistants) for Cursor, Claude Code, Windsurf and others. |
 
 ## Install
 
