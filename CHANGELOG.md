@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.16
+
+- Native exports are now built in their real toolchains in CI: SwiftUI, Jetpack Compose, Compose Multiplatform, Flutter, WinUI, Avalonia and .NET MAUI.
+- Fixed: SwiftUI output no longer fails to compile with current lottie-ios (`LottieAnimation.from` throws).
+- Fixed: .NET MAUI output was missing `using System;`.
+- Flutter output imports `widgets.dart` instead of `material.dart`, and creates its audio player only the first time a sound plays.
+- WinUI output needs .NET 9 or later (CommunityToolkit.WinUI.Lottie 8.2).
+
 ## 0.8.15
 
 - New icons: `redact` (a redaction bar sweeps over a line of text), `human-handoff` (a chat bot hands the conversation to a person) and `sync-conflict` (two versions of a file that need attention). Library: 10,112 icons.

@@ -223,10 +223,14 @@ Buy a licence at **[magicscraper.gumroad.com/l/vjaxbp](https://magicscraper.gumr
 | WordPress | plugin in `wordpress/` | PHP checked |
 | Shopify | snippet in `shopify/` | |
 | React Native | `--format react-native` | type-checked |
-| SwiftUI, Jetpack Compose, Flutter, Windows (WinUI) | `--format swiftui`, `compose`, `flutter`, `winui` | not yet on devices |
+| SwiftUI | `--format swiftui` | built and tested for macOS and the iOS Simulator (lottie-ios 4) |
+| Jetpack Compose | `--format compose` | built into an Android library (Compose BOM 2024.12, Lottie 6.6) |
+| Flutter | `--format flutter` | analysed, rendered and tapped in a widget test (Flutter stable) |
+| Windows (WinUI) | `--format winui` | built for x64 (Windows App SDK 1.6, .NET 9) |
 | Qt Quick (QML) | `--format qml`, native vectors | rendered in Qt 6.12 |
-| Avalonia, .NET MAUI | `--format avalonia`, `maui` | not yet compiled |
-| Compose Multiplatform | `--format compose-multiplatform` | not yet compiled |
+| Avalonia | `--format avalonia` | rendered headless (Avalonia 11) |
+| .NET MAUI | `--format maui` | built for Android (.NET 10) |
+| Compose Multiplatform | `--format compose-multiplatform` | rendered on desktop (Compose 1.9, Compottie 2) |
 | Godot, Unity, other game engines | `--format godot`, `unity`, `spritesheet` | not yet in the engines |
 | Rust (egui, iced, Slint) | `cargo add magic-glyphs`, `--format rust` | tested |
 | Email, slides, Canva, Notion, Slack, Discord | `--format gif`, `apng`, `mp4`, `webm` | decoded and checked |
@@ -240,7 +244,7 @@ Buy a licence at **[magicscraper.gumroad.com/l/vjaxbp](https://magicscraper.gumr
 
 ## Limitations
 
-- **Native app components:** the Flutter package, the Avalonia NuGet package and the Godot add-on are built and tested in Flutter, Avalonia 11 and 12, and Godot 4.3 to 4.7, and the Qt and Rust outputs are rendered and tested. The per-icon SwiftUI, Compose, WinUI, MAUI and Unity exports are generated from the same tested data but have not yet been run in those tools.
+- **Native app components:** the Flutter package, the Avalonia NuGet package and the Godot add-on are built and tested in Flutter, Avalonia 11 and 12, and Godot 4.3 to 4.7, and the Qt and Rust outputs are rendered and tested. The per-icon SwiftUI, Jetpack Compose, Compose Multiplatform, Flutter, WinUI, Avalonia and MAUI exports are built in their real toolchains on every platform-test run (`.github/workflows/platforms.yml`), and Flutter, Avalonia and Compose Multiplatform are also rendered. Builds are not yet run on physical phones, and the Unity export has not yet been run in Unity.
 - **MP4 and WebM from the command line** need ffmpeg; the icon maker makes them in the browser without it.
 - **Sound in native apps** comes as a separate `.wav` file; Lottie and static SVG themselves are silent.
 - **Glass style** is not available in Lottie, native or static SVG exports.
