@@ -11,7 +11,7 @@
     {
       "name": "magic-glyphs",
       "source": "./plugins/magic-glyphs",
-      "description": "Find animated icons with sound and add them to web, mobile and desktop projects with ready-to-paste code.",
+      "description": "Animated icons with sound: add them to any project, switch from Lucide, Heroicons or Font Awesome, pick sounds, and animate your own logo.",
       "category": "design"
     }
   ]
