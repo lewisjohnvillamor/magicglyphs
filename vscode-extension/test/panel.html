@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../media/panel.css">
+<style id="theme"></style></head><body><div id="app"></div>
+<script>
+const API='https://api.magicglyphs.com';window.MG_API=API;
+const T={dark:`body{background:#181818;--vscode-foreground:#ccc;--vscode-font-family:system-ui;--vscode-font-size:13px;--vscode-input-background:#313131;--vscode-input-foreground:#ccc;--vscode-focusBorder:#0078d4;--vscode-button-background:#0078d4;--vscode-button-hoverBackground:#026ec1;--vscode-button-foreground:#fff;--vscode-button-secondaryBackground:#313131;--vscode-button-secondaryForeground:#ccc;--vscode-textLink-foreground:#4daafc;--vscode-descriptionForeground:#9d9d9d}`,
+light:`body{background:#f8f8f8;--vscode-foreground:#3b3b3b;--vscode-font-family:system-ui;--vscode-font-size:13px;--vscode-input-background:#fff;--vscode-input-foreground:#3b3b3b;--vscode-input-border:#cecece;--vscode-focusBorder:#005fb8;--vscode-button-background:#005fb8;--vscode-button-hoverBackground:#0258a8;--vscode-button-foreground:#fff;--vscode-button-secondaryBackground:#e5e5e5;--vscode-button-secondaryForeground:#3b3b3b;--vscode-textLink-foreground:#005fb8;--vscode-descriptionForeground:#717171}`};
+document.getElementById('theme').textContent=T[location.hash.slice(1)||'dark'];
+window.acquireVsCodeApi=()=>({postMessage:async(m)=>{
+  const send=(d)=>window.postMessage(d,'*');
+  if(m.type==='ready'){send({type:'key',on:false,style:'outline'});const d=await (await fetch(API+'/r/registry.json')).json();send({type:'list',items:d.items.map(x=>({name:x.name,title:(x.title||x.name).replace(/ glyph$/,''),text:(x.name+' '+(x.description||'')).toLowerCase(),cat:((x.description||'').match(/\(([^)]+)\)/)||[])[1]||'',free:!!(x.meta&&x.meta.free)}))})}
+  if(m.type==='icon'){const d=await (await fetch(API+'/r/'+m.name+'.json')).json();send({type:'icon',name:m.name,data:JSON.parse(d.files[0].content.match(/register\((\[.*?\])\);/s)[1])[0]})}
+  window.__msgs=(window.__msgs||[]).concat([m]);
+}});
+</script>
+<script src="../media/runtime.js"></script><script src="../media/panel.js"></script></body></html>

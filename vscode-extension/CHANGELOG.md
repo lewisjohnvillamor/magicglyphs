@@ -1,0 +1,8 @@
+# Changelog
+
+## 1.0.0
+
+- Side panel to search 10,100+ animated icons, preview them with their motion, and insert them.
+- **Insert Icon…** command (Ctrl+Alt+G / Cmd+Alt+G) with a quick pick and a style choice.
+- Writes React and Vue components (with the import), `<magic-glyph>` tags for HTML, Astro, Svelte and other markup, and the CLI command for Flutter, SwiftUI, Compose and more.
+- Licence key support for the full library, stored in VS Code's secret storage.

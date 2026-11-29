@@ -1,0 +1,57 @@
+{
+  "name": "magic-glyphs",
+  "displayName": "Magic Glyphs: Animated Icons",
+  "description": "Search 10,100+ animated icons with sound and insert them as React or Vue components, HTML tags, or CLI commands for any platform.",
+  "version": "1.0.0",
+  "publisher": "magicglyphs",
+  "author": { "name": "Lewis John Villamor" },
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "homepage": "https://magicglyphs.com/docs/vscode/",
+  "repository": { "type": "git", "url": "https://github.com/lewisjohnvillamor/magicglyphs" },
+  "bugs": { "email": "support@magicglyphs.com" },
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Snippets", "Visualization", "Other"],
+  "keywords": ["icons", "animated icons", "svg", "react", "vue", "animation", "sound", "ui", "lottie", "nextjs"],
+  "galleryBanner": { "color": "#13152a", "theme": "dark" },
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      { "command": "magicGlyphs.insert", "title": "Insert Icon…", "category": "Magic Glyphs" },
+      { "command": "magicGlyphs.browse", "title": "Browse Icons", "category": "Magic Glyphs" },
+      { "command": "magicGlyphs.insertScript", "title": "Insert Script Tag (HTML)", "category": "Magic Glyphs" },
+      { "command": "magicGlyphs.install", "title": "Install the npm Package", "category": "Magic Glyphs" },
+      { "command": "magicGlyphs.setKey", "title": "Enter Licence Key", "category": "Magic Glyphs" },
+      { "command": "magicGlyphs.removeKey", "title": "Remove Licence Key", "category": "Magic Glyphs" }
+    ],
+    "keybindings": [
+      { "command": "magicGlyphs.insert", "key": "ctrl+alt+g", "mac": "cmd+alt+g", "when": "editorTextFocus" }
+    ],
+    "viewsContainers": {
+      "activitybar": [ { "id": "magicGlyphs", "title": "Magic Glyphs", "icon": "media/activity.svg" } ]
+    },
+    "views": {
+      "magicGlyphs": [ { "type": "webview", "id": "magicGlyphs.browser", "name": "Icons" } ]
+    },
+    "configuration": {
+      "title": "Magic Glyphs",
+      "properties": {
+        "magicGlyphs.componentsFolder": {
+          "type": "string",
+          "default": "",
+          "description": "Where React and Vue icon components are written, relative to the workspace folder. Empty: src/components/magic-glyphs when the project has a src folder, otherwise magic-glyphs."
+        },
+        "magicGlyphs.sound": {
+          "type": "boolean",
+          "default": true,
+          "description": "Add the sound attribute to inserted icons (sound still plays only after the page turns it on)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "package": "npx @vscode/vsce package --no-dependencies",
+    "check": "node test/run.js"
+  }
+}
