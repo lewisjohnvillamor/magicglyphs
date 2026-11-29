@@ -105,13 +105,26 @@ npx magic-glyphs shadcn
 npx shadcn@latest add @magic-glyphs/heart
 ```
 
-### React Native, SwiftUI, Jetpack Compose, Flutter, Windows
+### Native apps: SwiftUI, Jetpack Compose, Compose Multiplatform, Flutter, WinUI, .NET MAUI, Avalonia, React Native
 
-One ready-to-use component file per icon, with the animation built in and its sound as a WAV file:
+`add` writes one component file per icon with its animation inside, plus its sound as a WAV file with `--sound`. Add the one player package your platform needs, export, and use the component:
+
+| Platform | 1. Add | 2. Export | 3. Use |
+|---|---|---|---|
+| SwiftUI (iOS 15, macOS 12) | Swift package `airbnb/lottie-ios` 4.4+ | `--format swiftui` | `HeartGlyph(size: 28, label: "Like")` |
+| Jetpack Compose (API 24+) | `com.airbnb.android:lottie-compose:6.6.0` | `--format compose` | `HeartGlyph(size = 28.dp, sound = true)` |
+| Compose Multiplatform | `io.github.alexzhirkevich:compottie:2.0.0` | `--format compose-multiplatform` | `HeartGlyph(size = 28.dp, onPlay = { })` |
+| Flutter | `flutter pub add lottie audioplayers` | `--format flutter` | `const HeartGlyph(size: 28, sound: true)` |
+| WinUI 3 (.NET 9+) | `dotnet add package CommunityToolkit.WinUI.Lottie` | `--format winui` | `new HeartGlyph(28) { Sound = true }` |
+| .NET MAUI | `dotnet add package SkiaSharp.Extended.UI.Maui`, then `builder.UseSkiaSharp()` | `--format maui` | `new HeartGlyph(size: 28)` |
+| Avalonia | nothing (or the `MagicGlyphs.Avalonia` NuGet package for the free set) | `--format avalonia` | `new HeartGlyph(size: 28, color: "#e11d48")` |
+| React Native | `lottie-react-native` | `--format react-native` | `<HeartGlyph size={28} />` |
 
 ```bash
-npx magic-glyphs add heart --format react-native --sound   # or swiftui, compose, flutter, winui
+npx magic-glyphs add heart bell --format swiftui --sound --out MyApp/Icons
 ```
+
+Every icon plays when tapped. Colour and style are set when you export (`--color "#2747f5" --style duotone`). Where the sound file goes differs by platform (the app bundle, `res/raw`, `assets/`, `Resources/Raw`), and each docs page has the full steps: [SwiftUI](https://magicglyphs.com/docs/swiftui/), [Jetpack Compose and Compose Multiplatform](https://magicglyphs.com/docs/jetpack-compose/), [Flutter](https://magicglyphs.com/docs/flutter/), [WinUI](https://magicglyphs.com/docs/windows/), [.NET MAUI](https://magicglyphs.com/docs/maui/), [Avalonia](https://magicglyphs.com/docs/avalonia/), [React Native](https://magicglyphs.com/docs/react-native/).
 
 Lottie files are also available with `--format lottie` for any Lottie player.
 
@@ -182,7 +195,7 @@ npx magic-glyphs static --out public/icons  # plain SVG files and sprites
 npx magic-glyphs update                     # newer version and new icons
 ```
 
-Formats for `add`: `svg`, `react`, `vue`, `html`, `json`, `lottie`, `wav`, `react-native`, `swiftui`, `compose`, `flutter`, `winui`.
+Formats for `add`: `svg`, `react`, `vue`, `html`, `json`, `lottie`, `wav`, `react-native`, `swiftui`, `compose`, `compose-multiplatform`, `flutter`, `winui`, `maui`, `avalonia`, `qml`, `godot`, `unity`, `rust`, `gif`, `apng`, `mp4`, `webm`, `spritesheet`.
 
 ## MCP server for coding assistants
 
