@@ -22,8 +22,8 @@ button.link { flex: none; width: auto; background: none; color: var(--framer-col
 .thumb { position: absolute; inset: 14%; overflow: hidden; display: block; }
 .thumb img { width: 100%; height: 100%; display: block; object-fit: contain; }
 /* free previews hold outline and solid side by side: show the outline half, centred */
-.thumb.wide { inset: 0; }
-.thumb.wide img { width: 200%; max-width: none; margin-left: -10%; }
+.thumb.wide { inset: 12%; }
+.thumb.wide img { position: absolute; top: -10%; left: -22%; width: 240%; height: auto; max-width: none; object-fit: fill; }
 .pro { position: absolute; right: 3px; bottom: 3px; font-size: 8px; font-weight: 600; line-height: 1; padding: 2px 4px; border-radius: 4px; background: #13152a; color: #fff; }
 .panel { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--framer-color-divider); }
 .head { display: flex; align-items: center; gap: 10px; }
