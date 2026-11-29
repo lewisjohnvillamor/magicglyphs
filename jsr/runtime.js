@@ -41,14 +41,14 @@ const MagicGlyphs = (function(){
     var defs=style==='glass'?'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--mg-secondary,currentColor)" stop-opacity=".8"/><stop offset="1" stop-color="var(--mg-secondary,currentColor)" stop-opacity=".12"/></linearGradient></defs>':'';
     var paths=function(l){return l.p.map(function(s){return '<path d="'+esc(s.d)+'"'+(s.f?' fill="'+esc(s.f)+'"':'')+(s.r?' transform="rotate('+s.r.map(Number).join(' ')+')"':'')+'/>'}).join('')};
     var layer=function(l){return '<g data-l="'+esc(l.i)+'" '+paint(style,l.k==='k'?'c':l.k,gid)+'>'+paths(l)+'</g>'};
-    // knockout layers (wheels over a truck body) hide the lines behind them: the layers drawn before the last one sit in a mask
-    // with a hole the shape of each knockout. The hole copies carry data-l too, so they move with the real shapes.
-    var lastK=-1;ic.L.forEach(function(l,i){if(l.k==='k')lastK=i});
-    var body;
-    if(lastK<0||style==='solid')body=ic.L.map(layer).join('');
-    else{var hole=ic.L.filter(function(l){return l.k==='k'}).map(function(l){return '<g data-l="'+esc(l.i)+'" fill="#000" stroke="none">'+paths(l)+'</g>'}).join('');
-      defs+='<defs><mask id="'+gid+'k" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72"><rect x="-24" y="-24" width="72" height="72" fill="#fff"/>'+hole+'</mask></defs>';
-      body='<g mask="url(#'+gid+'k)">'+ic.L.slice(0,lastK).filter(function(l){return l.k!=='k'}).map(layer).join('')+'</g>'+ic.L.map(function(l,i){return i>=lastK||l.k==='k'?layer(l):''}).join('')}
+    // knockout layers (wheels over a truck body) hide the lines drawn before them: everything so far goes into a mask with a hole
+    // the shape of the knockout, so each layer is cut only by the knockouts above it. The hole copies carry data-l too, so they move with the real shapes.
+    var body='',n=0;
+    ic.L.forEach(function(l){
+      if(l.k==='k'&&style!=='solid'&&body){var id=gid+'k'+(n++);
+        defs+='<defs><mask id="'+id+'" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72"><rect x="-24" y="-24" width="72" height="72" fill="#fff"/><g data-l="'+esc(l.i)+'" fill="#000" stroke="none">'+paths(l)+'</g></mask></defs>';
+        body='<g mask="url(#'+id+')">'+body+'</g>'}
+      body+=layer(l)});
     var a11y=opt.title?'role="img" aria-label="'+esc(opt.title)+'"':'aria-hidden="true"';
     return '<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" '+STROKE+' '+a11y+' overflow="visible">'+defs+body+'</svg>';
   }

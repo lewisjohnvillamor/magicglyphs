@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.15
+
+- New icons: `redact` (a redaction bar sweeps over a line of text), `human-handoff` (a chat bot hands the conversation to a person) and `sync-conflict` (two versions of a file that need attention). Library: 10,112 icons.
+- Fixed: when an icon has more than one knockout layer, each one now hides only the layers drawn before it, so details drawn on top of a knocked-out shape stay visible.
+
 ## 0.8.14
 
 - Fixed: in vehicles and other icons with wheels (85 icons, including the free `truck` and `car`), the body's outline no longer shows through the wheels in the outline, duotone and glass styles. Wheels are a new layer kind, `k` ("knockout"), which hides the lines behind it.
