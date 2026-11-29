@@ -179,6 +179,8 @@ npx -y magic-glyphs-mcp
 
 Lets Claude, Cursor and other MCP clients search the library and insert icons in your project's format. It lives in the separate [`magic-glyphs-mcp`](https://www.npmjs.com/package/magic-glyphs-mcp) package so the icon package stays small.
 
+[![Magic Glyphs MCP server](https://mcprush.com/badge/magic-glyphs-mcp/card.svg)](https://mcprush.com/to/magic-glyphs-mcp?ref=badge)
+
 **Claude Code plugin.** The plugin bundles the hosted MCP server (`https://magicglyphs.com/mcp`, nothing to install) with skills that pick the right icon and set up your framework. See [`plugins/magic-glyphs`](https://github.com/lewisjohnvillamor/magicglyphs/tree/main/plugins/magic-glyphs).
 
 ```
