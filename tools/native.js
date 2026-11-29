@@ -47,7 +47,7 @@ import Lottie
 import AVFoundation
 
 public struct ${P}Glyph: View {
-    private static let animation = LottieAnimation.from(data: Data(#"${j}"#.utf8))
+    private static let animation = try? LottieAnimation.from(data: Data(#"${j}"#.utf8))
     private static var player: AVAudioPlayer? = Bundle.main.url(forResource: "${ic.n}", withExtension: "wav").flatMap { try? AVAudioPlayer(contentsOf: $0) }
     @State private var playback: LottiePlaybackMode = .paused(at: .progress(0))
     var size: CGFloat
@@ -120,7 +120,7 @@ function flutter(ic, o) {
   return { file: ic.n.replace(/-/g, '_') + '_glyph.dart', text: `// Animated "${ic.n}" icon from Magic Glyphs for Flutter.
 // Needs: flutter pub add lottie   (sound, optional: flutter pub add audioplayers, and add assets/${ic.n}.wav to pubspec.yaml)
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:lottie/lottie.dart';
 import 'package:audioplayers/audioplayers.dart';
 

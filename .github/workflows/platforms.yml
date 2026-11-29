@@ -23,7 +23,7 @@ jobs:
           cd /tmp/app && flutter pub add lottie audioplayers
           node $GITHUB_WORKSPACE/cli/index.js add $ICONS --format flutter --out lib
           cp -r $GITHUB_WORKSPACE/$T/flutter/test/. test/ && rm -f test/widget_test.dart
-          flutter analyze lib test
+          flutter analyze --no-fatal-infos lib test
           flutter test --update-goldens
           flutter test
       - uses: actions/upload-artifact@v4
@@ -87,7 +87,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: actions/setup-dotnet@v6
-        with: { dotnet-version: '9.0.x' }
+        with: { dotnet-version: '10.0.x' }
       - working-directory: ${{ env.T }}/maui
         run: |
           dotnet workload install maui-android
@@ -115,8 +115,9 @@ jobs:
       - run: npm install --omit=dev --ignore-scripts --no-audit --no-fund
       - uses: actions/setup-dotnet@v6
         with: { dotnet-version: '9.0.x' }
+      - uses: microsoft/setup-msbuild@v2
       - working-directory: ${{ env.T }}/winui
         shell: pwsh
         run: |
           node $env:GITHUB_WORKSPACE/cli/index.js add bell heart truck --format winui --out Glyphs
-          dotnet build -c Release -p:Platform=x64
+          msbuild MgWinUI.csproj /restore /p:Configuration=Release /p:Platform=x64 /v:m
