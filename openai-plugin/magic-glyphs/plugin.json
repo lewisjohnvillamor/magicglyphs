@@ -26,12 +26,14 @@
       "interface": {
         "displayName": "Magic Glyphs",
         "shortDescription": "Animated icons for any app",
-        "longDescription": "Magic Glyphs is a library of 10,100+ animated icons with spring motion and optional sound, in outline, solid, duotone and glass styles. This plugin finds the right icon for a button or state and gives ready-to-paste code for plain HTML, React, Next.js, Vue, Nuxt, Svelte, Astro, shadcn, React Native, SwiftUI, Jetpack Compose, Flutter and more. It can also fetch the official setup guide for each framework.\n\nTools: search_icons, get_icon, list_categories and get_guide. All tools are read-only, use public catalogue data and need no account.",
+        "longDescription": "Magic Glyphs is a library of 10,100+ animated icons with spring motion and optional sound, in outline, solid, duotone and glass styles. This plugin finds the right icon for a button or state, shows a preview, and gives ready-to-paste code for plain HTML, React, Next.js, Vue, Nuxt, Svelte, Astro, shadcn, React Native, SwiftUI, Jetpack Compose, Flutter and more. It also picks sounds for actions, suggests icons and sounds for every button on a page, converts code from Lucide, Heroicons, Font Awesome and other icon sets, and fetches the official setup guide for each framework.\n\nTools: search_icons, get_icon, preview_icon, list_categories, get_guide, suggest_sounds, icons_for_ui and migrate_icons. All tools are read-only and need no account.",
         "developerName": "Lewis John Villamor",
         "category": "Developer Tools",
         "capabilities": [
           "Search 10,100+ animated icons by meaning",
           "Ready-to-paste code for web, mobile and desktop frameworks",
+          "Icons and sounds for whole pages",
+          "Switch from other icon sets",
           "Framework setup guides"
         ],
         "websiteURL": "https://magicglyphs.com",
@@ -119,7 +121,7 @@
         "demo_recording_url": "https://youtu.be/th1QtACNHoU"
       },
       "publication": {
-        "release_notes": "Initial release: search the Magic Glyphs animated icon library, get framework-specific code, and fetch setup guides."
+        "release_notes": "Initial release: search and preview the Magic Glyphs animated icon library, get framework-specific code, pick sounds for actions, get icons and sounds for a whole page, convert code from other icon sets, and fetch setup guides."
       }
     }
   }
