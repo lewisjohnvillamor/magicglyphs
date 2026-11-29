@@ -15,6 +15,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
+      - run: npm install --omit=dev --ignore-scripts --no-audit --no-fund
       - uses: subosito/flutter-action@v2
         with: { channel: stable }
       - run: |
@@ -33,6 +34,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
+      - run: npm install --omit=dev --ignore-scripts --no-audit --no-fund
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
@@ -50,6 +52,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
+      - run: npm install --omit=dev --ignore-scripts --no-audit --no-fund
       - uses: actions/setup-dotnet@v6
         with: { dotnet-version: '8.0.x' }
       - working-directory: ${{ env.T }}/avalonia
@@ -65,6 +68,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
+      - run: npm install --omit=dev --ignore-scripts --no-audit --no-fund
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
@@ -79,6 +83,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
+      - run: npm install --omit=dev --ignore-scripts --no-audit --no-fund
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: actions/setup-dotnet@v6
@@ -94,6 +99,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
+      - run: npm install --omit=dev --ignore-scripts --no-audit --no-fund
       - working-directory: ${{ env.T }}/swift
         run: |
           node $GITHUB_WORKSPACE/cli/index.js add $ICONS --format swiftui --out Sources/Glyphs
@@ -106,8 +112,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
+      - run: npm install --omit=dev --ignore-scripts --no-audit --no-fund
       - uses: actions/setup-dotnet@v6
-        with: { dotnet-version: '8.0.x' }
+        with: { dotnet-version: '9.0.x' }
       - working-directory: ${{ env.T }}/winui
         shell: pwsh
         run: |
