@@ -17,7 +17,7 @@ class RenderTest {
             Row { BellGlyph(size = 96.dp); HeartGlyph(size = 96.dp); TruckGlyph(size = 96.dp) }
         }.use { scene ->
             var image = scene.render(0)
-            for (t in 1..60) image = scene.render(t * 16_000_000L)   // let the animation load and settle
+            for (t in 1..150) { Thread.sleep(20); image = scene.render(t * 16_000_000L) }   // compottie parses off the main thread, so give it real time
             val png = image.encodeToData(EncodedImageFormat.PNG)!!.bytes
             File("build/render.png").apply { parentFile.mkdirs() }.writeBytes(png)
             assertTrue(png.size > 1000, "render produced an image")
