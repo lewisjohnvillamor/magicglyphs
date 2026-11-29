@@ -115,7 +115,7 @@ server.registerTool('make_icon',{title:'Animate a logo or drawing (icon maker)',
       const desc=M.describe(art.parts),own=(a.parts||[]).map(p=>'part '+p.part+': '+(p.still?'still':(p.motion||a.motion||'pop'))+(p.delay?' after '+p.delay+' ms':'')).join('; ');
       return{content:[{type:'text',text:'Made "'+a.name+'" from '+art.parts.length+' part'+(art.parts.length>1?'s':'')+'. Everything: '+(a.motion||'pop')+(own?'; '+own:'')+'. Sound: '+ic.s+'. Saved to '+file+'.\n'+desc.map(p=>p.text).join('\n')+
         '\nFrames left to right at '+f.times.join(', ')+' s; check the picture matches what the user asked for and adjust if not.'+
-        '\nTo use it by name everywhere (CLI, other sessions), set MAGIC_GLYPHS_CUSTOM='+dir+'. More formats: add_icons with name "'+a.name+'". Fine-tune it visually at https://magicglyphs.com/maker (Import JSON).\n\nFile: '+code.file+'\n\n'+code.text},image(f.png)]}}
+        (dir===require('path').resolve('magic-glyphs-icons')?'\nIt works by name in this project from now on: the CLI and this server load ./magic-glyphs-icons automatically.':'\nTo use it by name in other sessions and the CLI, set MAGIC_GLYPHS_CUSTOM='+dir+'.')+' More formats: add_icons with name "'+a.name+'". Fine-tune it visually at https://magicglyphs.com/maker (Import JSON).\n\nFile: '+code.file+'\n\n'+code.text},image(f.png)]}}
     catch(e){return err(e.message)}});
 
 server.registerTool('migrate_icons',{title:'Switch from another icon set',

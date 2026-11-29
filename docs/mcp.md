@@ -78,7 +78,7 @@ The local server (`npx -y magic-glyphs-mcp`) has 13 tools.
 | Tool | What it does |
 |---|---|
 | `icon_parts` | Reads an SVG (markup or file) or a PNG file and splits it into parts the way the [icon maker](https://magicglyphs.com/docs/maker/) does. Returns a picture with each part in its own colour and a numbered list with each part's size, position and holes. Free to use. |
-| `make_icon` | Builds the animated icon: one motion for everything, and a different motion, start delay or "still" for any part. Saves the icon data in the project, returns a preview and ready code, and the icon then works by name in every other tool and the CLI. Needs a licence. |
+| `make_icon` | Builds the animated icon: one motion for everything, and a different motion, start delay or "still" for any part. Saves the icon data in `magic-glyphs-icons/`, returns a preview and ready code, and the icon then works by name in every other tool and the CLI in that project. Needs a licence. |
 | `licence_status` | Your plan, whether paid icons and the icon maker are available on this computer, and what to do if not. |
 
 Only `migrate_icons` (with `write: true`), `add_icons` and `make_icon` write files; the others only read.

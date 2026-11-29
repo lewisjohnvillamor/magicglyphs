@@ -101,4 +101,7 @@ function addCustom(where){const files=[];
 const locked=names=>Lic.locked(names.filter(n=>!custom.has(n)));
 // MAGIC_GLYPHS_CUSTOM: files or folders of your icons, separated like PATH, loaded for every command and the MCP server
 if(process.env.MAGIC_GLYPHS_CUSTOM)try{addCustom(process.env.MAGIC_GLYPHS_CUSTOM.split(path.delimiter))}catch(e){process.stderr.write('magic-glyphs: MAGIC_GLYPHS_CUSTOM: '+e.message+'\n')}
+// icons made with the MCP server's make_icon are saved in ./magic-glyphs-icons, so they work by name in this project without any setup
+{const own=path.resolve('magic-glyphs-icons');const listed=(process.env.MAGIC_GLYPHS_CUSTOM||'').split(path.delimiter).filter(Boolean).map(x=>path.resolve(x));
+  if(!listed.includes(own)&&fs.existsSync(own)&&fs.statSync(own).isDirectory())try{addCustom(own)}catch(e){process.stderr.write('magic-glyphs: magic-glyphs-icons: '+e.message+'\n')}}
 module.exports={isFree:Lic.isFree,MG,data,byName,index,known,total:index.length,fullFile,categories,search,render,staticSvg,pascal,STYLES,FORMATS,addCustom,custom,locked,checkIcon};

@@ -36,7 +36,7 @@ Use Magic Glyphs without leaving the tool you work in. They all load icons from 
 | Figma | [Figma plugin](https://magicglyphs.com/docs/figma/) | Place icons in your designs and export their motion. |
 | WordPress | [Download the plugin](https://magicglyphs.com/downloads/magic-glyphs-wordpress.zip) | A block and a shortcode for animated icons. ([docs](https://magicglyphs.com/docs/site-builders/)) |
 | Coding assistants | `npx magic-glyphs-mcp` | The [MCP server](#mcp-server-for-coding-assistants) for Cursor, Claude Code, Codex, Copilot, Windsurf and others. |
-| Gemini CLI | `gemini extensions install https://github.com/lewisjohnvillamor/magicglyphs` | The MCP server plus a guide for Gemini, in one step. Listed in the [Gemini CLI extensions gallery](https://geminicli.com/extensions/). ([docs](https://magicglyphs.com/docs/ai/gemini/)) |
+| Gemini CLI | `gemini extensions install https://github.com/lewisjohnvillamor/magicglyphs` | The MCP server plus a guide for Gemini, in one step. ([docs](https://magicglyphs.com/docs/ai/gemini/)) |
 | ChatGPT | Add the server URL `https://magicglyphs.com/mcp` as a custom app | Find icons, pick sounds and convert code from other icon sets in the chat. ([docs](https://magicglyphs.com/docs/ai/chatgpt/)) |
 
 ## Install

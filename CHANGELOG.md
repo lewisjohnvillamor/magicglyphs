@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.2
+
+- Icons made with `make_icon` are saved in `./magic-glyphs-icons`, and the CLI and MCP server now load that folder automatically, so they keep working by name in later sessions without setting `MAGIC_GLYPHS_CUSTOM`.
+- Docs corrections: which suggested sounds are in the extra sound pack, and what `make_icon` returns.
+
 ## 0.9.1
 
 - `migrate_icons` carries props over properly: `size`, `className`, `style` and event handlers are kept; `color` becomes a CSS colour; `title` becomes `label`; MUI `fontSize` becomes a pixel `size`; Phosphor `weight="fill"` and Heroicons `solid` icons become `variant="solid"`. Props with no Magic Glyphs meaning (stroke widths, MUI `sx`, Font Awesome word sizes) are removed and listed.
