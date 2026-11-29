@@ -183,7 +183,12 @@ jobs:
         run: ./mcp-publisher login github-oidc
       - name: Publish
         run: |
-          if out=$(./mcp-publisher publish 2>&1); then echo "$out"; exit 0; fi
-          echo "$out"
-          if echo "$out" | grep -qiE "already (exists|published)|duplicate|cannot publish duplicate"; then echo "The registry already has this version, skipping"; exit 0; fi
+          # npm can take a few minutes to show a new version to the registry's check, so try for up to 5 minutes
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if out=$(./mcp-publisher publish 2>&1); then echo "$out"; exit 0; fi
+            echo "$out"
+            if echo "$out" | grep -qiE "already (exists|published)|duplicate|cannot publish duplicate"; then echo "The registry already has this version, skipping"; exit 0; fi
+            if ! echo "$out" | grep -qi "was not found\|not found\|does not exist"; then exit 1; fi
+            echo "npm has not shown the new version yet; trying again in 30 s"; sleep 30
+          done
           exit 1
