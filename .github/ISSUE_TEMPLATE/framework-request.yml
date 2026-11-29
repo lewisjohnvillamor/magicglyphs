@@ -1,0 +1,23 @@
+name: Framework or platform request
+description: Ask for Magic Glyphs support, or a guide, for a framework, platform or tool.
+title: "Support request: "
+labels: ["framework request"]
+body:
+  - type: input
+    id: framework
+    attributes:
+      label: Framework, platform or tool
+      description: Its name, and the version you use.
+      placeholder: e.g. Blazor (.NET 9), Hugo, Ruby on Rails 8
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you tried
+      description: The steps you followed, and what happened (an error message or a screenshot helps).
+  - type: textarea
+    id: want
+    attributes:
+      label: What you would like
+      description: A guide, native components, a plugin, or something else.
