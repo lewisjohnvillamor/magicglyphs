@@ -1,0 +1,115 @@
+# Builds the code that `magic-glyphs add --format <platform>` writes, on each platform's real toolchain,
+# and renders it where that can be done without a device. Run it from the Actions tab after changing a generator.
+name: Platform tests
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  ICONS: bell heart truck
+  T: .github/platform-tests
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - run: |
+          flutter create --project-name mg_test /tmp/app
+          cd /tmp/app && flutter pub add lottie audioplayers
+          node $GITHUB_WORKSPACE/cli/index.js add $ICONS --format flutter --out lib
+          cp -r $GITHUB_WORKSPACE/$T/flutter/test/. test/ && rm -f test/widget_test.dart
+          flutter analyze lib test
+          flutter test --update-goldens
+          flutter test
+      - uses: actions/upload-artifact@v4
+        with: { name: flutter-render, path: /tmp/app/test/goldens }
+  compose-multiplatform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - working-directory: ${{ env.T }}/cmp
+        run: |
+          node $GITHUB_WORKSPACE/cli/index.js add $ICONS --format compose-multiplatform --out src/commonMain/kotlin/magicglyphs
+          gradle jvmTest --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: compose-multiplatform-render, path: '${{ env.T }}/cmp/build/render.png' }
+  avalonia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: '8.0.x' }
+      - working-directory: ${{ env.T }}/avalonia
+        run: |
+          node $GITHUB_WORKSPACE/cli/index.js add $ICONS --format avalonia --out Glyphs
+          dotnet run -c Release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: avalonia-render, path: '${{ env.T }}/avalonia/*.png' }
+  jetpack-compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - working-directory: ${{ env.T }}/android
+        run: |
+          node $GITHUB_WORKSPACE/cli/index.js add $ICONS --format compose --out glyphs/src/main/java/magicglyphs
+          gradle :glyphs:assembleDebug --stacktrace
+  maui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: '9.0.x' }
+      - working-directory: ${{ env.T }}/maui
+        run: |
+          dotnet workload install maui-android
+          node $GITHUB_WORKSPACE/cli/index.js add $ICONS --format maui --out Glyphs
+          dotnet build -c Release
+  swiftui:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - working-directory: ${{ env.T }}/swift
+        run: |
+          node $GITHUB_WORKSPACE/cli/index.js add $ICONS --format swiftui --out Sources/Glyphs
+          swift build
+          swift test
+          xcodebuild build -scheme Glyphs -destination 'generic/platform=iOS Simulator' -quiet
+  winui:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-dotnet@v6
+        with: { dotnet-version: '8.0.x' }
+      - working-directory: ${{ env.T }}/winui
+        shell: pwsh
+        run: |
+          node $env:GITHUB_WORKSPACE/cli/index.js add bell heart truck --format winui --out Glyphs
+          dotnet build -c Release -p:Platform=x64
