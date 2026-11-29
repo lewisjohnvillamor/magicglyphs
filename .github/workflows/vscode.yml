@@ -1,0 +1,54 @@
+# Publishes the VS Code extension (vscode-extension/) to the Visual Studio Marketplace and Open VSX.
+# Both use trusted publishing: no stored tokens. Run it from the Actions tab (or `gh workflow run vscode.yml`)
+# after bumping the version in vscode-extension/package.json. A store that already has this version is skipped.
+name: VS Code extension
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: vscode-extension } }
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      name: ${{ steps.v.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - id: v
+        run: |
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "name=$(node -p "require('./package.json').publisher+'.'+require('./package.json').name")" >> "$GITHUB_OUTPUT"
+      - run: npx -y @vscode/vsce@4 package --no-dependencies -o magic-glyphs.vsix
+      - uses: actions/upload-artifact@v4
+        with: { name: vsix, path: vscode-extension/magic-glyphs.vsix }
+  marketplace:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: vsix }
+      - name: Publish to the Visual Studio Marketplace
+        run: |
+          if npx -y @vscode/vsce@4 show "${{ needs.package.outputs.name }}" --json 2>/dev/null | grep -q '"version": *"${{ needs.package.outputs.version }}"'; then
+            echo "Version ${{ needs.package.outputs.version }} is already on the Marketplace."; exit 0; fi
+          npx -y @vscode/vsce@4 publish --oidc --packagePath magic-glyphs.vsix
+  openvsx:
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: vsix }
+      - name: Publish to Open VSX
+        run: |
+          N="${{ needs.package.outputs.name }}"
+          if curl -sf "https://open-vsx.org/api/${N%%.*}/${N#*.}/${{ needs.package.outputs.version }}" > /dev/null; then
+            echo "Version ${{ needs.package.outputs.version }} is already on Open VSX."; exit 0; fi
+          npx -y ovsx@1 publish magic-glyphs.vsix --trusted-publishing
