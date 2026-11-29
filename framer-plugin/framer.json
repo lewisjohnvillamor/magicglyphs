@@ -1,0 +1,8 @@
+{
+  "id": "mgfram",
+  "name": "Magic Glyphs",
+  "modes": [
+    "canvas"
+  ],
+  "icon": "/icon.svg"
+}
