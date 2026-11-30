@@ -1,6 +1,6 @@
 # Magic Glyphs plugin
 
-Find animated icons with sound and add them to your project without leaving your assistant. The plugin connects to the [Magic Glyphs](https://magicglyphs.com) library of 10,100+ animated icons (120 free under the MIT licence) and teaches the assistant how to pick the right icon for a button or state and add it with code that fits your framework: plain HTML, React, Next.js, Vue, Nuxt, Svelte, Astro, shadcn, React Native, SwiftUI, Jetpack Compose, Flutter, desktop frameworks, game engines and Lottie.
+Find animated icons with sound and add them to your project without leaving your assistant. The plugin connects to the [Magic Glyphs](https://magicglyphs.com) library of 11,100+ animated icons (120 free under the MIT licence) and teaches the assistant how to pick the right icon for a button or state and add it with code that fits your framework: plain HTML, React, Next.js, Vue, Nuxt, Svelte, Astro, shadcn, React Native, SwiftUI, Jetpack Compose, Flutter, desktop frameworks, game engines and Lottie.
 
 ## What's included
 

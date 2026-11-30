@@ -5,7 +5,11 @@ export type GlyphStyle = 'outline' | 'solid' | 'duotone' | 'glass';
 export interface GlyphPlayer {
   /** Play the icon's animation, and its sound when sound is on. */
   play(): void;
+  /** Ease the fill to a new level, 0 to 1 (or "62%"), and return it; with no argument, return the current target. Only for icons drawn with a value. */
+  value(v?: number | string): number | null;
 }
+/** Which side the fill rises from. Default "bottom". */
+export type GlyphFillFrom = 'bottom' | 'top' | 'left' | 'right';
 /** How one icon's sound plays. Every field is optional; leave one out to keep the icon's own setting. */
 export interface GlyphSoundOptions {
   /** A sound name from sound.names(), in place of the icon's own sound. */
@@ -83,7 +87,7 @@ export interface MagicGlyphsRuntime {
   /** Add icon data, from a generated component or magic-glyphs/icons.json. */
   register(icons: unknown): MagicGlyphsRuntime;
   /** SVG markup for an icon in its resting pose. */
-  svg(name: string, options?: { style?: GlyphStyle; size?: number | string; title?: string }): string;
+  svg(name: string, options?: { style?: GlyphStyle; size?: number | string; title?: string; /** Fill the icon to this level, 0 to 1 or "62%". */ value?: number | string; /** Which side the fill rises from. */ from?: GlyphFillFrom }): string;
   /** Make an element holding the icon's SVG playable. */
   attach(element: Element, name: string): GlyphPlayer;
   /** True when an icon with this name is registered. */

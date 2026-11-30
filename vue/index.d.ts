@@ -8,6 +8,10 @@ export interface MagicGlyphProps {
   trigger?: 'hover' | 'click' | 'load' | 'visible' | 'none';
   /** Accessible name. Leave out for decorative icons. */
   label?: string;
+  /** Fill the icon to this level, 0 to 1 (or "62%"), for ratings, progress, charge or storage. A new value eases the fill. */
+  value?: number | string;
+  /** Which side the fill rises from. Default "bottom". */
+  fillFrom?: 'bottom' | 'top' | 'left' | 'right';
   /** Play the icon's sound with its animation. */
   sound?: boolean;
   /** Shape the sound: { sound, volume, pitch, speed, tone, pan, delay, src }. */

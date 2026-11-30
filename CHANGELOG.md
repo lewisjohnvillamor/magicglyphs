@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0
+
+- 1,003 new icons (11,115 in all): new concepts from science, health, food, places and developer tools; Philippine everyday life (jeepney, bahay kubo, tabo, halo-halo, taho, banca and more); a text-editor set (headings 4 to 6, Z to A and numeric sorting, quote marks, nine position icons, font and text search); arrows in diamonds, hexagons and octagons, loading, scan and flowing arrows, fold and unfold; layout actions (autofit, hug, bottom sheet, sidebar and panel open or close, enter, receive, unarchive); AI badges; 16 Chinese characters, 43 hiragana, 46 katakana, Korean and Devanagari letters, and translate icons; and badge versions of everyday icons.
+- Fill: give an icon a `value` from 0 to 1 (or a percentage) and it fills to that level, from the bottom, top, left or right, for ratings, progress, charge or storage. A new value eases the fill. Works in `<magic-glyph>`, React, Vue and `MagicGlyphs.svg()`; see magicglyphs.com/docs/fill.
+
 ## 0.9.3
 
 - READMEs read without sideways scrolling on npm, GitHub, crates.io and NuGet: wide tables became lists, and long code lines were split.

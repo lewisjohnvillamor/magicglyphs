@@ -19,22 +19,44 @@
     return S;
   }
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  // svg(name, {style, size, title}) -> SVG markup string (works on a server too)
-  function svg(name,opt){
-    var ic=REG[name];if(!ic)return '';
-    opt=opt||{};var style=opt.style||'outline',size=/^\d*\.?\d+(px|em|rem|%)?$/.test(String(opt.size))?opt.size:24,gid='mg'+(++uid); // a size that is not a plain length falls back to 24, so it can never carry markup
+  // the icon's layers drawn in one style; knockout layers (wheels over a truck body) hide the lines drawn before them: everything so far goes into a mask
+  // with a hole the shape of the knockout, so each layer is cut only by the knockouts above it. The hole copies carry data-l too, so they move with the real shapes.
+  function draw(ic,style,gid){
     var defs=style==='glass'?'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--mg-secondary,currentColor)" stop-opacity=".8"/><stop offset="1" stop-color="var(--mg-secondary,currentColor)" stop-opacity=".12"/></linearGradient></defs>':'';
     var paths=function(l){return l.p.map(function(s){return '<path d="'+esc(s.d)+'"'+(s.f?' fill="'+esc(s.f)+'"':'')+(s.r?' transform="rotate('+s.r.map(Number).join(' ')+')"':'')+'/>'}).join('')};
     var layer=function(l){return '<g data-l="'+esc(l.i)+'" '+paint(style,l.k==='k'?'c':l.k,gid)+'>'+paths(l)+'</g>'};
-    // knockout layers (wheels over a truck body) hide the lines drawn before them: everything so far goes into a mask with a hole
-    // the shape of the knockout, so each layer is cut only by the knockouts above it. The hole copies carry data-l too, so they move with the real shapes.
     var body='',n=0;
     ic.L.forEach(function(l){
       if(l.k==='k'&&style!=='solid'&&body){var id=gid+'k'+(n++);
         defs+='<defs><mask id="'+id+'" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72"><rect x="-24" y="-24" width="72" height="72" fill="#fff"/><g data-l="'+esc(l.i)+'" fill="#000" stroke="none">'+paths(l)+'</g></mask></defs>';
         body='<g mask="url(#'+id+')">'+body+'</g>'}
       body+=layer(l)});
-    var a11y=opt.title?'role="img" aria-label="'+esc(opt.title)+'"':'aria-hidden="true"';
+    return{defs:defs,body:body};
+  }
+  // fill: a value from 0 to 1 ("62%" works too) fills the icon with its solid look, from the bottom up (or from the left, top or right)
+  function level(v){if(v===undefined||v===null||v==='')return null;var pc=typeof v==='string'&&/%\s*$/.test(v);v=parseFloat(v);if(!isFinite(v))return null;if(pc)v/=100;return Math.max(0,Math.min(1,v))}
+  var FROM={bottom:1,top:1,left:1,right:1};
+  // where the clip edge sits for a value, inside the icon's box b=[left, top, right, bottom] (padded for the stroke)
+  function edge(rect,v,from,b){
+    var x=-24,y=-24,w=72,h=72;
+    if(from==='bottom'){y=v>=1?-24:b[3]-(b[3]-b[1])*v;h=48-y}
+    else if(from==='top'){h=(v>=1?48:b[1]+(b[3]-b[1])*v)+24}
+    else if(from==='left'){w=(v>=1?48:b[0]+(b[2]-b[0])*v)+24}
+    else{x=v>=1?-24:b[2]-(b[2]-b[0])*v;w=48-x}
+    if(v<=0){w=0;h=0}
+    rect.setAttribute('x',x.toFixed(3));rect.setAttribute('y',y.toFixed(3));rect.setAttribute('width',Math.max(0,w).toFixed(3));rect.setAttribute('height',Math.max(0,h).toFixed(3));
+  }
+  var BOX=[1,1,23,23];
+  // svg(name, {style, size, title, value, from}) -> SVG markup string (works on a server too)
+  function svg(name,opt){
+    var ic=REG[name];if(!ic)return '';
+    opt=opt||{};var style=opt.style||'outline',size=/^\d*\.?\d+(px|em|rem|%)?$/.test(String(opt.size))?opt.size:24,gid='mg'+(++uid); // a size that is not a plain length falls back to 24, so it can never carry markup
+    var base=draw(ic,style,gid),defs=base.defs,body=base.body,v=level(opt.value),title=opt.title;
+    if(v!==null){var from=FROM[opt.from]?opt.from:'bottom',fid=gid+'f',full=draw(ic,'solid',fid),r={a:{},setAttribute:function(k,x){this.a[k]=x}};edge(r,v,from,BOX);
+      defs+='<defs><clipPath id="'+fid+'v"><rect data-mg-fill data-v="'+v+'" data-from="'+from+'" x="'+r.a.x+'" y="'+r.a.y+'" width="'+r.a.width+'" height="'+r.a.height+'"/></clipPath></defs>'+full.defs;
+      body='<g data-mg-base>'+body+'</g><g clip-path="url(#'+fid+'v)" style="color:var(--mg-fill,currentColor)">'+full.body+'</g>';
+      if(title)title=title+', '+Math.round(v*100)+'%'}
+    var a11y=title?'role="img" aria-label="'+esc(title)+'"':'aria-hidden="true"';
     return '<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" '+STROKE+' '+a11y+' overflow="visible">'+defs+body+'</svg>';
   }
   // The spring engine. state(ic) returns {start(), step(dtSeconds) -> {id:{tx,ty,r,s,sx,sy}} | null when settled}
@@ -70,10 +92,22 @@
       for(var k in acc){var gs=layers[k];if(gs){var t=transform(acc[k],org[k+'|r']||org[k+'|s']||[12,12],org[k+'|s']||org[k+'|r']||[12,12]);gs.forEach(function(g){g.setAttribute('transform',t)})}}
       raf=requestAnimationFrame(frame);
     }
+    // the fill level eases to a new value; with reduced motion it jumps
+    var clip=host.querySelector('rect[data-mg-fill]'),fv=clip?level(clip.getAttribute('data-v')):null,ft=fv,fraf=0,flast=0,box=BOX,svgEl=host.querySelector('svg');
+    if(clip){var bg=host.querySelector('g[data-mg-base]');try{var bb=bg&&bg.getBBox&&bg.getBBox();if(bb&&bb.width>0&&bb.height>0)box=[bb.x-1,bb.y-1,bb.x+bb.width+1,bb.y+bb.height+1]}catch(e){}
+      edge(clip,fv,clip.getAttribute('data-from'),box)}
+    var label=svgEl&&svgEl.getAttribute('aria-label');if(label&&clip)label=label.replace(/, \d+%$/,'');
+    function fstep(now){var dt=Math.min(.05,(now-flast)/1000);flast=now;fv+=(ft-fv)*(1-Math.exp(-dt*12));if(Math.abs(ft-fv)<.002)fv=ft;
+      edge(clip,fv,clip.getAttribute('data-from'),box);fraf=fv===ft?0:requestAnimationFrame(fstep)}
     return{play:function(){
       if(wantsSound(host)){hook();playFor(ic,host)}
       if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
       st.start();last=performance.now();if(!raf)raf=requestAnimationFrame(frame);
+    },value:function(v){
+      if(!clip)return fv;if(v===undefined)return ft;v=level(v);if(v===null)return ft;ft=v;clip.setAttribute('data-v',String(v));
+      if(label)svgEl.setAttribute('aria-label',label+', '+Math.round(v*100)+'%');
+      if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches||typeof requestAnimationFrame!=='function'){fv=v;edge(clip,fv,clip.getAttribute('data-from'),box);return v}
+      flast=performance.now();if(!fraf)fraf=requestAnimationFrame(fstep);return v;
     }};
   }
 
@@ -337,12 +371,12 @@
       return rec.map(function(x){return x.map(function(v){return typeof v==='number'?+v.toFixed(4):v})})},
     // check a custom sound definition: the cleaned copy, or null
     check:cleanDef,unlocked:function(){return unlocked}};
-  var api={sound:soundApi,register:register,svg:svg,attach:attach,state:state,origins:origins,transform:transform,has:function(n){return !!REG[n]},names:function(){return Object.keys(REG)},icon:function(n){return REG[n]}};
+  var api={sound:soundApi,register:register,svg:svg,attach:attach,level:level,state:state,origins:origins,transform:transform,has:function(n){return !!REG[n]},names:function(){return Object.keys(REG)},icon:function(n){return REG[n]}};
   // <magic-glyph name="heart" variant="duotone" trigger="hover" size="32" label="Like"></magic-glyph>
   if(typeof customElements!=='undefined'&&typeof HTMLElement!=='undefined'&&!customElements.get('magic-glyph')){
     var El=function(){return Reflect.construct(HTMLElement,[],El)};
     El.prototype=Object.create(HTMLElement.prototype);El.prototype.constructor=El;Object.setPrototypeOf(El,HTMLElement);
-    El.observedAttributes=['name','variant','size','label'];
+    El.observedAttributes=['name','variant','size','label','value','fill-from'];
     El.prototype.connectedCallback=function(){
       var me=this;this.style.display=this.style.display||'inline-flex';this._render();
       if(this.hasAttribute('sound'))hook();
@@ -355,13 +389,17 @@
       if(t==='load')setTimeout(go,0);
       if(t==='visible'&&typeof IntersectionObserver!=='undefined'){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go();io.disconnect()}})});io.observe(this)}
     };
-    El.prototype.attributeChangedCallback=function(){if(this.isConnected)this._render()};
+    // a new value eases the fill already drawn; adding or removing value, or anything else, draws the icon again
+    El.prototype.attributeChangedCallback=function(a,was,now){if(!this.isConnected)return;
+      if(a==='value'&&was!==null&&now!==null&&this._p&&this.querySelector('rect[data-mg-fill]')){this._p.value(now);return}this._render()};
     El.prototype._render=function(){
       var n=this.getAttribute('name');
-      this.innerHTML=svg(n,{style:this.getAttribute('variant')||'outline',size:this.getAttribute('size')||24,title:this.getAttribute('label')});
+      this.innerHTML=svg(n,{style:this.getAttribute('variant')||'outline',size:this.getAttribute('size')||24,title:this.getAttribute('label'),value:this.getAttribute('value'),from:this.getAttribute('fill-from')});
       this._p=attach(this,n);
     };
     El.prototype.play=function(){if(this._p)this._p.play()};
+    // el.value = 0.62 does the same as the value attribute
+    Object.defineProperty(El.prototype,'value',{get:function(){var v=level(this.getAttribute('value'));return v===null?null:v},set:function(v){if(v===null||v===undefined)this.removeAttribute('value');else this.setAttribute('value',String(v))}});
     customElements.define('magic-glyph',El);
   }
     // <magic-glyphs-sound-toggle default="off"></magic-glyphs-sound-toggle>: a speaker button visitors use to turn icon sounds on or off

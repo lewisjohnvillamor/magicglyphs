@@ -29,12 +29,16 @@ export interface MagicGlyphProps {
   trigger?: 'hover' | 'click' | 'load' | 'visible' | 'none';
   /** Accessible name. Leave out for decorative icons. */
   label?: string;
+  /** Fill the icon to this level, 0 to 1 (or "62%"), for ratings, progress, charge or storage. A new value eases the fill. */
+  value?: number | string;
+  /** Which side the fill rises from. Default "bottom". */
+  fillFrom?: 'bottom' | 'top' | 'left' | 'right';
   /** Play the icon's sound with its animation. Browsers allow audio only after the first click or key press. */
   sound?: boolean;
   soundOptions?: GlyphSoundOptions;
   className?: string;
   style?: React.CSSProperties;
-  playerRef?: React.Ref<{ play(): void }>;
+  playerRef?: React.Ref<{ play(): void; value(v?: number | string): number | null }>;
 }
 export function MagicGlyph(props: MagicGlyphProps & { name: string }): React.ReactElement;
 export function register(icons: unknown): void;
