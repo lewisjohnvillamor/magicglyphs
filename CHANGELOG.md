@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.3
+
+- READMEs read without sideways scrolling on npm, GitHub, crates.io and NuGet: wide tables became lists, and long code lines were split.
+
 ## 0.9.2
 
 - Icons made with `make_icon` are saved in `./magic-glyphs-icons`, and the CLI and MCP server now load that folder automatically, so they keep working by name in later sessions without setting `MAGIC_GLYPHS_CUSTOM`.

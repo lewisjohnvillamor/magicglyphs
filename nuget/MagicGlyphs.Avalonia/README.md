@@ -19,7 +19,8 @@ dotnet add package MagicGlyphs.Avalonia
 ```xml
 <Window xmlns:mg="using:MagicGlyphs">
   <StackPanel Orientation="Horizontal" Spacing="12">
-    <mg:MagicGlyph Icon="heart" Size="32" Foreground="#E11D48" Sound="True" />
+    <mg:MagicGlyph Icon="heart" Size="32"
+                   Foreground="#E11D48" Sound="True" />
     <mg:MagicGlyph Icon="bell" Variant="Duotone" Trigger="Load" />
   </StackPanel>
 </Window>

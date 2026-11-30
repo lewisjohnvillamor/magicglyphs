@@ -11,12 +11,16 @@ No dependencies, `no_std` (with `alloc`), no unsafe code.
 ```rust
 use magic_glyphs::{icons, Style};
 
-let bell = icons::BELL;                       // or icons::by_name("bell")
+let bell = icons::BELL; // or icons::by_name("bell")
 let style = Style::duotone().color("#2747f5").size(32);
-let svg = bell.svg(&style);                   // resting icon
-let frame = bell.svg_at(0.12, &style);        // 120 ms into its motion
-let length = bell.duration();                 // seconds; redraw each frame until bell.done(t)
-let m = bell.matrix(0, 0.12);                 // or draw it yourself: [a b c d e f] for layer 0
+// the resting icon
+let svg = bell.svg(&style);
+// 120 ms into its motion
+let frame = bell.svg_at(0.12, &style);
+// seconds; redraw each frame until bell.done(t)
+let length = bell.duration();
+// or draw it yourself: [a b c d e f] for layer 0
+let m = bell.matrix(0, 0.12);
 ```
 
 The crate includes the 120 free icons. The full library (10,100+ icons, each in four styles) is generated into your

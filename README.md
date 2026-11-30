@@ -28,16 +28,19 @@
 
 Use Magic Glyphs without leaving the tool you work in. They all load icons from the same library, so new icons appear in each one without an update.
 
-| Where | Get it | What it does |
-|---|---|---|
-| VS Code, Cursor, Windsurf | [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=lewisjohnvillamor.magic-glyphs) | Search and preview icons in a side panel, then insert them as React or Vue components, HTML tags or native code. ([docs](https://magicglyphs.com/docs/vscode/)) |
-| Framer | [Framer Marketplace](https://www.framer.com/marketplace/plugins/magic-glyphs/) | Insert animated icons with style, colour, trigger and sound controls, or as static SVG. ([docs](https://magicglyphs.com/docs/framer/)) |
-| Claude | Claude's connector directory, or the server URL `https://magicglyphs.com/mcp` | Ask Claude for an icon, a sound or icons for a whole page, and get code that fits your project. ([docs](https://magicglyphs.com/docs/ai/claude/)) |
-| Figma | [Figma plugin](https://magicglyphs.com/docs/figma/) | Place icons in your designs and export their motion. |
-| WordPress | [Download the plugin](https://magicglyphs.com/downloads/magic-glyphs-wordpress.zip) | A block and a shortcode for animated icons. ([docs](https://magicglyphs.com/docs/site-builders/)) |
-| Coding assistants | `npx magic-glyphs-mcp` | The [MCP server](#mcp-server-for-coding-assistants) for Cursor, Claude Code, Codex, Copilot, Windsurf and others. |
-| Gemini CLI | `gemini extensions install https://github.com/lewisjohnvillamor/magicglyphs` | The MCP server plus a guide for Gemini, in one step. ([docs](https://magicglyphs.com/docs/ai/gemini/)) |
-| ChatGPT | Add the server URL `https://magicglyphs.com/mcp` as a custom app | Find icons, pick sounds and convert code from other icon sets in the chat. ([docs](https://magicglyphs.com/docs/ai/chatgpt/)) |
+- **VS Code, Cursor, Windsurf:** [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=lewisjohnvillamor.magic-glyphs). Search and preview icons in a side panel, then insert them as React or Vue components, HTML tags or native code. ([docs](https://magicglyphs.com/docs/vscode/))
+- **Framer:** [Framer Marketplace](https://www.framer.com/marketplace/plugins/magic-glyphs/). Insert animated icons with style, colour, trigger and sound controls, or as static SVG. ([docs](https://magicglyphs.com/docs/framer/))
+- **Figma:** [Figma plugin](https://magicglyphs.com/docs/figma/). Place icons in your designs and export their motion.
+- **WordPress:** [download the plugin](https://magicglyphs.com/downloads/magic-glyphs-wordpress.zip). A block and a shortcode for animated icons. ([docs](https://magicglyphs.com/docs/site-builders/))
+- **Claude:** find Magic Glyphs in Claude's connector directory, or add the server URL `https://magicglyphs.com/mcp`. Ask for an icon, a sound or icons for a whole page. ([docs](https://magicglyphs.com/docs/ai/claude/))
+- **ChatGPT:** add the server URL `https://magicglyphs.com/mcp` as a custom app. Find icons, pick sounds and convert code from other icon sets in the chat. ([docs](https://magicglyphs.com/docs/ai/chatgpt/))
+- **Coding assistants:** the [MCP server](#mcp-server-for-coding-assistants), `npx magic-glyphs-mcp`, for Cursor, Claude Code, Codex, Copilot, Windsurf and others.
+- **Gemini CLI:** the MCP server plus a guide for Gemini, in one step. ([docs](https://magicglyphs.com/docs/ai/gemini/))
+
+  ```bash
+  gemini extensions install \
+    https://github.com/lewisjohnvillamor/magicglyphs
+  ```
 
 ## Install
 
@@ -47,19 +50,24 @@ npm install magic-glyphs
 yarn add magic-glyphs
 pnpm add magic-glyphs
 bun add magic-glyphs
-deno add jsr:@magicglyphs/magic-glyphs   # or: npx jsr add @magicglyphs/magic-glyphs
+deno add jsr:@magicglyphs/magic-glyphs
+npx jsr add @magicglyphs/magic-glyphs   # JSR without Deno
 ```
 
-| Platform | Install |
-|---|---|
-| Rust | `cargo add magic-glyphs` ([crates.io](https://crates.io/crates/magic-glyphs)) |
-| Avalonia (.NET) | `dotnet add package MagicGlyphs.Avalonia` ([NuGet](https://www.nuget.org/packages/MagicGlyphs.Avalonia)) |
-| Godot 4 | the [magicglyphs-godot](https://github.com/lewisjohnvillamor/magicglyphs-godot) add-on |
-| Coding assistants | `claude mcp add magic-glyphs -- npx -y magic-glyphs-mcp` ([MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.lewisjohnvillamor/magic-glyphs)) |
-| Gemini CLI | `gemini extensions install https://github.com/lewisjohnvillamor/magicglyphs` |
-| Everything else | the [command line tool](https://magicglyphs.com/docs/cli/) exports for SwiftUI, Compose, Flutter, React Native, WinUI, MAUI, Qt, Unity, Lottie, GIF and MP4 |
+- **Rust:** `cargo add magic-glyphs` ([crates.io](https://crates.io/crates/magic-glyphs))
+- **Avalonia (.NET):** `dotnet add package MagicGlyphs.Avalonia` ([NuGet](https://www.nuget.org/packages/MagicGlyphs.Avalonia))
+- **Godot 4:** the [magicglyphs-godot](https://github.com/lewisjohnvillamor/magicglyphs-godot) add-on
+- **Coding assistants:** `claude mcp add magic-glyphs -- npx -y magic-glyphs-mcp` ([MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.lewisjohnvillamor/magic-glyphs))
+- **Gemini CLI:** `gemini extensions install https://github.com/lewisjohnvillamor/magicglyphs`
+- **Everything else:** the [command line tool](https://magicglyphs.com/docs/cli/) exports for SwiftUI, Compose, Flutter, React Native, WinUI, MAUI, Qt, Unity, Lottie, GIF and MP4
 
- No install at all: `<script src="https://cdn.jsdelivr.net/npm/magic-glyphs/web/magic-glyphs.all.js" defer></script>` gives you the free icons.
+No install at all: this one line gives you the free icons.
+
+```html
+<script defer
+src="https://cdn.jsdelivr.net/npm/magic-glyphs/web/magic-glyphs.all.js">
+</script>
+```
 
 The command line tool needs Node.js 18 or later. The browser code has no dependencies.
 
@@ -68,11 +76,16 @@ The command line tool needs Node.js 18 or later. The browser code has no depende
 ### HTML, no build step
 
 ```html
-<script src="https://unpkg.com/magic-glyphs/web/magic-glyphs.all.js" defer></script>
+<script defer
+  src="https://unpkg.com/magic-glyphs/web/magic-glyphs.all.js">
+</script>
 
 <magic-glyph name="heart"></magic-glyph>
-<magic-glyph name="bell" variant="duotone" size="32" sound></magic-glyph>
-<magic-glyphs-sound-toggle></magic-glyphs-sound-toggle>  <!-- a mute switch for visitors -->
+<magic-glyph name="bell" variant="duotone" size="32" sound>
+</magic-glyph>
+
+<!-- a mute switch for visitors -->
+<magic-glyphs-sound-toggle></magic-glyphs-sound-toggle>
 ```
 
 Works the same in Astro, Svelte, SvelteKit, Angular, Solid, Lit, WordPress (plugin included) and Shopify (snippet included). Icons take the text colour, so Tailwind classes like `text-rose-500` work.
@@ -112,19 +125,18 @@ npx shadcn@latest add @magic-glyphs/heart
 
 `add` writes one component file per icon with its animation inside, plus its sound as a WAV file with `--sound`. Add the one player package your platform needs, export, and use the component:
 
-| Platform | 1. Add | 2. Export | 3. Use |
-|---|---|---|---|
-| SwiftUI (iOS 15, macOS 12) | Swift package `airbnb/lottie-ios` 4.4+ | `--format swiftui` | `HeartGlyph(size: 28, label: "Like")` |
-| Jetpack Compose (API 24+) | `com.airbnb.android:lottie-compose:6.6.0` | `--format compose` | `HeartGlyph(size = 28.dp, sound = true)` |
-| Compose Multiplatform | `io.github.alexzhirkevich:compottie:2.0.0` | `--format compose-multiplatform` | `HeartGlyph(size = 28.dp, onPlay = { })` |
-| Flutter | `flutter pub add lottie audioplayers` | `--format flutter` | `const HeartGlyph(size: 28, sound: true)` |
-| WinUI 3 (.NET 9+) | `dotnet add package CommunityToolkit.WinUI.Lottie` | `--format winui` | `new HeartGlyph(28) { Sound = true }` |
-| .NET MAUI | `dotnet add package SkiaSharp.Extended.UI.Maui`, then `builder.UseSkiaSharp()` | `--format maui` | `new HeartGlyph(size: 28)` |
-| Avalonia | nothing (or the `MagicGlyphs.Avalonia` NuGet package for the free set) | `--format avalonia` | `new HeartGlyph(size: 28, color: "#e11d48")` |
-| React Native | `lottie-react-native` | `--format react-native` | `<HeartGlyph size={28} />` |
+- **SwiftUI** (iOS 15, macOS 12): add the Swift package `airbnb/lottie-ios` 4.4+, export with `--format swiftui`, use `HeartGlyph(size: 28, label: "Like")`.
+- **Jetpack Compose** (API 24+): add `com.airbnb.android:lottie-compose:6.6.0`, export with `--format compose`, use `HeartGlyph(size = 28.dp, sound = true)`.
+- **Compose Multiplatform:** add `io.github.alexzhirkevich:compottie:2.0.0`, export with `--format compose-multiplatform`, use `HeartGlyph(size = 28.dp, onPlay = { })`.
+- **Flutter:** run `flutter pub add lottie audioplayers`, export with `--format flutter`, use `const HeartGlyph(size: 28, sound: true)`.
+- **WinUI 3** (.NET 9+): run `dotnet add package CommunityToolkit.WinUI.Lottie`, export with `--format winui`, use `new HeartGlyph(28) { Sound = true }`.
+- **.NET MAUI:** run `dotnet add package SkiaSharp.Extended.UI.Maui`, then call `builder.UseSkiaSharp()`; export with `--format maui`, use `new HeartGlyph(size: 28)`.
+- **Avalonia:** nothing to add (or the `MagicGlyphs.Avalonia` NuGet package for the free set); export with `--format avalonia`, use `new HeartGlyph(size: 28, color: "#e11d48")`.
+- **React Native:** add `lottie-react-native`, export with `--format react-native`, use `<HeartGlyph size={28} />`.
 
 ```bash
-npx magic-glyphs add heart bell --format swiftui --sound --out MyApp/Icons
+npx magic-glyphs add heart bell --format swiftui \
+  --sound --out MyApp/Icons
 ```
 
 Every icon plays when tapped. Colour and style are set when you export (`--color "#2747f5" --style duotone`). Where the sound file goes differs by platform (the app bundle, `res/raw`, `assets/`, `Resources/Raw`), and each docs page has the full steps: [SwiftUI](https://magicglyphs.com/docs/swiftui/), [Jetpack Compose and Compose Multiplatform](https://magicglyphs.com/docs/jetpack-compose/), [Flutter](https://magicglyphs.com/docs/flutter/), [WinUI](https://magicglyphs.com/docs/windows/), [.NET MAUI](https://magicglyphs.com/docs/maui/), [Avalonia](https://magicglyphs.com/docs/avalonia/), [React Native](https://magicglyphs.com/docs/react-native/).
@@ -151,9 +163,10 @@ Icons take their colour from CSS `color`. Three CSS variables tune the other sty
 ```css
 .my-area {
   color: #14162b;
-  --mg-secondary: #4a35d6;        /* duotone fill */
+  --mg-secondary: #4a35d6;   /* duotone fill */
   --mg-secondary-opacity: 0.22;
-  --mg-bg: #ffffff;               /* colour cut out of solid icons; match your background */
+  /* colour cut out of solid icons; match your background */
+  --mg-bg: #ffffff;
 }
 ```
 
@@ -162,12 +175,14 @@ Icons take their colour from CSS `color`. Three CSS variables tune the other sty
 Every icon has a short synthesized sound matched to its motion, panned left or right by where the icon sits on screen. All sounds are levelled to the same loudness. Shape any icon's sound:
 
 ```html
-<magic-glyph name="bell" sound sound-pitch="-3" sound-speed="1.2" sound-tone="-0.4"></magic-glyph>
+<magic-glyph name="bell" sound
+  sound-pitch="-3" sound-speed="1.2" sound-tone="-0.4">
+</magic-glyph>
 ```
 
 | Setting | Range |
 |---|---|
-| `sound-name` | any of the 100 built-in sounds, or the 428 in the extra pack (`import pack from 'magic-glyphs/sounds'; MagicGlyphs.sound.add(pack)`) |
+| `sound-name` | any of the 100 built-in sounds, or the 428 in the extra pack (see below) |
 | `sound-src` | your own audio file: a URL or `data:` URI |
 | `sound-volume` | 0 to 2 |
 | `sound-pitch` | -12 to 12 semitones |
@@ -175,6 +190,13 @@ Every icon has a short synthesized sound matched to its motion, panned left or r
 | `sound-tone` | -1 (softer) to 1 (brighter) |
 | `sound-pan` | 0 (centred) to 1 (follows the icon) |
 | `sound-delay` | milliseconds, or `auto` to line impact sounds up with the motion |
+
+To use the extra pack:
+
+```js
+import pack from 'magic-glyphs/sounds';
+MagicGlyphs.sound.add(pack);
+```
 
 In React and Vue, use `soundOptions`. Browsers allow audio only after the visitor's first click or key press. [Hear every sound.](https://magicglyphs.com/docs/sound/)
 
@@ -189,13 +211,17 @@ npx magic-glyphs add my-logo --from my-icons/ --format react
 ## Command line tool
 
 ```bash
-npx magic-glyphs search shopping cart       # find icons
-npx magic-glyphs list --free                # the free set
+# find icons
+npx magic-glyphs search shopping cart
+# the free set
+npx magic-glyphs list --free
 npx magic-glyphs add heart bell --format react --out src/icons
 npx magic-glyphs add rocket --format lottie --sound
-npx magic-glyphs bundle heart bell --out public/magic-glyphs.js
-npx magic-glyphs static --out public/icons  # plain SVG files and sprites
-npx magic-glyphs update                     # newer version and new icons
+npx magic-glyphs bundle heart bell --out public/mg.js
+# plain SVG files and sprites
+npx magic-glyphs static --out public/icons
+# newer version and new icons
+npx magic-glyphs update
 ```
 
 Formats for `add`: `svg`, `react`, `vue`, `html`, `json`, `lottie`, `wav`, `react-native`, `swiftui`, `compose`, `compose-multiplatform`, `flutter`, `winui`, `maui`, `avalonia`, `qml`, `godot`, `unity`, `rust`, `gif`, `apng`, `mp4`, `webm`, `spritesheet`.

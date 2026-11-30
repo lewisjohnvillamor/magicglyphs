@@ -11,7 +11,10 @@ In any client that takes a JSON server list:
 ```json
 {
   "mcpServers": {
-    "magic-glyphs": { "command": "npx", "args": ["-y", "magic-glyphs-mcp"] }
+    "magic-glyphs": {
+      "command": "npx",
+      "args": ["-y", "magic-glyphs-mcp"]
+    }
   }
 }
 ```
