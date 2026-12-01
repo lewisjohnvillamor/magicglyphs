@@ -5,7 +5,7 @@ const vscode = require('vscode');
 const path = require('path');
 
 const API = 'https://api.magicglyphs.com';
-const BUY = 'https://magicscraper.gumroad.com/l/vjaxbp/Founders';
+const BUY = 'https://magicglyphs.com/buy';
 const KEY = 'magicGlyphs.key';
 const STYLES = ['outline', 'solid', 'duotone', 'glass'];
 const TAG_LANGS = new Set(['html', 'php', 'astro', 'svelte', 'markdown', 'mdx', 'liquid', 'handlebars', 'twig', 'blade', 'erb', 'razor', 'django-html', 'jinja', 'nunjucks', 'ejs', 'pug', 'vue-html']);
@@ -198,11 +198,11 @@ function install(root) {
 
 // ---------- licence ----------
 async function setKey() {
-  const raw = await vscode.window.showInputBox({ title: 'Magic Glyphs licence key', prompt: 'The key from your Gumroad receipt (or a Magic Glyphs key)', password: true, ignoreFocusOut: true });
+  const raw = await vscode.window.showInputBox({ title: 'Magic Glyphs licence key', prompt: 'The key from your purchase email (or a Magic Glyphs key)', password: true, ignoreFocusOut: true });
   if (!raw || !raw.trim()) return false;
   let k = raw.trim();
   try {
-    if (/^[A-Za-z0-9]{8}(-[A-Za-z0-9]{8}){3}$/.test(k)) {
+    if (!/^MG1\./.test(k)) {
       const g = await fetch(API + '/v1/redeem', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ licence_key: k }) });
       const gd = await g.json().catch(() => ({}));
       if (!g.ok || !gd.key) { vscode.window.showErrorMessage(gd.error || 'That key was not accepted.'); return false; }

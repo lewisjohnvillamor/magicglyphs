@@ -6,7 +6,7 @@
 npm install magic-glyphs
 ```
 
-The package includes 120 free icons and works straight away. If you bought the full set, log in once per computer with the licence key from your Gumroad receipt:
+The package includes 120 free icons and works straight away. If you bought the full set, log in once per computer with the licence key from your purchase email:
 
 ```bash
 npx magic-glyphs login XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX

@@ -5,7 +5,7 @@ The Magic Glyphs plugin puts icons straight into your designs.
 - **Search** every icon by name or tag.
 - **Insert as a vector** in outline, solid or duotone, in any colour and size. It lands in the selected frame, ready to edit.
 - **Insert as an animated GIF**, which plays in prototypes and presentations, so stakeholders see the motion.
-- **Unlock the full library** with the licence key from your Gumroad receipt (the 120 free icons work without one).
+- **Unlock the full library** with the licence key from your purchase email (the 120 free icons work without one).
 
 Works in Figma Design, FigJam and Figma Slides.
 

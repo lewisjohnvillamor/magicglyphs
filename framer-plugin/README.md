@@ -4,7 +4,7 @@ A Framer plugin that searches the Magic Glyphs animated icon library and puts ic
 
 - **Insert animated icon** adds a code component (`MagicGlyph.tsx`) to the project and places an instance of it. The icon plays on hover, click, appear or scroll into view, and its style, colour, trigger, sound and volume are edited in Framer's right-hand panel. The component carries the Magic Glyphs runtime inside it, so the published site loads nothing else.
 - **Insert as static SVG** adds a plain SVG layer.
-- 120 icons are free. The rest need a licence key, entered once under **Licence key** (the key from a Gumroad receipt works as it is).
+- 120 icons are free. The rest need a licence key, entered once under **Licence key** (the key from a purchase email works as it is).
 
 ## Run it in Framer
 

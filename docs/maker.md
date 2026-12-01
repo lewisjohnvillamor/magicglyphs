@@ -4,7 +4,7 @@ The icon maker turns your own artwork into an animated icon with motion and soun
 
 ## 1. Unlock
 
-Paste the licence key from your Gumroad receipt at the top of the [icon maker](https://magicglyphs.com/maker/) and press **Unlock**. The browser remembers it. Use **Remove key from this browser** on the [icon browser](https://magicglyphs.com/icons/) when you are on a shared computer.
+Paste the licence key from your purchase email at the top of the [icon maker](https://magicglyphs.com/maker/) and press **Unlock**. The browser remembers it. Use **Remove key from this browser** on the [icon browser](https://magicglyphs.com/icons/) when you are on a shared computer.
 
 ## 2. Start from your artwork
 

@@ -24,7 +24,7 @@ Sound plays only after your page turns it on, and motion follows each visitor's 
 
 ## Free and full library
 
-120 icons are free under the MIT licence. The full library unlocks with a licence key: run **Magic Glyphs: Enter Licence Key** and paste the key from your Gumroad receipt. The key is kept in VS Code's secret storage.
+120 icons are free under the MIT licence. The full library unlocks with a licence key: run **Magic Glyphs: Enter Licence Key** and paste the key from your purchase email. The key is kept in VS Code's secret storage.
 
 Get a licence at [magicglyphs.com](https://magicglyphs.com/#pricing).
 

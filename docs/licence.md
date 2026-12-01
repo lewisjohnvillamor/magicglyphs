@@ -5,13 +5,13 @@
 ## For buyers
 
 ```
-npx magic-glyphs login XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX   # the key on your Gumroad receipt, once per computer
+npx magic-glyphs login XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX   # the key from your purchase email, once per computer
 npx magic-glyphs licence                   # shows who the key belongs to
 npx magic-glyphs list --free               # the free set
 npx magic-glyphs logout                    # also frees this computer's device slot
 ```
 
-`login` swaps the Gumroad key for a signed Magic Glyphs key (it starts with `MG1.`) and downloads the full set. `npx magic-glyphs update` fetches icons added since.
+`login` swaps that key for a signed Magic Glyphs key (it starts with `MG1.`) and downloads the full set. `npx magic-glyphs update` fetches icons added since.
 
 ## Devices
 

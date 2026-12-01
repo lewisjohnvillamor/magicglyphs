@@ -32,7 +32,7 @@
 <button class="more" id="more" hidden>Show more</button>
 <footer>
   <div id="lock">The 120 free icons are here. Unlock all icons with your licence key:
-    <div class="row"><input id="key" placeholder="Licence key from your Gumroad receipt" spellcheck="false"><button id="unlock">Unlock</button></div>
+    <div class="row"><input id="key" placeholder="Licence key from your purchase email" spellcheck="false"><button id="unlock">Unlock</button></div>
     <div><a href="https://magicglyphs.com/#pricing" target="_blank">Get a licence</a> · Founders: 80% off with code FOUNDERS</div></div>
   <div class="msg" id="msg" role="status"></div>
 </footer>
@@ -122,14 +122,14 @@
     var got = GUM.test(key) ? fetch(API + '/v1/redeem', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ licence_key: key }) })
       .then(function (r) { return r.json().then(function (d) { if (!r.ok || !d.key) throw new Error(d.error || 'The licence server answered ' + r.status + '.'); return d.key; }); }) : Promise.resolve(key);
     return got.then(function (k) {
-      if (!/^MG1\./.test(k)) throw new Error('That does not look like a licence key. Copy it from your Gumroad receipt.');
+      if (!/^MG1\./.test(k)) throw new Error('That does not look like a licence key. Copy it from your purchase email.');
       return fetch(API + '/v1/icons.json', { headers: { authorization: 'Bearer ' + k, 'x-mg-device': device } }).then(function (r) {
         return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'The server answered ' + r.status + '.'); MG.register(d); list = d.icons; parent.postMessage({ pluginMessage: { type: 'save-key', key: k } }, '*'); $('lock').hidden = true; say('Unlocked: ' + list.length + ' icons.', 'good'); draw(true); });
       });
     }).catch(function (e) { say(e.message, 'bad'); });
   }
   onmessage = function (e) { var m = e.data && e.data.pluginMessage; if (m && m.type === 'boot') { device = m.device; if (m.key) load(m.key); } };
-  $('unlock').onclick = function () { var k = $('key').value.trim(); if (k) load(k); else say('Paste the licence key from your Gumroad receipt.', 'bad'); };
+  $('unlock').onclick = function () { var k = $('key').value.trim(); if (k) load(k); else say('Paste the licence key from your purchase email.', 'bad'); };
   $('q').oninput = function () { draw(true); };
   $('more').onclick = function () { draw(false); };
   $('styles').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; style = b.dataset.s; [].forEach.call(this.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b); }); draw(true); };

@@ -21,7 +21,7 @@ Use the `magic-glyphs` MCP tool `get_guide` to fetch the official setup guide, a
 
 ## Licence
 
-The 120 free icons need no key. For the full library, the user runs `npx magic-glyphs login <their-key>` in their own terminal with the key from their Gumroad receipt; it exchanges the key for a signed Magic Glyphs key and downloads the full set. Never ask for the key in the conversation, and never write it into source files, config files or commits. For CI and build servers, fetch the `licence` guide: it explains `npx magic-glyphs build-key` and storing the result as a secret named `MAGIC_GLYPHS_KEY`.
+The 120 free icons need no key. For the full library, the user runs `npx magic-glyphs login <their-key>` in their own terminal with the key from their purchase email; it exchanges the key for a signed Magic Glyphs key and downloads the full set. Never ask for the key in the conversation, and never write it into source files, config files or commits. For CI and build servers, fetch the `licence` guide: it explains `npx magic-glyphs build-key` and storing the result as a secret named `MAGIC_GLYPHS_KEY`.
 
 ## What this skill sends
 

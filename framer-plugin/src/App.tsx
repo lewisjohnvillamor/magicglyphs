@@ -5,7 +5,7 @@ import "./App.css"
 import { COMPONENT_FILE, COMPONENT_SOURCE, COMPONENT_VERSION } from "./component"
 
 const API = "https://api.magicglyphs.com"
-const BUY = "https://magicscraper.gumroad.com/l/vjaxbp/Founders"
+const BUY = "https://magicglyphs.com/buy"
 const PAGE = 60
 const STYLES = ["outline", "solid", "duotone", "glass"] as const
 type Style = (typeof STYLES)[number]
@@ -148,7 +148,7 @@ export function App() {
         if (!k) return
         setKeyMsg("Checking…")
         try {
-            // the key on a Gumroad receipt is swapped for a signed Magic Glyphs key first
+            // the key on a purchase email is swapped for a signed Magic Glyphs key first
             if (/^[A-Za-z0-9]{8}(-[A-Za-z0-9]{8}){3}$/.test(k)) {
                 const g = await fetch(API + "/v1/redeem", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ licence_key: k }) })
                 const gd = await g.json()
@@ -229,7 +229,7 @@ export function App() {
                             </>
                         ) : (
                             <>
-                                <input type="text" placeholder="Key from your Gumroad receipt" value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && unlock()} />
+                                <input type="text" placeholder="Key from your purchase email" value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && unlock()} />
                                 <button className="framer-button-primary" onClick={unlock}>Unlock</button>
                                 <p>{keyMsg || <>120 icons are free. A licence unlocks the rest. <a href={BUY} target="_blank" rel="noreferrer">Get a licence</a></>}</p>
                             </>

@@ -29,7 +29,7 @@ Use the `magic-glyphs` MCP tools for every icon name, tag, free/paid status and 
 
 ## Paid icons
 
-If the chosen icon is not free, tell the user before adding it. To use paid icons they run `npx magic-glyphs login <their-key>` in their own terminal, with the licence key from their Gumroad receipt. Never ask for the licence key in the conversation and never write it into project files or commits. For CI, the guide from `get_guide` with topic `"licence"` explains build keys stored as a secret named `MAGIC_GLYPHS_KEY`. Users without a licence can buy one at https://magicglyphs.com/docs/licence/.
+If the chosen icon is not free, tell the user before adding it. To use paid icons they run `npx magic-glyphs login <their-key>` in their own terminal, with the licence key from their purchase email. Never ask for the licence key in the conversation and never write it into project files or commits. For CI, the guide from `get_guide` with topic `"licence"` explains build keys stored as a secret named `MAGIC_GLYPHS_KEY`. Users without a licence can buy one at https://magicglyphs.com/docs/licence/.
 
 ## What this skill sends
 

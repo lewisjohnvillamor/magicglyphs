@@ -260,7 +260,7 @@ A short tutorial for each, plus one for switching from each icon set: [What your
 npx magic-glyphs login YOUR-LICENCE-KEY
 ```
 
-Buy a licence at **[magicscraper.gumroad.com/l/vjaxbp](https://magicscraper.gumroad.com/l/vjaxbp)**. `login` checks the purchase and downloads every icon to your computer; every command above then works with the whole library. Plans: Personal (1 person, 3 devices), Team (10 people, 20 devices), Business (50 people, 100 devices). For CI, `npx magic-glyphs build-key` makes a key that does not use a device.
+Buy a licence at **[magicglyphs.com/buy](https://magicglyphs.com/buy)**. `login` checks the purchase and downloads every icon to your computer; every command above then works with the whole library. Plans: Personal (1 person, 3 devices), Team (10 people, 20 devices), Business (50 people, 100 devices). For CI, `npx magic-glyphs build-key` makes a key that does not use a device.
 
 ![A sample of icons from the full library](https://magicglyphs.com/library-light.png)
 

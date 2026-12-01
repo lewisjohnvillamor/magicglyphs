@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.2
+
+- Licences are now sold through Polar. `magic-glyphs login` accepts the licence key from a Polar purchase (keys from earlier purchases keep working), and every buy link goes to magicglyphs.com/buy.
+
 ## 0.11.1
 
 - Fixes to 13 icons from 0.11.0, found by a new automatic review that renders every icon and checks what a person would actually see:

@@ -168,6 +168,6 @@ server.registerTool('licence_status',{title:'Licence status',
     const p=c.payload||{},em=String(p.email||'').replace(/^(.).*(@.*)$/,'$1***$2');
     return text('Plan: '+(p.plan||'paid')+(p.seats?' ('+p.seats+' '+(p.seats>1?'people':'person')+')':'')+'\nLicensed to: '+em+(p.expires?'\nValid until: '+p.expires:'')+
       '\nIcons on this computer: '+L.byName.size+' of '+L.total+(full?'':'\nThe full set is not downloaded yet. Run: npx magic-glyphs sync')+'\nIcon maker (make_icon): available'+(L.custom.size?'\nYour own icons loaded: '+[...L.custom].join(', '):'')+
-      '\nDevices and seats are managed at https://magicglyphs.com (the key\'s Gumroad receipt).')});
+      '\nDevices and seats are managed at https://magicglyphs.com (the key\'s purchase email).')});
 
 server.connect(new StdioServerTransport()).catch(e=>{process.stderr.write('magic-glyphs-mcp: '+e.message+'\n');process.exit(1)});

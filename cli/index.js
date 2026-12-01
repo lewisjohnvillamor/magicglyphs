@@ -58,11 +58,11 @@ function parse(argv){const pos=[],opt={};for(let i=0;i<argv.length;i++){const a=
     else if(a==='-h')opt.help=true;else if(a==='-v')opt.version=true;else pos.push(a)}return{pos,opt}}
 // fetch the full set for a valid key; the server address comes from MAGIC_GLYPHS_API or package.json "magicGlyphs.api"
 const apiBase=()=>(process.env.MAGIC_GLYPHS_API||(require('../package.json').magicGlyphs||{}).api||'').replace(/\/$/,'');
-// swap the licence key from a Gumroad receipt for a Magic Glyphs key; the server checks the purchase with Gumroad
-async function redeem(gumroadKey){
-  if(!/^[A-Za-z0-9]{8}(-[A-Za-z0-9]{8}){3}$/.test(gumroadKey))throw new Error('That does not look like a licence key. Copy it from your Gumroad receipt (four groups of eight characters).');
+// swap the licence key from a purchase email for a Magic Glyphs key; the server checks the purchase with the store
+async function redeem(storeKey){
+  if(storeKey.length<8||storeKey.length>200||/\s/.test(storeKey))throw new Error('That does not look like a licence key. Copy it from your purchase email.');
   const api=apiBase();if(!/^https?:\/\//.test(api))throw new Error('no licence server is configured');
-  let r;try{r=await fetch(api+'/v1/redeem',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({licence_key:gumroadKey})})}catch(e){throw new Error('The licence server could not be reached. Check your connection and try again.')}
+  let r;try{r=await fetch(api+'/v1/redeem',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({licence_key:storeKey})})}catch(e){throw new Error('The licence server could not be reached. Check your connection and try again.')}
   let d={};try{d=await r.json()}catch(e){}if(!r.ok||!d.key)throw new Error(d.error||'The licence server answered '+r.status+'.');return d.key}
 async function download(force){
   const api=(process.env.MAGIC_GLYPHS_API||(require('../package.json').magicGlyphs||{}).api||'').replace(/\/$/,'');
@@ -158,7 +158,7 @@ try{
   else if(cmd==='buy'){const u=buyUrl();if(!u)fail('No buy page is configured.');console.log('Buy a licence: '+u)}
   else if(cmd==='login'||cmd==='sync'){
     if(cmd==='login'){if(!pos[0]||/^<.*>$/.test(pos[0])||/gumroad-key|your-.*key|^x{8}(-x{8}){3}$/i.test(pos[0])){const o=openBuy();
-        failBuy('Give the licence key from your Gumroad receipt, like: magic-glyphs login ABCD1234-EFGH5678-IJKL9012-MNOP3456'+(o?'\nOpening the buy page in your browser.':''))}
+        failBuy('Give the licence key from your purchase email, like: magic-glyphs login YOUR-KEY'+(o?'\nOpening the buy page in your browser.':''))}
       if(!/^MG1\./.test(pos[0].trim())){redeem(pos[0].trim()).then(k=>{const p=Lic.login(k);console.log('Licence saved for '+p.email+' ('+p.plan+', '+p.seats+' seat'+(p.seats>1?'s':'')+').');return download()}).then(n=>console.log(n?'Downloaded the full set: '+n+' icons.':'This copy already has every icon.')).catch(e=>failBuy(e.message));return}
       const p=Lic.login(pos[0]);console.log('Licence saved for '+p.email+' ('+p.plan+', '+p.seats+' seat'+(p.seats>1?'s':'')+').')}
     else if(!Lic.current().ok)fail(Lic.current().reason);
