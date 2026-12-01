@@ -149,7 +149,7 @@ export function App() {
         setKeyMsg("Checking…")
         try {
             // the key on a purchase email is swapped for a signed Magic Glyphs key first
-            if (/^[A-Za-z0-9]{8}(-[A-Za-z0-9]{8}){3}$/.test(k)) {
+            if (!/^MG1\./.test(k)) {
                 const g = await fetch(API + "/v1/redeem", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ licence_key: k }) })
                 const gd = await g.json()
                 if (!g.ok || !gd.key) return setKeyMsg(gd.error || "That key was not accepted.")
