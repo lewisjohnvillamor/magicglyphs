@@ -170,6 +170,21 @@ Icons take their colour from CSS `color`. Three CSS variables tune the other sty
 }
 ```
 
+## Fill to a level
+
+Give any icon a `value` from 0 to 1 (or a percentage) and it fills to that level, for ratings, progress, charge or storage. A new value eases the fill.
+
+```html
+<magic-glyph name="battery" value="0.62" fill-from="left" label="Battery"></magic-glyph>
+<magic-glyph name="star" value="80%"></magic-glyph>
+```
+
+```jsx
+<MagicGlyph name="star" value={rating / 5} fillFrom="left" label="Rating" />
+```
+
+`fill-from` is `bottom` (default), `top`, `left` or `right`. Set the fill colour with `--mg-fill`. [Fill guide](https://magicglyphs.com/docs/fill/)
+
 ## Sound
 
 Every icon has a short synthesized sound matched to its motion, panned left or right by where the icon sits on screen. All sounds are levelled to the same loudness. Shape any icon's sound:
