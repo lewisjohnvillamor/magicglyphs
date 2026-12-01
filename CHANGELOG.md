@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.1
+
+- Fixes to 13 icons from 0.11.0, found by a new automatic review that renders every icon and checks what a person would actually see:
+  - Details that were hidden now show in both styles: steam on `pot-lid-open`, the pad on `bandage-cross`, the olive in `cocktail-glass`, the tick on `combination-lock`.
+  - Details that vanished in the solid style now show: `snow-globe-house` snowflakes, `gingerbread-house` dots, `potion-bottle` bubbles, the arm on `vinyl-record-player`, the shine on `tooth-shine`, the front line on `safe-deposit-box` and the ledge on `sari-sari-window`.
+  - `cursor-text` no longer swells while it animates.
+  - `user-doctor` drops a stethoscope dot that merged into the outline.
+
 ## 0.11.0
 
 - 1,001 new icons (12,116 in all).
