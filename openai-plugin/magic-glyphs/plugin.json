@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "magic-glyphs",
   "version": "1.1.0",
-  "description": "Animated icons with sound from Magic Glyphs (11,100+ icons, 120 free): add them to any project, switch from Lucide, Heroicons or Font Awesome, pick sounds, and animate your own logo.",
+  "description": "Animated icons with sound from Magic Glyphs (12,100+ icons, 120 free): add them to any project, switch from Lucide, Heroicons or Font Awesome, pick sounds, and animate your own logo.",
   "author": {
     "name": "Lewis John Villamor",
     "email": "support@magicglyphs.com",
@@ -26,11 +26,11 @@
       "interface": {
         "displayName": "Magic Glyphs",
         "shortDescription": "Animated icons for any app",
-        "longDescription": "Magic Glyphs is a library of 11,100+ animated icons with spring motion and optional sound, in outline, solid, duotone and glass styles. This plugin finds the right icon for a button or state, shows a preview, and gives ready-to-paste code for plain HTML, React, Next.js, Vue, Nuxt, Svelte, Astro, shadcn, React Native, SwiftUI, Jetpack Compose, Flutter and more. It also picks sounds for actions, suggests icons and sounds for every button on a page, converts code from Lucide, Heroicons, Font Awesome and other icon sets, and fetches the official setup guide for each framework.\n\nTools: search_icons, get_icon, preview_icon, list_categories, get_guide, suggest_sounds, icons_for_ui and migrate_icons. All tools are read-only and need no account.",
+        "longDescription": "Magic Glyphs is a library of 12,100+ animated icons with spring motion and optional sound, in outline, solid, duotone and glass styles. This plugin finds the right icon for a button or state, shows a preview, and gives ready-to-paste code for plain HTML, React, Next.js, Vue, Nuxt, Svelte, Astro, shadcn, React Native, SwiftUI, Jetpack Compose, Flutter and more. It also picks sounds for actions, suggests icons and sounds for every button on a page, converts code from Lucide, Heroicons, Font Awesome and other icon sets, and fetches the official setup guide for each framework.\n\nTools: search_icons, get_icon, preview_icon, list_categories, get_guide, suggest_sounds, icons_for_ui and migrate_icons. All tools are read-only and need no account.",
         "developerName": "Lewis John Villamor",
         "category": "Developer Tools",
         "capabilities": [
-          "Search 11,100+ animated icons by meaning",
+          "Search 12,100+ animated icons by meaning",
           "Ready-to-paste code for web, mobile and desktop frameworks",
           "Icons and sounds for whole pages",
           "Switch from other icon sets",

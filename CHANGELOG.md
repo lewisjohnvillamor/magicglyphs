@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.11.0
+
+- 1,001 new icons (12,116 in all).
+  - **Message:** the square chat bubble gains new symbols, every symbol now also comes in a round bubble, and there is a new double bubble (`chats-`) for conversations.
+  - **The same symbol set on files, folders, calendars, shields, browser windows, clipboards, and circle and square tiles.**
+  - **Laundry:** the full care-label system: wash temperatures and dots, hand wash, gentle, bleach, tumble dry and heat levels, line, drip, flat and shade drying, ironing, dry clean A/P/F, wet clean and every "do not" symbol.
+  - **Holidays:** Christmas (lights, Santa hat, sleigh, ornaments, snow globes, gingerbread house), Halloween (bat moon, haunted house, potion, skull and crossbones, RIP tombstone), Valentine's Day, Easter, Lunar New Year, Thanksgiving, St Patrick's Day and Mardi Gras.
+  - **Charts:** radial, lollipop, step, stacked area, polar, pyramid, Sankey, quadrant, dumbbell, slope, Pareto, Marimekko, regression, peaks and lows, house prices, candlesticks.
+  - **Delivery, design, energy, clothing, home and hotel, hand gestures,** user status, keyboard keys, object alignment and layouts, and currency tiles.
+  - **Alternate designs** of everyday ideas: food and drink, travel, sports, office, security, science, nature, people and UI.
+
 ## 0.10.0
 
 - 1,003 new icons (11,115 in all): new concepts from science, health, food, places and developer tools; Philippine everyday life (jeepney, bahay kubo, tabo, halo-halo, taho, banca and more); a text-editor set (headings 4 to 6, Z to A and numeric sorting, quote marks, nine position icons, font and text search); arrows in diamonds, hexagons and octagons, loading, scan and flowing arrows, fold and unfold; layout actions (autofit, hug, bottom sheet, sidebar and panel open or close, enter, receive, unarchive); AI badges; 16 Chinese characters, 43 hiragana, 46 katakana, Korean and Devanagari letters, and translate icons; and badge versions of everyday icons.

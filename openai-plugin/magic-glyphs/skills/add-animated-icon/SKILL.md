@@ -5,7 +5,7 @@ description: Find the right Magic Glyphs animated icon for a UI element (a like 
 
 # Add an animated icon
 
-Magic Glyphs is a library of 11,100+ animated icons with optional sound, in outline, solid, duotone and glass styles. 120 icons are free under the MIT licence; the rest need a licence key.
+Magic Glyphs is a library of 12,100+ animated icons with optional sound, in outline, solid, duotone and glass styles. 120 icons are free under the MIT licence; the rest need a licence key.
 
 Use the `magic-glyphs` MCP tools for every icon name, tag, free/paid status and snippet. Never guess icon names or invent code: the library only renders names that exist.
 

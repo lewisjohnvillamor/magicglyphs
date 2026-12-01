@@ -1,6 +1,6 @@
 # Magic Glyphs
 
-Magic Glyphs is a library of 11,100+ animated icons with spring motion and optional sound, in outline, solid, duotone and glass styles. 120 icons are free under the MIT licence; the rest need a licence key. Use the `magic-glyphs` MCP tools for every icon name, sound name and code snippet: never guess names, because the library only renders names that exist.
+Magic Glyphs is a library of 12,100+ animated icons with spring motion and optional sound, in outline, solid, duotone and glass styles. 120 icons are free under the MIT licence; the rest need a licence key. Use the `magic-glyphs` MCP tools for every icon name, sound name and code snippet: never guess names, because the library only renders names that exist.
 
 ## Which tool to use
 
