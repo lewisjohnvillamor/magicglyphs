@@ -66,6 +66,7 @@ class MagicGlyph extends StatefulWidget {
     this.volume = 1.0,
     this.label,
     this.background,
+    this.stroke,
   });
 
   /// The icon name, for example 'heart'. See [MagicGlyphs.names].
@@ -88,6 +89,9 @@ class MagicGlyph extends StatefulWidget {
 
   /// The colour behind the icon. The solid style draws its inner details in it, so set it on dark backgrounds. Defaults to white.
   final Color? background;
+
+  /// Line weight on the icon's 24-unit grid, 1 to 2.5. Leave it null for the standard 1.75.
+  final double? stroke;
 
   @override
   State<MagicGlyph> createState() => MagicGlyphState();
@@ -129,6 +133,7 @@ class MagicGlyphState extends State<MagicGlyph> with SingleTickerProviderStateMi
     assert(glyphIcons.containsKey(widget.name), 'There is no Magic Glyphs icon named "${widget.name}".');
     final color = widget.color ?? IconTheme.of(context).color ?? const Color(0xFF000000);
     final cut = widget.background ?? const Color(0xFFFFFFFF);
+    final weight = widget.stroke?.clamp(1.0, 2.5).toDouble();
     Widget child = Lottie.asset(
       'assets/lottie/${widget.name}.${widget.style.name}.json',
       package: 'magic_glyphs',
@@ -140,6 +145,8 @@ class MagicGlyphState extends State<MagicGlyph> with SingleTickerProviderStateMi
         ValueDelegate.strokeColor(const ['**', 'ink'], value: color),
         ValueDelegate.color(const ['**', 'cut'], value: cut),
         ValueDelegate.strokeColor(const ['**', 'cut'], value: cut),
+        if (weight != null) ValueDelegate.strokeWidth(const ['**', 'ink'], value: weight),
+        if (weight != null) ValueDelegate.strokeWidth(const ['**', 'cut'], value: weight),
       ]),
       onLoaded: (c) {
         _controller.duration = c.duration;

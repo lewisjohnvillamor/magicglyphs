@@ -12,6 +12,10 @@ export interface MagicGlyphProps {
   value?: number | string;
   /** Which side the fill rises from. Default "bottom". */
   fillFrom?: 'bottom' | 'top' | 'left' | 'right';
+  /** Line weight on the 24-unit grid, 1 to 2.5. Default 1.75 (or the page's --mg-stroke). */
+  stroke?: number | string;
+  /** Keep the line weight in pixels at any size, so a 16px and a 48px icon carry the same line. Needs a size in pixels. */
+  absoluteStroke?: boolean;
   /** Play the icon's sound with its animation. */
   sound?: boolean;
   /** Shape the sound: { sound, volume, pitch, speed, tone, pan, delay, src }. */

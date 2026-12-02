@@ -120,7 +120,10 @@ function rewrite(L, code, file) {
       if (k === 'weight' && lit) { if (lit === 'fill') variant = '"solid"'; else if (lit === 'duotone') variant = '"duotone"'; else dropped.add('weight'); continue; }
       if (k === 'fontSize' && lit) { const px = { small: 20, medium: 24, large: 35 }[lit]; if (px) keep.push(`size={${px}}`); continue; }
       if (k === 'color' && lit && !['inherit', 'currentColor', 'action', 'primary', 'secondary', 'disabled', 'error', 'info', 'success', 'warning'].includes(lit)) { color = lit; continue; }
-      if (['strokeWidth', 'stroke-width', 'stroke', 'absoluteStrokeWidth', 'aria-hidden', 'focusable', 'mirrored', 'fixedWidth', 'fw'].includes(k)) continue;
+      // line weight carries over: Lucide, Feather and Tabler's strokeWidth is Magic Glyphs' stroke (kept between 1 and 2.5)
+      if ((k === 'strokeWidth' || k === 'stroke-width') && v !== undefined) { keep.push(`${bound ? ':' : ''}stroke=${v}`); continue; }
+      if (k === 'absoluteStrokeWidth' || k === 'absolute-stroke-width') { keep.push(v === undefined ? (vue ? 'absolute-stroke' : 'absoluteStroke') : `${bound ? ':' : ''}${vue ? 'absolute-stroke' : 'absoluteStroke'}=${v}`); continue; }
+      if (['stroke', 'aria-hidden', 'focusable', 'mirrored', 'fixedWidth', 'fw'].includes(k)) continue;
       dropped.add(k);
     }
     if (color && !style) style = vue ? `"color: ${color}"` : `{{ color: '${color}' }}`; else if (color) dropped.add('color');

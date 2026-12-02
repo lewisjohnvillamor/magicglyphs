@@ -33,6 +33,7 @@ Options for add
   --color <hex>     main colour      (svg default: currentColor, lottie default: #000000)
   --secondary <hex> duotone fill colour
   --background <hex> colour knocked out of solid icons (default #ffffff)
+  --stroke <n>      line weight, 1 to 2.5 (default 1.75); every format takes it
   --size <px>       width and height (svg 24, gif 256, apng 128, webm/mp4 512, spritesheet/unity frames 128)
   --loop <n>        gif and apng: times to play (default 0 = forever)
   --hold <s>        gif, apng and video: seconds to hold the last pose (default 0.6)
@@ -105,10 +106,11 @@ try{
     const missing=names.filter(n=>!L.known.has(n));if(missing.length)fail('Unknown icon'+(missing.length>1?'s':'')+': '+missing.join(', ')+'. Try: magic-glyphs search '+missing[0]);
     const paid=L.locked(names);if(paid.length)fail(Lic.lockedMessage(paid));
     const away=names.filter(n=>!L.byName.has(n));if(away.length)fail('Your licence is valid, but the full icon set is not on this computer yet. Run: magic-glyphs sync');
-    const format=opt.format||'svg',o={style:opt.style,color:opt.color,secondary:opt.secondary,background:opt.background,size:opt.size&&+opt.size};
+    const format=opt.format||'svg',o={style:opt.style,color:opt.color,secondary:opt.secondary,background:opt.background,size:opt.size&&+opt.size,stroke:opt.stroke===undefined?undefined:+opt.stroke};
     // React and Vue components come out typed in TypeScript projects (.tsx, lang="ts") (a tsconfig.json in this folder or above), .jsx otherwise; --ts or --js overrides
     if(format==='react'||format==='vue')o.ts=opt.ts?true:opt.js?false:(()=>{let d=process.cwd();for(;;){if(fs.existsSync(path.join(d,'tsconfig.json')))return true;const up=path.dirname(d);if(up===d)return false;d=up}})();
     if(opt.size&&!(+opt.size>0))fail('--size must be a positive number.');
+    if(opt.stroke!==undefined&&!(+opt.stroke>=1&&+opt.stroke<=2.5))fail('--stroke is the line weight, from 1 to 2.5 (1.75 is the default).');
     for(const k of ['color','secondary','background'])if(opt[k]&&!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(opt[k])&&!(format==='svg'&&/^[a-z]+$/i.test(opt[k])))fail('--'+k+' must be a hex colour such as #2747f5.');
     // wav: the icon's sound as an audio file, for native apps (Lottie and static exports are silent); --sound adds one next to each Lottie file
     // gif, apng, webm, mp4: frames are drawn here (no browser needed); video also needs ffmpeg

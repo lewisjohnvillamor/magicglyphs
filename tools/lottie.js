@@ -51,7 +51,8 @@ function bake(ic){
 function toLottie(ic,opt){
   opt=opt||{};const style=opt.style||'outline',col=hex(opt.color||'#000000'),sec=hex(opt.secondary||opt.color||'#000000'),bg=hex(opt.background||'#ffffff'),secO=Math.round((opt.secondaryOpacity===undefined?.18:opt.secondaryOpacity)*100);
   const frames=ic.A.length?bake(ic):[{},{}],N=frames.length,org=MG.origins(ic),Z={tx:0,ty:0,r:0,s:0,sx:0,sy:0};
-  const stroke=c=>({ty:'st',c:{a:0,k:c},o:{a:0,k:100},w:{a:0,k:1.75},lc:2,lj:2}),fill=(c,o)=>({ty:'fl',c:{a:0,k:c},o:{a:0,k:o===undefined?100:o},r:1});
+  const lwOf=v=>isFinite(parseFloat(v))?Math.max(1,Math.min(2.5,parseFloat(v))):null,LW=lwOf(opt.stroke)||lwOf(ic.w)||1.75; // line weight on the 24-unit grid, 1 to 2.5
+  const stroke=c=>({ty:'st',c:{a:0,k:c},o:{a:0,k:100},w:{a:0,k:LW},lc:2,lj:2}),fill=(c,o)=>({ty:'fl',c:{a:0,k:c},o:{a:0,k:o===undefined?100:o},r:1});
   const paint=k=>{
     if(k==='f')return[fill(col)];
     if(k==='d')return[fill(style==='solid'?bg:col)];

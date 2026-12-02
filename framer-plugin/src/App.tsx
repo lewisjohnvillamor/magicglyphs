@@ -74,6 +74,7 @@ export function App() {
     const [style, setStyle] = useState<Style>("outline")
     const [color, setColor] = useState("#1d1d1f")
     const [trigger, setTrigger] = useState("hover")
+    const [weight, setWeight] = useState(1.75)
     const [sound, setSound] = useState(false)
     const [key, setKey] = useState(() => store.get("mg-key"))
     const [showKey, setShowKey] = useState(false)
@@ -121,7 +122,7 @@ export function App() {
             .then((ic) => {
                 if (!live) return
                 MG.register([ic] as never)
-                setPreview(MG.svg(ic.n, { style, size: 72 }))
+                setPreview(MG.svg(ic.n, { style, size: 72, stroke: weight }))
             })
             .catch((e: Error) => {
                 if (!live) return
@@ -135,7 +136,7 @@ export function App() {
         return () => {
             live = false
         }
-    }, [sel, style, key, locked])
+    }, [sel, style, key, locked, weight])
 
     useEffect(() => {
         if (!preview || !stage.current || !sel) return
@@ -182,13 +183,13 @@ export function App() {
             const ic = await loadIcon(sel.name, key)
             if (kind === "svg") {
                 MG.register([ic] as never)
-                const svg = MG.svg(ic.n, { style, size: 24 }).replace(/currentColor/g, color).replace(/var\(--mg-bg,#fff\)/g, "#ffffff")
+                const svg = MG.svg(ic.n, { style, size: 24, stroke: weight } ).replace(/ style="stroke-width:[^"]*"/, "").replace(/currentColor/g, color).replace(/var\(--mg-bg,#fff\)/g, "#ffffff")
                 await framer.addSVG({ svg, name: sel.title + ".svg" })
             } else {
                 const url = await componentURL()
                 await framer.addComponentInstance({
                     url,
-                    attributes: { name: sel.title, width: "64px", height: "64px", controls: { icon: JSON.stringify(ic), variant: style, color, trigger, sound, volume: 1 } } as never,
+                    attributes: { name: sel.title, width: "64px", height: "64px", controls: { icon: JSON.stringify(ic), variant: style, color, stroke: weight, trigger, sound, volume: 1 } } as never,
                 })
             }
             framer.notify(sel.title + " added.", { variant: "success" })
@@ -290,6 +291,13 @@ export function App() {
                                         <option value="click">Click</option>
                                         <option value="appear">Appear</option>
                                         <option value="view">Scroll into view</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div className="row">
+                                <label className="field">Line weight
+                                    <select value={weight} onChange={(e) => setWeight(+e.target.value)}>
+                                        {[1, 1.25, 1.5, 1.75, 2, 2.25, 2.5].map((w) => <option key={w} value={w}>{w === 1.75 ? "1.75 (standard)" : w}</option>)}
                                     </select>
                                 </label>
                             </div>

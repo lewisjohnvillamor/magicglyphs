@@ -87,6 +87,8 @@ pub struct Style {
     pub secondary_opacity: f32,
     /// Width and height of the SVG in pixels.
     pub size: u32,
+    /// Line weight on the icon's 24-unit grid, 1 to 2.5. Default 1.75.
+    pub stroke: f32,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -98,7 +100,7 @@ pub enum Variant {
 
 impl Default for Style {
     fn default() -> Self {
-        Style { variant: Variant::Outline, color: "#000000".into(), background: "#ffffff".into(), secondary: None, secondary_opacity: 0.18, size: 24 }
+        Style { variant: Variant::Outline, color: "#000000".into(), background: "#ffffff".into(), secondary: None, secondary_opacity: 0.18, size: 24, stroke: 1.75 }
     }
 }
 
@@ -110,6 +112,8 @@ impl Style {
     pub fn background(mut self, c: &str) -> Self { self.background = c.into(); self }
     pub fn secondary(mut self, c: &str) -> Self { self.secondary = Some(c.into()); self }
     pub fn size(mut self, px: u32) -> Self { self.size = px; self }
+    /// Line weight on the icon's 24-unit grid, kept between 1 and 2.5.
+    pub fn stroke(mut self, w: f32) -> Self { self.stroke = w.clamp(1.0, 2.5); self }
 }
 
 impl Icon {
@@ -147,8 +151,9 @@ impl Icon {
         let mut s = String::with_capacity(512);
         let _ = write!(
             s,
-            r#"<svg xmlns="http://www.w3.org/2000/svg" width="{0}" height="{0}" viewBox="0 0 24 24" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" overflow="visible">"#,
-            style.size
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="{0}" height="{0}" viewBox="0 0 24 24" stroke-width="{1}" stroke-linecap="round" stroke-linejoin="round" overflow="visible">"#,
+            style.size,
+            style.stroke.clamp(1.0, 2.5)
         );
         let sec = style.secondary.as_deref().unwrap_or(&style.color);
         for (i, l) in self.layers.iter().enumerate() {

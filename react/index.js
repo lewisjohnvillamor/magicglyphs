@@ -1,12 +1,13 @@
 'use client';
 // Magic Glyphs for React. Usage: <MagicGlyph name="heart" variant="duotone" trigger="hover" size={32} label="Like" />
 // value={0.6} fills the icon to 60% (fillFrom="bottom" | "left" | "top" | "right"); a new value eases the fill without redrawing.
+// stroke={1.25} sets the line weight (1.75 by default); absoluteStroke keeps that weight in pixels at any size.
 // Renders the SVG on the server and the client; animation attaches after mount.
 const React=require('react');const MG=require('../web/runtime.js');
 function MagicGlyph(props){
-  const {name,variant='outline',size=24,trigger='hover',label,className,style,sound,soundOptions,value,fillFrom}=props;
+  const {name,variant='outline',size=24,trigger='hover',label,className,style,sound,soundOptions,value,fillFrom,stroke,absoluteStroke}=props;
   const ref=React.useRef(null),player=React.useRef(null),val=React.useRef(value);val.current=value;const filled=value!==undefined&&value!==null;
-  const html=React.useMemo(()=>MG.svg(name,{style:variant,size,title:label,value:filled?val.current:undefined,from:fillFrom}),[name,variant,size,label,filled,fillFrom]);
+  const html=React.useMemo(()=>MG.svg(name,{style:variant,size,title:label,value:filled?val.current:undefined,from:fillFrom,stroke,absolute:absoluteStroke}),[name,variant,size,label,filled,fillFrom,stroke,absoluteStroke]);
   React.useEffect(()=>{
     if(!ref.current)return;player.current=MG.attach(ref.current,name);
     if(trigger==='load')player.current.play();

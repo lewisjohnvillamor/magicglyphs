@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.0
+
+- Line weight: set `stroke` (1 to 2.5, default 1.75) to match icons to lighter or heavier text, or set `--mg-stroke` in CSS for a whole page. `absolute-stroke` keeps the line the same thickness in pixels at any size. Works in `<magic-glyph>`, React (`stroke`, `absoluteStroke`), Vue and `MagicGlyphs.svg()`; see magicglyphs.com/docs/theming.
+- Every export takes it too: `npx magic-glyphs add heart --format swiftui --stroke 1.25` works for SVG, Lottie, GIF, APNG, video, sprite sheets, components and all native formats. The Flutter (`stroke`), Avalonia (`Stroke`), Godot (Line Weight) and Rust (`Style::stroke`) packages take it as a property.
+- Icon maker: a line weight slider. The weight is saved with your icon (`w` in the icon data) and used wherever the icon is drawn or exported.
+- Figma, Framer and Canva plugins: a line weight picker.
+- Switching from Lucide, Feather, Tabler or Iconoir now carries `strokeWidth` and `absoluteStrokeWidth` over instead of dropping them.
+
 ## 0.12.0
 
 - 1,117 new icons (13,233 in all), drawn for 46 kits: ready-made sets for one kind of product, each with its own page at magicglyphs.com/kits.

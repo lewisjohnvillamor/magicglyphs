@@ -99,7 +99,7 @@ export interface MagicGlyphsRuntime {
   /** Add icon data, from a generated component or magic-glyphs/icons.json. */
   register(icons: unknown): MagicGlyphsRuntime;
   /** SVG markup for an icon in its resting pose. */
-  svg(name: string, options?: { style?: GlyphStyle; size?: number | string; title?: string; /** Fill the icon to this level, 0 to 1 or "62%". */ value?: number | string; /** Which side the fill rises from. */ from?: GlyphFillFrom }): string;
+  svg(name: string, options?: { style?: GlyphStyle; size?: number | string; title?: string; /** Fill the icon to this level, 0 to 1 or "62%". */ value?: number | string; /** Which side the fill rises from. */ from?: GlyphFillFrom; /** Line weight on the 24-unit grid, 1 to 2.5; default 1.75. */ stroke?: number | string; /** Keep that weight in pixels at any pixel size. */ absolute?: boolean }): string;
   /** Make an element holding the icon's SVG playable. */
   attach(element: Element, name: string): GlyphPlayer;
   /** True when an icon with this name is registered. */

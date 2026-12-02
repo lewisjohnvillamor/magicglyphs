@@ -7,6 +7,7 @@ const snake=(n)=>n.replace(/[^a-z0-9]+/gi,'_').toLowerCase().replace(/^(\d)/,'gl
 const num=(v)=>(Math.round(v*1000)/1000).toString();
 const fl=(v)=>{const t=num(v);return /[.e]/.test(t)?t:t+'.0'};
 const rot=(r)=>{if(!r)return null;const t=r[0]*Math.PI/180,c=Math.cos(t),s=Math.sin(t);return[c,s,-s,c,r[1]-c*r[1]+s*r[2],r[2]-s*r[1]-c*r[2]].map(num)};
+const lwOf=(v)=>isFinite(parseFloat(v))?Math.max(1,Math.min(2.5,parseFloat(v))):null,lw=(o,ic)=>lwOf(o.stroke)||lwOf(ic&&ic.w)||1.75; // line weight, 1 to 2.5
 const colours=(o)=>({fg:o.color||'#000000',bg:o.background||'#ffffff',sec:o.secondary||o.color||'#000000'});
 
 // ---------- Qt Quick (Qt 6.6+) ----------
@@ -21,7 +22,7 @@ ${l.paths.map(p=>{const r=rot(p.r);return `            Shape {
                 width: 24; height: 24; preferredRendererType: Shape.CurveRenderer${r?`
                 transform: Matrix4x4 { matrix: Qt.matrix4x4(${r[0]}, ${r[2]}, 0, ${r[4]}, ${r[1]}, ${r[3]}, 0, ${r[5]}, 0, 0, 1, 0, 0, 0, 0, 1) }`:''}
                 ShapePath {
-                    strokeColor: ${l.paint.stroke?role(l.paint.stroke):'"transparent"'}; strokeWidth: ${l.paint.stroke?1.75:0}
+                    strokeColor: ${l.paint.stroke?role(l.paint.stroke):'"transparent"'}; strokeWidth: ${l.paint.stroke?lw(o,ic):0}
                     capStyle: ShapePath.RoundCap; joinStyle: ShapePath.RoundJoin
                     fillColor: ${p.fill?JSON.stringify(p.fill):l.paint.fill?(l.paint.fillOpacity?`Qt.rgba(${role(l.paint.fill)}.r, ${role(l.paint.fill)}.g, ${role(l.paint.fill)}.b, ${l.paint.fillOpacity})`:role(l.paint.fill)):'"transparent"'}
                     PathSvg { path: ${JSON.stringify(p.d)} }
@@ -154,7 +155,7 @@ ${build}
 
     private static Path Shape(string d, IBrush? fill, IBrush? stroke, Matrix? turn = null) => new()
     {
-        Data = Geometry.Parse(d), Fill = fill, Stroke = stroke, StrokeThickness = stroke == null ? 0 : 1.75,
+        Data = Geometry.Parse(d), Fill = fill, Stroke = stroke, StrokeThickness = stroke == null ? 0 : ${lw(o,ic)},
         StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round,
         RenderTransformOrigin = new RelativePoint(0, 0, RelativeUnit.Absolute),
         RenderTransform = turn is { } m ? new MatrixTransform(m) : null,
@@ -257,6 +258,11 @@ extends Control
 @export var color := Color(${JSON.stringify(c.fg)})
 @export var background := Color(${JSON.stringify(c.bg)})
 @export var secondary := Color(${JSON.stringify(c.sec)})
+## Line weight on the icon's 24-unit grid, 1 to 2.5.
+@export_range(1.0, 2.5, 0.05) var line_weight := ${fl(lw(o,ic))}:
+\tset(v):
+\t\tline_weight = v
+\t\tqueue_redraw()
 @export var sound_stream: AudioStream
 @export var play_on_hover := true
 
@@ -310,7 +316,7 @@ func _paint(role: String) -> Color:
 
 func _draw() -> void:
 \tvar k := minf(size.x, size.y) / 24.0
-\tvar w := 1.75 * k
+\tvar w := line_weight * k
 \tfor layer in LAYERS:
 \t\tvar m := Transform2D().scaled(Vector2(k, k)) * _matrix(layer["m"])
 \t\tfor shape in layer["shapes"]:
@@ -355,7 +361,7 @@ ${layers}
 // ---------- sprite sheet: one PNG with every frame in a grid, plus frame data (Unity, game engines, CSS) ----------
 function spritesheet(ic,o){
   const R=require('./raster.js'),z=require('zlib'),size=o.size||128,fps=o.fps||30;
-  const r=R.render(o.MG,ic,{size,style:o.style,color:o.color||'#000000',secondary:o.secondary,background:o.background||'transparent',fps,lead:0,hold:0});
+  const r=R.render(o.MG,ic,{size,style:o.style,color:o.color||'#000000',secondary:o.secondary,background:o.background||'transparent',fps,lead:0,hold:0,stroke:o.stroke});
   const n=r.frames.length,cols=Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols),W=cols*size,H=rows*size,img=new Uint8Array(W*H*4);
   r.frames.forEach((f,i)=>{const x0=(i%cols)*size,y0=Math.floor(i/cols)*size;for(let y=0;y<size;y++)img.set(f.subarray(y*size*4,(y+1)*size*4),((y0+y)*W+x0)*4)});
   const png=pngFile(W,H,img,z),meta={name:ic.n,frameWidth:size,frameHeight:size,columns:cols,rows,frames:n,fps,durations:r.delays.map(d=>Math.round(d*1000)),sound:ic.s?ic.n+'.wav':null};

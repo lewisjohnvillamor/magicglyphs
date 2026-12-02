@@ -5,7 +5,7 @@
 ```
 { name, format: 1, grid: 24, stroke: 1.75, count, icons: [icon] }
 
-icon   { n: name, c: category, t: "space separated tags", s: sound name, L: [layer], A: [animation] }
+icon   { n: name, c: category, t: "space separated tags", s: sound name, w?: line weight (1 to 2.5), L: [layer], A: [animation] }
 layer  { i: id, k: kind, p: [shape] }
 shape  { d: "SVG path data", r?: [degrees, cx, cy] }      // r rotates the shape about a point
 anim   { l: "layer ids", p: property, o?: [x, y], k: [[ms, target], ...], st: stiffness, d: damping, from?: number }

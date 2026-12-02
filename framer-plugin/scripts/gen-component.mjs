@@ -21,7 +21,7 @@ const MG: any = (() => {
     return module.exports
 })()
 
-type Props = { icon: string; variant: string; color: string; trigger: string; sound: boolean; volume: number; style?: React.CSSProperties }
+type Props = { icon: string; variant: string; color: string; stroke: number; trigger: string; sound: boolean; volume: number; style?: React.CSSProperties }
 
 /**
  * @framerSupportedLayoutWidth fixed
@@ -30,7 +30,7 @@ type Props = { icon: string; variant: string; color: string; trigger: string; so
  * @framerIntrinsicHeight 64
  */
 export default function MagicGlyph(props: Props) {
-    const { icon, variant, color, trigger, sound, volume, style } = props
+    const { icon, variant, color, stroke, trigger, sound, volume, style } = props
     const ref = React.useRef<HTMLSpanElement>(null)
     const player = React.useRef<any>(null)
     const name = React.useMemo(() => {
@@ -42,7 +42,7 @@ export default function MagicGlyph(props: Props) {
             return ""
         }
     }, [icon])
-    const html = React.useMemo(() => (name ? MG.svg(name, { style: variant, size: "100%" }) : ""), [name, variant])
+    const html = React.useMemo(() => (name ? MG.svg(name, { style: variant, size: "100%", stroke: stroke || 1.75 }) : ""), [name, variant, stroke])
     React.useEffect(() => {
         if (!ref.current || !name) return
         player.current = MG.attach(ref.current, name)
@@ -67,11 +67,12 @@ export default function MagicGlyph(props: Props) {
     )
 }
 
-MagicGlyph.defaultProps = { icon: "", variant: "outline", color: "#1d1d1f", trigger: "hover", sound: false, volume: 1 }
+MagicGlyph.defaultProps = { icon: "", variant: "outline", color: "#1d1d1f", stroke: 1.75, trigger: "hover", sound: false, volume: 1 }
 
 addPropertyControls(MagicGlyph, {
     variant: { type: ControlType.Enum, title: "Style", options: ["outline", "solid", "duotone", "glass"], optionTitles: ["Outline", "Solid", "Duotone", "Glass"] },
     color: { type: ControlType.Color, title: "Colour" },
+    stroke: { type: ControlType.Number, title: "Line weight", min: 1, max: 2.5, step: 0.25, displayStepper: true },
     trigger: { type: ControlType.Enum, title: "Plays on", options: ["hover", "click", "appear", "view"], optionTitles: ["Hover", "Click", "Appear", "Scroll into view"] },
     sound: { type: ControlType.Boolean, title: "Sound", enabledTitle: "On", disabledTitle: "Off" },
     volume: { type: ControlType.Number, title: "Volume", min: 0, max: 2, step: 0.1, hidden: (p: Props) => !p.sound },

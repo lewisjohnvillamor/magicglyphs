@@ -113,13 +113,15 @@ function render(MG,ic,o){
   const bg=hex(o.background||'transparent',null),col=hex(o.color||'#000000'),sec=o.secondary?hex(o.secondary):null;
   const geo=geometry(ic,style,{color:col,secondary:sec,bg:bg||[1,1,1],erase:!bg,secondaryOpacity:o.secondaryOpacity});
   const org=MG.origins(ic),k=size/(24+pad*2),Z=null;
+  // line weight on the 24-unit grid, 1 to 2.5 (the same option the web runtime takes)
+  const lwOf=v=>isFinite(parseFloat(v))?Math.max(1,Math.min(2.5,parseFloat(v))):null,LW=lwOf(o.stroke)||lwOf(ic.w)||STROKE_W;
   const samples=sample(MG,ic,fps,o.maxSeconds);
   const cv=new Canvas(size,size,bg),frames=[];
   const toPx=(x,y)=>[(x+pad)*k,(y+pad)*k];
   for(const f of samples){cv.clear();
     for(const g of geo){const v=f[g.layer]||Z,oR=org[g.layer+'|r']||org[g.layer+'|s']||[12,12],oS=org[g.layer+'|s']||org[g.layer+'|r']||[12,12],M=matrix(v,oR,oS);
       const polys=g.polys.map(q=>{const p=q.pts,out=new Array(p.length);for(let i=0;i<p.length;i+=2){const t=M?M(p[i],p[i+1]):[p[i],p[i+1]],r=toPx(t[0],t[1]);out[i]=r[0];out[i+1]=r[1]}return{pts:out,closed:q.closed}});
-      const sw=STROKE_W*k*(v?Math.sqrt(Math.abs((1+v.s+v.sx)*(1+v.s+v.sy))):1);
+      const sw=LW*k*(v?Math.sqrt(Math.abs((1+v.s+v.sx)*(1+v.s+v.sy))):1);
       const box=g.t==='fill'?cv.fill(polys):cv.stroke(polys,sw);if(!box)continue;
       let alphaAt=null;
       // glass: the runtime's gradient runs corner to corner of each shape, from .8 to .12 opacity

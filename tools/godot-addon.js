@@ -122,6 +122,11 @@ static var sound_enabled := true
 \tset(v):
 \t\tbackdrop = v
 \t\tqueue_redraw()
+## Line weight on the icon's 24-unit grid, 1 to 2.5.
+@export_range(1.0, 2.5, 0.05) var line_weight := 1.75:
+\tset(v):
+\t\tline_weight = v
+\t\tqueue_redraw()
 ## What makes the icon play.
 @export var trigger := Trigger.HOVER
 ## Play the icon's sound with its animation.
@@ -277,7 +282,7 @@ func _draw() -> void:
 \t\treturn
 \tvar k := minf(size.x, size.y) / 24.0
 \tvar origin := (size - Vector2(24, 24) * k) / 2.0
-\tvar w := 1.75 * k
+\tvar w := line_weight * k
 \tvar style: String = _STYLES[variant]
 \tfor layer in g["L"]:
 \t\tvar m := Transform2D(0.0, Vector2(k, k), 0.0, origin) * _matrix(layer["m"], g["f"])

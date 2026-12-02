@@ -33,6 +33,7 @@ magic-glyphs add --all [options]
 | `--secondary` | Duotone fill colour, hex | same as `--color` |
 | `--background` | Colour knocked out of solid icons | `#ffffff` |
 | `--size` | SVG width and height in px | `24` |
+| `--stroke` | Line weight, 1 to 2.5. Every format takes it: SVG, Lottie, pictures and video, components and native files. | `1.75` |
 | `--stdout` | Print one icon instead of writing a file | off |
 | `--dry-run` | Report what would be written | off |
 

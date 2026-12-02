@@ -16,6 +16,7 @@ The maker fits everything to the 24-pixel grid with a little padding, so it sits
 
 ## 3. Shape
 
+- **Line weight:** 1 to 2.5 (1.75 is the library's standard). It is saved with the icon, so every export and every place the icon is used draws it at that weight.
 - **Line icon or filled shape:** line icons are drawn with the library's stroke; filled shapes are solid.
 - **Parts:** each separate shape becomes a part. Untick **Moves** to keep a part still. Tick **Detail** for small inner marks (an eye, a dot) so they stay lines in the solid style.
 

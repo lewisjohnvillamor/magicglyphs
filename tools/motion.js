@@ -10,7 +10,7 @@ function frames(L,name,format,o){
   const ic=L.byName.get(name),d=DEF[format];
   if((o.style||'outline')==='glass'&&format==='gif'&&!(o.background&&o.background!=='transparent'))throw new Error('GIF cannot hold the glass style\'s see-through gradient on a transparent background. Add --background, or use --format apng or webm.');
   const bg=o.background||(format==='mp4'?'#ffffff':'transparent');
-  return R.render(L.MG,ic,{size:o.size||d.size,style:o.style,color:o.color||'#000000',secondary:o.secondary,background:bg,fps:d.fps,hold:o.hold,lead:o.lead});
+  return R.render(L.MG,ic,{size:o.size||d.size,style:o.style,color:o.color||'#000000',secondary:o.secondary,background:bg,fps:d.fps,hold:o.hold,lead:o.lead,stroke:o.stroke});
 }
 const rgb=c=>{const h=R.hex(c,null);return h&&h.map(v=>Math.round(v*255))};
 

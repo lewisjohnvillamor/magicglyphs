@@ -125,6 +125,8 @@ public class MagicGlyph : Control
     public static readonly StyledProperty<GlyphTrigger> TriggerProperty = AvaloniaProperty.Register<MagicGlyph, GlyphTrigger>(nameof(Trigger));
     /// <summary>Play the icon's sound with its animation.</summary>
     public static readonly StyledProperty<bool> SoundProperty = AvaloniaProperty.Register<MagicGlyph, bool>(nameof(Sound));
+    /// <summary>Line weight on the icon's 24-unit grid, 1 to 2.5. Default 1.75.</summary>
+    public static readonly StyledProperty<double> StrokeProperty = AvaloniaProperty.Register<MagicGlyph, double>(nameof(Stroke), 1.75);
 
     /// <inheritdoc cref="IconProperty"/>
     public string Icon { get => GetValue(IconProperty); set => SetValue(IconProperty, value); }
@@ -142,6 +144,8 @@ public class MagicGlyph : Control
     public GlyphTrigger Trigger { get => GetValue(TriggerProperty); set => SetValue(TriggerProperty, value); }
     /// <inheritdoc cref="SoundProperty"/>
     public bool Sound { get => GetValue(SoundProperty); set => SetValue(SoundProperty, value); }
+    /// <inheritdoc cref="StrokeProperty"/>
+    public double Stroke { get => GetValue(StrokeProperty); set => SetValue(StrokeProperty, value); }
 
     /// <summary>Raised each time the icon plays, with the name of its sound (or null). Use it to play the sound with your own audio library.</summary>
     public event EventHandler<GlyphPlayedEventArgs>? Played;
@@ -152,7 +156,7 @@ public class MagicGlyph : Control
 
     static MagicGlyph()
     {
-        AffectsRender<MagicGlyph>(IconProperty, VariantProperty, ForegroundProperty, SecondaryProperty, BackdropProperty);
+        AffectsRender<MagicGlyph>(IconProperty, VariantProperty, ForegroundProperty, SecondaryProperty, BackdropProperty, StrokeProperty);
         AffectsMeasure<MagicGlyph>(SizeProperty);
     }
 
@@ -227,7 +231,7 @@ public class MagicGlyph : Control
                 }
                 var fill = Pick(paint.Fill, paint.FillOpacity);
                 var strokeBrush = Pick(paint.Stroke, 1);
-                var pen = strokeBrush == null ? null : new Pen(strokeBrush, 1.75, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+                var pen = strokeBrush == null ? null : new Pen(strokeBrush, Math.Clamp(Stroke, 1, 2.5), lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
                 using (context.PushTransform(m))
                 {
                     foreach (var p in layer.Paths)

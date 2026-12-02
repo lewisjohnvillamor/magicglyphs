@@ -23,7 +23,7 @@ let length = bell.duration();
 let m = bell.matrix(0, 0.12);
 ```
 
-The crate includes the 120 free icons. The full library (10,100+ icons, each in four styles) is generated into your
+The crate includes the 120 free icons. The full library (13,200+ icons, each in four styles) is generated into your
 project by the command line tool. Get a licence at [magicglyphs.com](https://magicglyphs.com/#pricing), then log in once:
 
 ```sh

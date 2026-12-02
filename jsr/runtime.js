@@ -62,7 +62,19 @@ const MagicGlyphs = (function(){
     rect.setAttribute('x',x.toFixed(3));rect.setAttribute('y',y.toFixed(3));rect.setAttribute('width',Math.max(0,w).toFixed(3));rect.setAttribute('height',Math.max(0,h).toFixed(3));
   }
   var BOX=[1,1,23,23];
-  // svg(name, {style, size, title, value, from}) -> SVG markup string (works on a server too)
+  // line weight: stroke is the thickness on the 24-unit grid (1.75 unless set), kept between 1 and 2.5 (heavier closes up fine details). With absolute, that number is the
+  // thickness in pixels whatever the icon's size, so a 16px and a 48px icon carry the same line. A page can set --mg-stroke once; a stroke
+  // given on the icon itself wins over it. The stroke-width attribute stays as the fallback for renderers that ignore CSS.
+  function weight(v){if(v===undefined||v===null||v==='')return null;v=parseFloat(v);return isFinite(v)?Math.max(1,Math.min(2.5,v)):null}
+  // an icon can carry its own weight (w, set in the icon maker); the page's --mg-stroke and the icon's stroke attribute still win over it
+  function line(opt,size,ic){
+    var own=weight(ic&&ic.w)||1.75,w=weight(opt.stroke),px=/^\d*\.?\d+(px)?$/.test(String(size))?parseFloat(size):0,abs=!!opt.absolute&&opt.absolute!=='false'&&px>0;
+    if(w===null)return 'stroke-width="'+own+'" style="stroke-width:'+(abs?'calc(var(--mg-stroke,'+own+')*'+(24/px).toFixed(4)+')':'var(--mg-stroke,'+own+')')+'"';
+    if(abs)w=Math.round(w*24/px*1000)/1000;
+    return 'stroke-width="'+w+'" style="stroke-width:'+w+'"';
+  }
+  var CAPS='stroke-linecap="round" stroke-linejoin="round"';
+  // svg(name, {style, size, title, value, from, stroke, absolute}) -> SVG markup string (works on a server too)
   function svg(name,opt){
     var ic=REG[name];if(!ic)return '';
     opt=opt||{};var style=opt.style||'outline',size=/^\d*\.?\d+(px|em|rem|%)?$/.test(String(opt.size))?opt.size:24,gid='mg'+(++uid); // a size that is not a plain length falls back to 24, so it can never carry markup
@@ -72,7 +84,7 @@ const MagicGlyphs = (function(){
       body='<g data-mg-base>'+body+'</g><g clip-path="url(#'+fid+'v)" style="color:var(--mg-fill,currentColor)">'+full.body+'</g>';
       if(title)title=title+', '+Math.round(v*100)+'%'}
     var a11y=title?'role="img" aria-label="'+esc(title)+'"':'aria-hidden="true"';
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" '+STROKE+' '+a11y+' overflow="visible">'+defs+body+'</svg>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" '+line(opt,size,ic)+' '+CAPS+' '+a11y+' overflow="visible">'+defs+body+'</svg>';
   }
   // The spring engine. state(ic) returns {start(), step(dtSeconds) -> {id:{tx,ty,r,s,sx,sy}} | null when settled}
   function state(ic){
@@ -391,7 +403,7 @@ const MagicGlyphs = (function(){
   if(typeof customElements!=='undefined'&&typeof HTMLElement!=='undefined'&&!customElements.get('magic-glyph')){
     var El=function(){return Reflect.construct(HTMLElement,[],El)};
     El.prototype=Object.create(HTMLElement.prototype);El.prototype.constructor=El;Object.setPrototypeOf(El,HTMLElement);
-    El.observedAttributes=['name','variant','size','label','value','fill-from'];
+    El.observedAttributes=['name','variant','size','label','value','fill-from','stroke','absolute-stroke'];
     El.prototype.connectedCallback=function(){
       var me=this;this.style.display=this.style.display||'inline-flex';this._render();
       if(this.hasAttribute('sound'))hook();
@@ -409,7 +421,7 @@ const MagicGlyphs = (function(){
       if(a==='value'&&was!==null&&now!==null&&this._p&&this.querySelector('rect[data-mg-fill]')){this._p.value(now);return}this._render()};
     El.prototype._render=function(){
       var n=this.getAttribute('name');
-      this.innerHTML=svg(n,{style:this.getAttribute('variant')||'outline',size:this.getAttribute('size')||24,title:this.getAttribute('label'),value:this.getAttribute('value'),from:this.getAttribute('fill-from')});
+      this.innerHTML=svg(n,{style:this.getAttribute('variant')||'outline',size:this.getAttribute('size')||24,title:this.getAttribute('label'),value:this.getAttribute('value'),from:this.getAttribute('fill-from'),stroke:this.getAttribute('stroke'),absolute:this.hasAttribute('absolute-stroke')&&this.getAttribute('absolute-stroke')!=='false'});
       this._p=attach(this,n);
     };
     El.prototype.play=function(){if(this._p)this._p.play()};
