@@ -196,6 +196,19 @@ Icons are drawn with a 1.75 line. Change it to sit beside lighter or heavier tex
 
 `stroke` is the thickness on the icon's 24-unit grid, from 1 to 2.5. `absolute-stroke` keeps that thickness in pixels at any size, so a 16px icon and a 48px icon carry the same line. To set every icon on a page at once, use CSS: `magic-glyph { --mg-stroke: 1.5 }`. In React and Vue the props are `stroke` and `absoluteStroke`.
 
+### Beside text, and two-state icons
+
+```html
+<button><magic-glyph name="heart" match-text trigger="parent"></magic-glyph> Like</button>
+<magic-glyph name="play" on-name="pause" toggle label="Play"></magic-glyph>
+```
+
+- `match-text` sizes the icon to the text around it (1.25em) and picks a line weight for its font weight.
+- `trigger="parent"` plays the icon when the button or link around it is hovered.
+- `on` switches to a second state, another icon (`on-name`) or style (`on-variant`), with a swap animation; `toggle` makes it a button that flips on click and sends a `change` event.
+
+In React and Vue: `matchText`, `trigger="parent"`, `on`, `onName`, `onVariant`. [Guide](https://magicglyphs.com/docs/web/)
+
 ## Sound
 
 Every icon has a short synthesized sound matched to its motion, panned left or right by where the icon sits on screen. All sounds are levelled to the same loudness. Shape any icon's sound:

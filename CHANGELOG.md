@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.0
+
+- `match-text`: the icon reads the text around it. It is 1.25em tall, sits on the baseline and takes a line weight that suits the font weight. React and Vue: `matchText`.
+- `trigger="parent"`: the icon plays when the button, link or label around it is hovered or focused.
+- Two-state icons: `on` switches to a second icon (`on-name`) or style (`on-variant`) with a swap animation, for play/pause, menu/close and like/liked. `toggle` makes the icon a button that flips on click and sends a `change` event. React and Vue: `on`, `onName`, `onVariant`.
+- Kits in the command line: `magic-glyphs kits` lists the 46 kits, and `magic-glyphs add --kit ecommerce` adds every icon in one.
+- Figma and Framer plugins: browse by kit, match the selected text (size, colour and line weight), replace the selected icon in place, recent icons and favourites. Figma can also put a whole kit on the canvas as one sheet. Canva: browse by kit and recent icons.
+- The same words and order of controls everywhere (Show, style, colour, size, line weight), a favourite star on the icon tile, and the Glass style in the Figma plugin.
+- magicglyphs.com: favourites and a line weight slider in the icon browser, and a favourite button on every icon page.
+
 ## 0.13.0
 
 - Line weight: set `stroke` (1 to 2.5, default 1.75) to match icons to lighter or heavier text, or set `--mg-stroke` in CSS for a whole page. `absolute-stroke` keeps the line the same thickness in pixels at any size. Works in `<magic-glyph>`, React (`stroke`, `absoluteStroke`), Vue and `MagicGlyphs.svg()`; see magicglyphs.com/docs/theming.

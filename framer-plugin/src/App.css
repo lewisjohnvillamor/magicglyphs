@@ -37,3 +37,10 @@ button.link { flex: none; width: auto; background: none; color: var(--framer-col
 .field select { flex: 1; min-width: 0; }
 a.btn { display: grid; place-items: center; height: 30px; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: 600; }
 .field.check { justify-content: flex-start; cursor: pointer; }
+
+/* kit menu, favourites and match text */
+.kit { flex: 1; min-width: 0; }
+.tile { position: relative; }
+.fav { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 5px; font-size: 12px; line-height: 18px; text-align: center; color: var(--framer-color-text-tertiary, #999); opacity: 0; cursor: pointer; }
+.tile:hover .fav, .tile:focus-within .fav, .fav.on { opacity: 1; }
+.fav.on { color: #e6a100; }

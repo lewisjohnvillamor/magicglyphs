@@ -1,4 +1,4 @@
-import { framer, useIsAllowedTo } from "@framer/plugin"
+import { framer, isComponentInstanceNode, isTextNode, useIsAllowedTo } from "@framer/plugin"
 import MG from "magic-glyphs"
 import { useEffect, useMemo, useRef, useState } from "react"
 import "./App.css"
@@ -10,6 +10,19 @@ const PAGE = 60
 const STYLES = ["outline", "solid", "duotone", "glass"] as const
 type Style = (typeof STYLES)[number]
 type Item = { name: string; title: string; text: string; free: boolean }
+type Kit = { slug: string; title: string; icons: string[] }
+// what is selected on the canvas: a Magic Glyphs icon can be replaced, a text layer can be matched
+type Picked = { glyph: { id: string; name: string; controls: Record<string, unknown> } | null; text: { size: number | null; weight: number | null; color: string | null } | null }
+const list = (k: string): string[] => {
+    try {
+        const v = JSON.parse(localStorage.getItem(k) || "[]")
+        return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []
+    } catch {
+        return []
+    }
+}
+// the line weight that suits a font weight (the same table the library's match-text uses)
+const weightFor = (fw: number) => (fw <= 300 ? 1.25 : fw <= 400 ? 1.5 : fw <= 500 ? 1.75 : fw <= 600 ? 2 : fw <= 700 ? 2.25 : 2.5)
 type IconData = { n: string } & Record<string, unknown>
 
 framer.showUI({ position: "top right", width: 320, height: 620, minWidth: 300, minHeight: 420, resizable: true })
@@ -75,6 +88,12 @@ export function App() {
     const [color, setColor] = useState("#1d1d1f")
     const [trigger, setTrigger] = useState("hover")
     const [weight, setWeight] = useState(1.75)
+    const [px, setPx] = useState(64)
+    const [kits, setKits] = useState<Kit[]>([])
+    const [show, setShow] = useState("") // "", "*fav", "*recent" or a kit's slug
+    const [favs, setFavs] = useState<string[]>(() => list("mg-favs"))
+    const [recent, setRecent] = useState<string[]>(() => list("mg-recent"))
+    const [picked, setPicked] = useState<Picked>({ glyph: null, text: null })
     const [sound, setSound] = useState(false)
     const [key, setKey] = useState(() => store.get("mg-key"))
     const [showKey, setShowKey] = useState(false)
@@ -102,14 +121,54 @@ export function App() {
             .catch(() => setFailed(true))
     }, [])
 
+    useEffect(() => {
+        fetch(API + "/v1/kits.json")
+            .then((r) => (r.ok ? r.json() : []))
+            .then((d) => setKits(Array.isArray(d) ? d : []))
+            .catch(() => undefined)
+    }, [])
+
+    // follow the canvas selection
+    useEffect(
+        () =>
+            framer.subscribeToSelection((nodes) => {
+                const n = nodes.length === 1 ? nodes[0] : null
+                let glyph: Picked["glyph"] = null
+                let text: Picked["text"] = null
+                if (n && isComponentInstanceNode(n)) {
+                    const c = (n.controls || {}) as Record<string, unknown>
+                    try {
+                        const d = typeof c.icon === "string" && c.icon ? JSON.parse(c.icon) : null
+                        if (d && typeof d.n === "string" && Array.isArray(d.L)) glyph = { id: n.id, name: d.n, controls: c }
+                    } catch {
+                        glyph = null
+                    }
+                } else if (n && isTextNode(n)) {
+                    const st = n.inlineTextStyle
+                    const size = st ? parseFloat(String(st.fontSize)) : NaN
+                    const fw = (n.font && n.font.weight) || (st && st.font && st.font.weight) || null
+                    const col = st && typeof st.color === "string" ? st.color : null
+                    text = { size: size > 0 ? size : null, weight: typeof fw === "number" ? fw : null, color: col && /^#[0-9a-f]{6}$/i.test(col) ? col : null }
+                }
+                setPicked({ glyph, text })
+            }),
+        []
+    )
+
     const found = useMemo(() => {
         if (!items) return []
         const words = q.toLowerCase().split(/\s+/).filter(Boolean)
+        // the menu narrows the list to favourites, recent icons or one kit, in that list's own order
+        const pick = show === "*fav" ? favs : show === "*recent" ? recent : show ? (kits.find((k) => k.slug === show) || { icons: [] }).icons : null
+        if (pick) {
+            const by = new Map(items.map((i) => [i.name, i]))
+            return pick.map((n) => by.get(n)).filter((i): i is Item => !!i && (!freeOnly || i.free) && words.every((w) => i.text.includes(w)))
+        }
         const list = items.filter((i) => (!freeOnly || i.free) && words.every((w) => i.text.includes(w)))
         // exact and prefix name matches first, then free icons, so the best guess is at the top
         const rank = (i: Item) => (words.length && i.name === words.join("-") ? 0 : words.length && i.name.startsWith(words[0]) ? 1 : 2) * 2 + (i.free ? 0 : 1)
         return list.sort((a, b) => rank(a) - rank(b))
-    }, [items, q, freeOnly])
+    }, [items, q, freeOnly, show, kits, favs, recent])
 
     const locked = !!sel && !sel.free && !key
 
@@ -176,20 +235,46 @@ export function App() {
         setShowKey(false)
     }
 
+    const fav = (name: string) => {
+        const next = favs.includes(name) ? favs.filter((n) => n !== name) : [name, ...favs].slice(0, 500)
+        setFavs(next)
+        store.set("mg-favs", JSON.stringify(next))
+    }
+    const used = (name: string) => {
+        const next = [name, ...recent.filter((n) => n !== name)].slice(0, 36)
+        setRecent(next)
+        store.set("mg-recent", JSON.stringify(next))
+    }
+    const matchText = () => {
+        const t = picked.text
+        if (!t) return
+        if (t.weight) setWeight(weightFor(t.weight))
+        if (t.size) setPx(Math.max(8, Math.min(512, Math.round(t.size * 1.25))))
+        if (t.color) setColor(t.color)
+        framer.notify(t.size || t.weight ? "Matched the selected text" + (t.size ? ": " + Math.round(t.size * 1.25) + " px" : "") + (t.weight ? ", line " + weightFor(t.weight) : "") + "." : "This text has no size or weight to read. Give it a text style first.", { variant: t.size || t.weight ? "success" : "info" })
+    }
+
     const insert = async (kind: "animated" | "svg") => {
         if (!sel || busy) return
         setBusy(kind)
         try {
             const ic = await loadIcon(sel.name, key)
+            used(sel.name)
+            // with a Magic Glyphs icon selected, swap the drawing and keep everything else: size, place, colour, weight, trigger
+            if (kind === "animated" && picked.glyph) {
+                await framer.setAttributes(picked.glyph.id, { name: sel.title, controls: { ...picked.glyph.controls, icon: JSON.stringify(ic) } } as never)
+                framer.notify("Replaced with " + sel.title + ".", { variant: "success" })
+                return
+            }
             if (kind === "svg") {
                 MG.register([ic] as never)
-                const svg = MG.svg(ic.n, { style, size: 24, stroke: weight } ).replace(/ style="stroke-width:[^"]*"/, "").replace(/currentColor/g, color).replace(/var\(--mg-bg,#fff\)/g, "#ffffff")
+                const svg = MG.svg(ic.n, { style, size: px === 64 ? 24 : px, stroke: weight }).replace(/ style="stroke-width:[^"]*"/, "").replace(/currentColor/g, color).replace(/var\(--mg-bg,#fff\)/g, "#ffffff")
                 await framer.addSVG({ svg, name: sel.title + ".svg" })
             } else {
                 const url = await componentURL()
                 await framer.addComponentInstance({
                     url,
-                    attributes: { name: sel.title, width: "64px", height: "64px", controls: { icon: JSON.stringify(ic), variant: style, color, stroke: weight, trigger, sound, volume: 1 } } as never,
+                    attributes: { name: sel.title, width: px + "px", height: px + "px", controls: { icon: JSON.stringify(ic), variant: style, color, stroke: weight, trigger, sound, volume: 1 } } as never,
                 })
             }
             framer.notify(sel.title + " added.", { variant: "success" })
@@ -221,6 +306,15 @@ export function App() {
                     </div>
                     <button className="link" onClick={() => setShowKey(!showKey)}>{key ? "Pro · manage" : "Licence key"}</button>
                 </div>
+                <div className="row">
+                    <select className="kit" aria-label="Show" value={show} onChange={(e) => { setShow(e.target.value); setLimit(PAGE) }}>
+                        <option value="">All icons</option>
+                        <option value="*fav">★ Favourites</option>
+                        <option value="*recent">Recent</option>
+                        {kits.map((k) => <option key={k.slug} value={k.slug}>{k.title}</option>)}
+                    </select>
+                    <button disabled={!picked.text} title={picked.text ? "Use the selected text's size, colour and weight" : "Select a text layer first"} onClick={matchText}>Match text</button>
+                </div>
                 {showKey && (
                     <div className="key">
                         {key ? (
@@ -245,7 +339,7 @@ export function App() {
             }}>
                 {failed && <p className="note">The icon list could not be loaded. Check your connection and reopen the plugin.</p>}
                 {!items && !failed && <p className="note">Loading icons…</p>}
-                {items && !found.length && <p className="note">No icons match “{q}”.</p>}
+                {items && !found.length && <p className="note">{show === "*fav" && !q ? "No favourites yet. Press the star on an icon." : show === "*recent" && !q ? "Icons you insert show up here." : "No icons match" + (q ? " “" + q + "”" : "") + "."}</p>}
                 <div className="grid">
                     {shown.map((i) => (
                         <button key={i.name} className={"tile" + (sel && sel.name === i.name ? " on" : "")} title={i.title} aria-label={i.title + (i.free ? "" : ", needs a licence")} onClick={() => setSel(i)}>
@@ -253,6 +347,9 @@ export function App() {
                                 <img src={API + "/v1/canva/thumb/" + i.name} alt="" loading="lazy" draggable={false} />
                             </span>
                             {!i.free && !key && <span className="pro">Pro</span>}
+                            <span className={"fav" + (favs.includes(i.name) ? " on" : "")} role="button" tabIndex={0} title="Favourite" aria-label={"Favourite " + i.title} aria-pressed={favs.includes(i.name)}
+                                onClick={(e) => { e.stopPropagation(); fav(i.name) }}
+                                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); fav(i.name) } }}>★</span>
                         </button>
                     ))}
                 </div>
@@ -303,7 +400,7 @@ export function App() {
                             </div>
                             <label className="field check"><input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} />Play the icon's sound too</label>
                             <button className="framer-button-primary" disabled={!canComponent || !!busy} title={canComponent ? undefined : "You need edit access to this project"} onClick={() => insert("animated")}>
-                                {busy === "animated" ? "Adding…" : "Insert animated icon"}
+                                {busy === "animated" ? "Adding…" : picked.glyph ? "Replace " + picked.glyph.name : "Insert animated icon"}
                             </button>
                             <button disabled={!canSVG || !!busy} onClick={() => insert("svg")}>{busy === "svg" ? "Adding…" : "Insert as static SVG"}</button>
                         </>

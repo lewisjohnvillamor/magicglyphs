@@ -1,4 +1,5 @@
 // Stand-in for the Framer API so the panel can be checked in a plain browser.
+document.documentElement.dataset.framerTheme = "light"
 export const calls: unknown[] = ((window as any).__calls = [])
 let file: any = null
 export const framer = {
@@ -13,6 +14,11 @@ export const framer = {
         return file
     },
     async addSVG(a: unknown) { calls.push(["addSVG", a]) },
+    subscribeToSelection(f: (n: unknown[]) => void) { (window as any).__select = f; f([]); return () => undefined },
+    async setAttributes(id: string, a: unknown) { calls.push(["setAttributes", id, a]) },
     async addComponentInstance(a: unknown) { calls.push(["addComponentInstance", a]) },
 }
 export function useIsAllowedTo() { return true }
+
+export function isTextNode(n: any) { return !!n && n.kind === "text" }
+export function isComponentInstanceNode(n: any) { return !!n && n.kind === "instance" }

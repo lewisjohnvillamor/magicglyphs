@@ -16,10 +16,39 @@ One script defines a custom element that works in any HTML, with or without a fr
 | `name` | Any icon name | required |
 | `variant` | `outline`, `solid`, `duotone`, `glass` | `outline` |
 | `size` | Pixels | `24` |
-| `trigger` | `hover`, `click`, `load`, `visible`, `none` | `hover` |
+| `trigger` | `hover`, `click`, `load`, `visible`, `parent`, `none` | `hover` |
+| `match-text` | sizes the icon to the text around it and picks a line weight for its font weight | off |
+| `on`, `on-name`, `on-variant`, `toggle` | two-state icons, see below | off |
 | `label` | Text for screen readers. Leave it off for decorative icons. | none |
 
 `hover` also plays on keyboard focus and on tap. `visible` plays once when the icon scrolls into view.
+
+## Beside text
+
+```html
+<p>Saved <magic-glyph name="check" match-text></magic-glyph> to your library</p>
+<button><magic-glyph name="heart" match-text trigger="parent"></magic-glyph> Like</button>
+```
+
+`match-text` makes the icon read the text around it: it is 1.25em tall, sits on the baseline, and takes a line weight that suits the font weight (1.5 beside regular text, 1.75 beside medium, 2.25 beside bold). A `size` or `stroke` you write on the icon still wins. The weight is read when the icon is drawn.
+
+`trigger="parent"` plays the icon when the button, link or label around it is hovered or focused, not only the icon itself. Mark any other wrapper with `data-glyph-group` to use that instead. In React and Vue the props are `matchText` and `trigger="parent"`.
+
+## Two-state icons
+
+```html
+<magic-glyph name="play" on-name="pause" toggle label="Play"></magic-glyph>
+<magic-glyph name="heart" on-variant="solid" toggle label="Like"></magic-glyph>
+```
+
+`on` switches the icon to its second state: another icon (`on-name`), another style (`on-variant`), or both. The old drawing spins out, the new one springs in and plays its own motion and sound. With `toggle` the icon is a button: a click, Enter or Space flips it, it sends a `change` event (`event.detail.on`), and screen readers hear it as pressed or not. Without `toggle`, set `on` yourself (`el.on = true`).
+
+```jsx
+<MagicGlyph name="play" onName="pause" on={playing} />
+<MagicGlyph name="heart" onVariant="solid" on={liked} />
+```
+
+People who turn on reduced motion get the change without the animation.
 
 ## Playing from script
 

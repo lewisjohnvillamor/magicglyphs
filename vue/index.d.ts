@@ -5,7 +5,7 @@ export interface MagicGlyphProps {
   variant?: GlyphVariant;
   size?: number | string;
   /** When the animation plays. Default "hover". */
-  trigger?: 'hover' | 'click' | 'load' | 'visible' | 'none';
+  trigger?: 'hover' | 'click' | 'load' | 'visible' | 'parent' | 'none';
   /** Accessible name. Leave out for decorative icons. */
   label?: string;
   /** Fill the icon to this level, 0 to 1 (or "62%"), for ratings, progress, charge or storage. A new value eases the fill. */
@@ -16,6 +16,14 @@ export interface MagicGlyphProps {
   stroke?: number | string;
   /** Keep the line weight in pixels at any size, so a 16px and a 48px icon carry the same line. Needs a size in pixels. */
   absoluteStroke?: boolean;
+  /** Size the icon to the text around it (1.25em) and pick a line weight for its font weight. A size or stroke you set still wins. */
+  matchText?: boolean;
+  /** Two-state icons: when true the icon shows its second state, with a short swap animation. */
+  on?: boolean;
+  /** The icon to show while on, such as "pause" for "play". */
+  onName?: string;
+  /** The style to show while on, such as "solid" for a liked heart. */
+  onVariant?: 'outline' | 'solid' | 'duotone' | 'glass';
   /** Play the icon's sound with its animation. */
   sound?: boolean;
   /** Shape the sound: { sound, volume, pitch, speed, tone, pan, delay, src }. */

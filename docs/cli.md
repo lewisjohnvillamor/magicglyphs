@@ -21,6 +21,8 @@ Add `--json` to `search` and `list` for machine-readable output.
 ```bash
 magic-glyphs add <name...> [options]
 magic-glyphs add --category <category> [options]
+magic-glyphs add --kit <kit> [options]          # every icon in a kit, such as ecommerce
+magic-glyphs kits                               # list the kits
 magic-glyphs add --all [options]
 ```
 

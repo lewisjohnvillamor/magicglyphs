@@ -1,6 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><style>
-  :root { --ink: var(--figma-color-text, #1a1a1a); --muted: var(--figma-color-text-secondary, #666); --line: var(--figma-color-border, #e5e5e5); --tile: var(--figma-color-bg-secondary, #f5f5f5); --brand: #4a35d6; }
+  :root { --ink: var(--figma-color-text, #1a1a1a); --muted: var(--figma-color-text-secondary, #666); --line: var(--figma-color-border, #e5e5e5); --tile: var(--figma-color-bg-secondary, #f5f5f5); --brand: var(--figma-color-bg-brand, #0d99ff); }
   * { box-sizing: border-box; } body { margin: 0; font: 12px/1.4 Inter, system-ui, sans-serif; color: var(--ink); background: var(--figma-color-bg, #fff); }
   header { position: sticky; top: 0; background: var(--figma-color-bg, #fff); padding: 10px 12px 8px; border-bottom: 1px solid var(--line); z-index: 2; }
   input, select, button { font: inherit; color: inherit; }
@@ -14,6 +14,16 @@
   .cell { display: grid; justify-items: center; gap: 4px; padding: 10px 4px 6px; border: 0; border-radius: 8px; background: var(--tile); cursor: pointer; font-size: 10px; color: var(--muted); overflow-wrap: anywhere; }
   .cell:hover, .cell:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
   .cell svg { color: var(--ink); }
+  .cell { position: relative; }
+  .fav { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer; opacity: 0; font-size: 12px; line-height: 18px; }
+  .cell:hover .fav, .cell:focus-within .fav, .fav[aria-pressed="true"] { opacity: 1; } .fav[aria-pressed="true"] { color: #e6a100; }
+  #kit { flex: 1; min-width: 0; }
+  .lab { display: flex; align-items: center; gap: 6px; color: var(--muted); margin-right: auto; } .seg { display: inline-flex; gap: 6px; } .row.seg { display: flex; }
+  .seg button { padding: 0 7px; } .muted { color: var(--muted); } .row.between { margin-top: 6px; }
+  .ghost { height: 26px; padding: 0 8px; border: 1px solid var(--line); background: transparent; border-radius: 6px; cursor: pointer; }
+  .ghost:disabled { opacity: .45; cursor: default; }
+  .note { margin-top: 8px; padding: 6px 8px; border-radius: 6px; background: var(--tile); color: var(--muted); }
+  .note b { color: var(--ink); }
   .more { margin: 0 12px 12px; width: calc(100% - 24px); height: 30px; border: 1px solid var(--line); background: transparent; border-radius: 6px; cursor: pointer; }
   footer { padding: 10px 12px 14px; border-top: 1px solid var(--line); color: var(--muted); }
   footer .row input { flex: 1; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: transparent; }
@@ -23,10 +33,16 @@
 </style></head><body>
 <header>
   <input class="q" id="q" placeholder="Search icons" autofocus>
-  <div class="row seg" id="styles"><button data-s="outline" aria-pressed="true">Outline</button><button data-s="solid">Solid</button><button data-s="duotone">Duotone</button>
-    <input type="color" id="color" value="#1a1a1a" title="Colour">
-    <select id="size" title="Size"><option>16</option><option selected>24</option><option>32</option><option>48</option><option>64</option><option>96</option></select></div>
-  <div class="row seg" id="modes"><button data-m="vector" aria-pressed="true">Vector</button><button data-m="gif">Animated GIF</button><label style="display:flex;align-items:center;gap:4px;color:var(--muted)">Line <select id="weight" title="Line weight"><option value="1">1</option><option value="1.25">1.25</option><option value="1.5">1.5</option><option value="1.75" selected>1.75</option><option value="2">2</option><option value="2.25">2.25</option><option value="2.5">2.5</option></select></label><span id="count" style="margin-left:auto;color:var(--muted)"></span></div>
+  <div class="row"><select id="kit" title="Show" aria-label="Show"><option value="">All icons</option><option value="*fav">★ Favourites</option><option value="*recent">Recent</option></select>
+    <button class="ghost" id="sheet" hidden title="Put every icon shown on the canvas as one sheet">Insert all</button>
+    <button class="ghost" id="match" disabled title="Select a text layer first">Match text</button></div>
+  <div class="row seg" id="styles"><button data-s="outline" aria-pressed="true">Outline</button><button data-s="solid">Solid</button><button data-s="duotone">Duotone</button><button data-s="glass">Glass</button>
+    <input type="color" id="color" value="#1a1a1a" title="Colour" aria-label="Colour">
+    <select id="size" title="Size" aria-label="Size"><option>16</option><option selected>24</option><option>32</option><option>48</option><option>64</option><option>96</option></select></div>
+  <div class="row"><label class="lab">Line weight <select id="weight" ><option value="1">1</option><option value="1.25">1.25</option><option value="1.5">1.5</option><option value="1.75" selected>1.75</option><option value="2">2</option><option value="2.25">2.25</option><option value="2.5">2.5</option></select></label>
+    <span class="seg" id="modes"><button data-m="vector" aria-pressed="true">Vector</button><button data-m="gif">Animated GIF</button></span></div>
+  <div class="row between"><span id="count" class="muted"></span></div>
+  <div class="note" id="note" hidden></div>
 </header>
 <div class="grid" id="grid"></div>
 <button class="more" id="more" hidden>Show more</button>
@@ -92,11 +108,31 @@
   // an icon can carry its own weight (w, set in the icon maker); the page's --mg-stroke and the icon's stroke attribute still win over it
   function line(opt,size,ic){
     var own=weight(ic&&ic.w)||1.75,w=weight(opt.stroke),px=/^\d*\.?\d+(px)?$/.test(String(size))?parseFloat(size):0,abs=!!opt.absolute&&opt.absolute!=='false'&&px>0;
-    if(w===null)return 'stroke-width="'+own+'" style="stroke-width:'+(abs?'calc(var(--mg-stroke,'+own+')*'+(24/px).toFixed(4)+')':'var(--mg-stroke,'+own+')')+'"';
+    var sit=opt.inline?';vertical-align:-0.25em':''; // an icon in a line of text sits on the baseline like a letter
+    if(w===null)return 'stroke-width="'+own+'" style="stroke-width:'+(abs?'calc(var(--mg-stroke,'+own+')*'+(24/px).toFixed(4)+')':'var(--mg-stroke,'+own+')')+sit+'"';
     if(abs)w=Math.round(w*24/px*1000)/1000;
-    return 'stroke-width="'+w+'" style="stroke-width:'+w+'"';
+    return 'stroke-width="'+w+'" style="stroke-width:'+w+sit+'"';
   }
   var CAPS='stroke-linecap="round" stroke-linejoin="round"';
+  // match-text: the line weight that sits well beside the text around an element, from its font weight (regular 1.5, medium 1.75, bold 2.25)
+  function textWeight(el){
+    var fw=400;try{fw=parseInt(getComputedStyle(el).fontWeight,10)||400}catch(e){}
+    return fw<=300?1.25:fw<=400?1.5:fw<=500?1.75:fw<=600?2:fw<=700?2.25:2.5;
+  }
+  // trigger="parent": the button, link or label around the icon (or any ancestor marked data-glyph-group) plays it
+  function group(el){var g=el&&el.parentElement&&el.parentElement.closest?el.parentElement.closest('[data-glyph-group],button,a,[role="button"],label,summary'):null;return g||(el&&el.parentElement)||null}
+  // two-state icons: the old drawing spins out while the new one springs in. host already holds the new SVG; before is the markup it held.
+  function swap(host,before){
+    var now=host.querySelector('svg');if(!before||!now||typeof now.animate!=='function')return;
+    if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    try{if(getComputedStyle(host).position==='static')host.style.position='relative'}catch(e){}
+    var ghost=document.createElement('span');ghost.setAttribute('aria-hidden','true');ghost.setAttribute('data-mg-ghost','');
+    ghost.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;display:inline-flex;pointer-events:none';ghost.innerHTML=before;
+    var old=ghost.querySelector('svg');if(old)old.removeAttribute('aria-label');host.appendChild(ghost);
+    var gone=ghost.animate([{opacity:1,transform:'scale(1) rotate(0deg)'},{opacity:0,transform:'scale(.5) rotate(-60deg)'}],{duration:170,easing:'ease-in',fill:'forwards'});
+    var done=function(){if(ghost.parentNode)ghost.parentNode.removeChild(ghost)};gone.onfinish=done;gone.oncancel=done;
+    now.animate([{opacity:0,transform:'scale(.5) rotate(60deg)'},{opacity:1,transform:'scale(1) rotate(0deg)'}],{duration:280,easing:'cubic-bezier(.34,1.56,.64,1)'});
+  }
   // svg(name, {style, size, title, value, from, stroke, absolute}) -> SVG markup string (works on a server too)
   function svg(name,opt){
     var ic=REG[name];if(!ic)return '';
@@ -421,12 +457,12 @@
       return rec.map(function(x){return x.map(function(v){return typeof v==='number'?+v.toFixed(4):v})})},
     // check a custom sound definition: the cleaned copy, or null
     check:cleanDef,unlocked:function(){return unlocked}};
-  var api={sound:soundApi,register:register,svg:svg,attach:attach,level:level,state:state,origins:origins,transform:transform,has:function(n){return !!REG[n]},names:function(){return Object.keys(REG)},icon:function(n){return REG[n]}};
+  var api={sound:soundApi,register:register,svg:svg,attach:attach,textWeight:textWeight,group:group,swap:swap,level:level,state:state,origins:origins,transform:transform,has:function(n){return !!REG[n]},names:function(){return Object.keys(REG)},icon:function(n){return REG[n]}};
   // <magic-glyph name="heart" variant="duotone" trigger="hover" size="32" label="Like"></magic-glyph>
   if(typeof customElements!=='undefined'&&typeof HTMLElement!=='undefined'&&!customElements.get('magic-glyph')){
     var El=function(){return Reflect.construct(HTMLElement,[],El)};
     El.prototype=Object.create(HTMLElement.prototype);El.prototype.constructor=El;Object.setPrototypeOf(El,HTMLElement);
-    El.observedAttributes=['name','variant','size','label','value','fill-from','stroke','absolute-stroke'];
+    El.observedAttributes=['name','variant','size','label','value','fill-from','stroke','absolute-stroke','match-text','on','on-name','on-variant'];
     El.prototype.connectedCallback=function(){
       var me=this;this.style.display=this.style.display||'inline-flex';this._render();
       if(this.hasAttribute('sound'))hook();
@@ -434,20 +470,35 @@
       var go=function(){me.play()};
       this.addEventListener('mouseenter',function(){var t=me.getAttribute('trigger')||'hover';if(t==='hover')go()});
       this.addEventListener('focusin',function(){var t=me.getAttribute('trigger')||'hover';if(t==='hover')go()});
-      this.addEventListener('click',function(){var t=me.getAttribute('trigger')||'hover';if(t==='click'||t==='hover')go()});
+      this.addEventListener('click',function(){var t=me.getAttribute('trigger')||'hover';if(me.hasAttribute('toggle'))return;if(t==='click'||t==='hover')go()}); // a toggle plays its new state after the flip instead
       var t=this.getAttribute('trigger');
+      if(t==='parent'){var g=group(this);if(g){g.addEventListener('mouseenter',function(){if(me.getAttribute('trigger')==='parent')go()});g.addEventListener('focusin',function(){if(me.getAttribute('trigger')==='parent')go()});g.addEventListener('click',function(e){if(me.getAttribute('trigger')==='parent'&&!me.contains(e.target))go()})}}
+      // toggle: the icon is a two-state button. A click (or Enter, or Space) flips "on" and sends a change event.
+      var flip=function(){if(!me.hasAttribute('toggle'))return;if(me.hasAttribute('on'))me.removeAttribute('on');else me.setAttribute('on','');
+        var ev;try{ev=new CustomEvent('change',{bubbles:true,detail:{on:me.hasAttribute('on')}})}catch(e){ev=document.createEvent('CustomEvent');ev.initCustomEvent('change',true,false,{on:me.hasAttribute('on')})}me.dispatchEvent(ev)};
+      this.addEventListener('click',flip);
+      this.addEventListener('keydown',function(e){if(me.hasAttribute('toggle')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip()}});
       if(t==='load')setTimeout(go,0);
       if(t==='visible'&&typeof IntersectionObserver!=='undefined'){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go();io.disconnect()}})});io.observe(this)}
     };
     // a new value eases the fill already drawn; adding or removing value, or anything else, draws the icon again
     El.prototype.attributeChangedCallback=function(a,was,now){if(!this.isConnected)return;
-      if(a==='value'&&was!==null&&now!==null&&this._p&&this.querySelector('rect[data-mg-fill]')){this._p.value(now);return}this._render()};
+      if(a==='value'&&was!==null&&now!==null&&this._p&&this.querySelector('rect[data-mg-fill]')){this._p.value(now);return}
+      if(a==='on'&&(was===null)!==(now===null)){var g=this.querySelector('[data-mg-ghost]');if(g)this.removeChild(g);var before=this.innerHTML;this._render();swap(this,before);
+        if(this._p)this._p.play();return}
+      this._render()};
     El.prototype._render=function(){
-      var n=this.getAttribute('name');
-      this.innerHTML=svg(n,{style:this.getAttribute('variant')||'outline',size:this.getAttribute('size')||24,title:this.getAttribute('label'),value:this.getAttribute('value'),from:this.getAttribute('fill-from'),stroke:this.getAttribute('stroke'),absolute:this.hasAttribute('absolute-stroke')&&this.getAttribute('absolute-stroke')!=='false'});
+      var on=this.hasAttribute('on'),n=on&&REG[this.getAttribute('on-name')]?this.getAttribute('on-name'):this.getAttribute('name'),mt=this.hasAttribute('match-text');
+      if(this.hasAttribute('toggle')){this.setAttribute('aria-pressed',on?'true':'false');if(!this.hasAttribute('role'))this.setAttribute('role','button');if(!this.hasAttribute('tabindex'))this.setAttribute('tabindex','0')}
+      if(mt&&!this.style.verticalAlign)this.style.verticalAlign='-0.25em'; // sit on the text baseline like a letter
+      // match-text: 1.25em tall and a line weight to suit the font weight around it; a size or stroke written on the icon still wins
+      this.innerHTML=svg(n,{style:(on&&this.getAttribute('on-variant'))||this.getAttribute('variant')||'outline',size:this.getAttribute('size')||(mt?'1.25em':24),title:this.getAttribute('label'),value:this.getAttribute('value'),from:this.getAttribute('fill-from'),
+        stroke:this.getAttribute('stroke')||(mt?textWeight(this):null),inline:mt,absolute:this.hasAttribute('absolute-stroke')&&this.getAttribute('absolute-stroke')!=='false'});
       this._p=attach(this,n);
     };
     El.prototype.play=function(){if(this._p)this._p.play()};
+    // el.on = true does the same as the on attribute
+    Object.defineProperty(El.prototype,'on',{get:function(){return this.hasAttribute('on')},set:function(v){if(v)this.setAttribute('on','');else this.removeAttribute('on')}});
     // el.value = 0.62 does the same as the value attribute
     Object.defineProperty(El.prototype,'value',{get:function(){var v=level(this.getAttribute('value'));return v===null?null:v},set:function(v){if(v===null||v===undefined)this.removeAttribute('value');else this.setAttribute('value',String(v))}});
     customElements.define('magic-glyph',El);
@@ -533,7 +584,7 @@
 <script>
 (function () {
   var API = 'https://api.magicglyphs.com', GUM = /^[A-Za-z0-9]{8}(-[A-Za-z0-9]{8}){3}$/;
-  var MG = window.MagicGlyphs, list = MG.names().map(function (n) { return MG.icon(n); }), style = 'outline', mode = 'vector', shown = 0, PAGE = 120, device = 'fig-unknown';
+  var MG = window.MagicGlyphs, list = MG.names().map(function (n) { return MG.icon(n); }), style = 'outline', mode = 'vector', shown = 0, PAGE = 120, device = 'fig-unknown', kits = [], favs = [], recent = [], selText = null, selGlyph = null;
   var $ = function (id) { return document.getElementById(id); };
   function say(t, cls) { $('msg').textContent = t || ''; $('msg').className = 'msg ' + (cls || ''); }
   function staticSvg(n, size) {
@@ -543,8 +594,11 @@
       .replace(/var\(--mg-secondary,currentColor\)/g, col).replace(/currentColor/g, col).replace(' overflow="visible"', '');
   }
   function matches() {
-    var w = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    return list.filter(function (ic) { var h = ic.n + ' ' + (ic.t || '') + ' ' + ic.c; return w.every(function (x) { return h.indexOf(x) >= 0; }); });
+    var w = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean), k = $('kit').value, pick = null;
+    // the kit menu narrows the list: favourites, recent, or one kit's icons in the kit's own order
+    if (k === '*fav') pick = favs; else if (k === '*recent') pick = recent; else if (k) { var kit = kits.filter(function (x) { return x.slug === k; })[0]; pick = kit ? kit.icons : []; }
+    var pool = list; if (pick) { var by = {}; list.forEach(function (ic) { by[ic.n] = ic; }); pool = pick.map(function (n) { return by[n]; }).filter(Boolean); }
+    return pool.filter(function (ic) { var h = ic.n + ' ' + (ic.t || '') + ' ' + ic.c; return w.every(function (x) { return h.indexOf(x) >= 0; }); });
   }
   function draw(reset) {
     var m = matches(), g = $('grid'); if (reset) { g.textContent = ''; shown = 0; }
@@ -552,15 +606,22 @@
     for (var i = shown; i < end; i++) (function (ic) {
       var b = document.createElement('button'); b.className = 'cell'; b.title = ic.n;
       b.innerHTML = MG.svg(ic.n, { style: style, size: 28, stroke: +$('weight').value }) + '<span></span>'; b.lastChild.textContent = ic.n;
+      var f = document.createElement('span'); f.className = 'fav'; f.setAttribute('role', 'button'); f.tabIndex = 0; f.title = 'Favourite'; f.textContent = '★'; f.setAttribute('aria-pressed', favs.indexOf(ic.n) >= 0);
+      f.onclick = function (e) { e.stopPropagation(); var at = favs.indexOf(ic.n); if (at >= 0) favs.splice(at, 1); else favs.unshift(ic.n); f.setAttribute('aria-pressed', at < 0); keep(); if ($('kit').value === '*fav') draw(true); };
+      b.appendChild(f);
       b.onclick = function () { insert(ic.n); };
       g.appendChild(b);
     })(m[i]);
     shown = end; $('more').hidden = shown >= m.length; $('more').textContent = 'Show more (' + (m.length - shown) + ' left)';
     $('count').textContent = m.length + ' icons';
   }
+  function keep() { parent.postMessage({ pluginMessage: { type: 'save-lists', favs: favs, recent: recent } }, '*'); }
+  function used(n) { var at = recent.indexOf(n); if (at >= 0) recent.splice(at, 1); recent.unshift(n); recent = recent.slice(0, 36); keep(); }
+  function look() { return { style: style, color: $('color').value, weight: +$('weight').value, size: +$('size').value }; }
   function insert(n) {
-    var size = +$('size').value;
-    if (mode === 'vector') { parent.postMessage({ pluginMessage: { type: 'svg', name: n, svg: staticSvg(n, size) } }, '*'); return; }
+    var size = +$('size').value; used(n);
+    // with a Magic Glyphs icon selected, the new icon takes its place (same spot and size)
+    if (mode === 'vector') { parent.postMessage({ pluginMessage: { type: 'svg', name: n, svg: staticSvg(n, size), look: look(), replace: !!selGlyph } }, '*'); return; }
     say('Making the animated GIF…');
     setTimeout(function () {
       try { var px = Math.max(96, size * 4), bytes = gif(MG.icon(n), px); parent.postMessage({ pluginMessage: { type: 'gif', name: n, bytes: Array.from(bytes), size: size * 2 } }, '*'); say(''); }
@@ -579,7 +640,7 @@
   function paints(kind) {
     if (kind === 'f') return ['fill']; if (kind === 'd') return [style === 'solid' ? 'knock' : 'fill'];
     if (kind === 'o') return ['stroke']; if (kind === 'i') return [style === 'solid' ? 'knockline' : 'stroke'];
-    if (style === 'solid') return ['fill', 'stroke']; if (style === 'duotone') return ['tint', 'stroke']; return ['stroke'];
+    if (style === 'solid') return ['fill', 'stroke']; if (style === 'duotone') return ['tint', 'stroke']; if (style === 'glass') return ['glass', 'glassline']; return ['stroke'];
   }
   function gif(ic, size) {
     var fps = 50, pad = 2.5, k = size / (24 + pad * 2), col = $('color').value, org = MG.origins(ic), frames = sample(ic, fps), out = [], delays = [];
@@ -594,8 +655,10 @@
           ctx.save(); if (p.r) { ctx.translate(p.r[1], p.r[2]); ctx.rotate(p.r[0] * Math.PI / 180); ctx.translate(-p.r[1], -p.r[2]); }
           var path = new Path2D(p.d); ctx.lineWidth = +$('weight').value || 1.75; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
           paints(l.k).forEach(function (how) {
-            ctx.globalAlpha = how === 'tint' ? .18 : 1;
+            ctx.globalAlpha = how === 'tint' ? .18 : how === 'glassline' ? .6 : 1;
             if (how === 'fill' || how === 'tint') { ctx.fillStyle = p.f || col; ctx.fill(path); }
+            else if (how === 'glass') { var g = ctx.createLinearGradient(2, 2, 22, 22), c6 = (p.f || col).replace('#', ''), rgb = [0, 2, 4].map(function (o) { return parseInt(c6.substr(o, 2), 16); }).join(',');
+              g.addColorStop(0, 'rgba(' + rgb + ',.8)'); g.addColorStop(1, 'rgba(' + rgb + ',.12)'); ctx.fillStyle = g; ctx.fill(path); }
             else if (how === 'knock') { ctx.fillStyle = '#ffffff'; ctx.fill(path); }
             else { ctx.strokeStyle = how === 'knockline' ? '#ffffff' : col; ctx.stroke(path); }
           });
@@ -619,7 +682,31 @@
       });
     }).catch(function (e) { say(e.message, 'bad'); });
   }
-  onmessage = function (e) { var m = e.data && e.data.pluginMessage; if (m && m.type === 'boot') { device = m.device; if (m.key) load(m.key); } };
+  function setSize(px) { var s = $('size'), v = String(Math.max(8, Math.min(512, Math.round(px)))); if (![].some.call(s.options, function (o) { return o.value === v; })) { var o = document.createElement('option'); o.textContent = v; s.appendChild(o); } s.value = v; }
+  function setWeight(w) { var s = $('weight'), best = null; [].forEach.call(s.options, function (o) { if (best === null || Math.abs(+o.value - w) < Math.abs(+best - w)) best = o.value; }); s.value = best; }
+  function setStyle(st) { style = st; [].forEach.call($('styles').querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x.dataset.s === st); }); }
+  // what is selected on the canvas: a text layer can be matched, a Magic Glyphs icon can be replaced
+  function selection(m) {
+    selText = m.text || null; selGlyph = m.glyph || null;
+    $('match').disabled = !selText; $('match').title = selText ? 'Use the selected text\'s size, colour and weight' : 'Select a text layer first';
+    var note = $('note');
+    if (selGlyph) { note.hidden = false; note.innerHTML = 'Replacing <b></b>: pick an icon and it takes its place.'; note.querySelector('b').textContent = selGlyph.name;
+      var L = selGlyph.look; if (L) { if (L.style) setStyle(L.style); if (L.color) $('color').value = L.color; if (L.weight) setWeight(L.weight); if (L.size) setSize(L.size); draw(true); } }
+    else note.hidden = true;
+  }
+  $('match').onclick = function () { if (!selText) return;
+    // an icon reads as the text's size at about 1.25 times the font size; the line weight follows the font weight
+    setSize(selText.size * 1.25); if (selText.color) $('color').value = selText.color;
+    var fw = selText.weight || 400; setWeight(fw <= 300 ? 1.25 : fw <= 400 ? 1.5 : fw <= 500 ? 1.75 : fw <= 600 ? 2 : fw <= 700 ? 2.25 : 2.5);
+    draw(true); say('Matched the selected text: ' + $('size').value + ' px, line ' + $('weight').value + '.', 'good'); };
+  $('kit').onchange = function () { $('sheet').hidden = !this.value; draw(true); };
+  $('sheet').onclick = function () { var m = matches(); if (!m.length) return; if (m.length > 400) { say('That is ' + m.length + ' icons. Search or pick a kit to narrow it first.', 'bad'); return; }
+    var size = +$('size').value, sel = $('kit'), title = sel.options[sel.selectedIndex].textContent.replace(/^★ /, '');
+    parent.postMessage({ pluginMessage: { type: 'sheet', title: title, size: size, look: look(), items: m.map(function (ic) { return { name: ic.n, svg: staticSvg(ic.n, size) }; }) } }, '*'); };
+  fetch(API + '/v1/kits.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (k) { kits = Array.isArray(k) ? k : []; kits.forEach(function (x) { var o = document.createElement('option'); o.value = x.slug; o.textContent = x.title; $('kit').appendChild(o); }); }).catch(function () {});
+  onmessage = function (e) { var m = e.data && e.data.pluginMessage; if (!m) return;
+    if (m.type === 'boot') { device = m.device; favs = m.favs || []; recent = m.recent || []; if (m.key) load(m.key); draw(true); if (m.selection) selection(m.selection); }
+    else if (m.type === 'selection') selection(m); };
   $('unlock').onclick = function () { var k = $('key').value.trim(); if (k) load(k); else say('Paste the licence key from your purchase email.', 'bad'); };
   $('q').oninput = function () { draw(true); };
   $('more').onclick = function () { draw(false); };

@@ -2,22 +2,29 @@
 // Magic Glyphs for React. Usage: <MagicGlyph name="heart" variant="duotone" trigger="hover" size={32} label="Like" />
 // value={0.6} fills the icon to 60% (fillFrom="bottom" | "left" | "top" | "right"); a new value eases the fill without redrawing.
 // stroke={1.25} sets the line weight (1.75 by default); absoluteStroke keeps that weight in pixels at any size.
+// matchText sizes the icon to the text around it and picks a line weight for its font weight. trigger="parent" plays when the button or link around it is hovered.
+// Two states: <MagicGlyph name="play" onName="pause" on={playing} /> or name="heart" onVariant="solid" on={liked}.
 // Renders the SVG on the server and the client; animation attaches after mount.
 const React=require('react');const MG=require('../web/runtime.js');
 function MagicGlyph(props){
-  const {name,variant='outline',size=24,trigger='hover',label,className,style,sound,soundOptions,value,fillFrom,stroke,absoluteStroke}=props;
+  const {name,variant='outline',size=24,trigger='hover',label,className,style,sound,soundOptions,value,fillFrom,stroke,absoluteStroke,matchText,on,onName,onVariant}=props;
   const ref=React.useRef(null),player=React.useRef(null),val=React.useRef(value);val.current=value;const filled=value!==undefined&&value!==null;
-  const html=React.useMemo(()=>MG.svg(name,{style:variant,size,title:label,value:filled?val.current:undefined,from:fillFrom,stroke,absolute:absoluteStroke}),[name,variant,size,label,filled,fillFrom,stroke,absoluteStroke]);
+  // two states: on swaps to onName and/or onVariant. matchText: 1.25em tall, with a line weight read from the font weight once mounted.
+  const cur=on&&onName&&MG.has(onName)?onName:name,curVariant=(on&&onVariant)||variant,[tw,setTw]=React.useState(null),before=React.useRef(''),wasOn=React.useRef(!!on);
+  const html=React.useMemo(()=>MG.svg(cur,{style:curVariant,size:matchText&&props.size===undefined?'1.25em':size,title:label,value:filled?val.current:undefined,from:fillFrom,stroke:stroke!==undefined&&stroke!==null?stroke:(matchText?tw:undefined),inline:!!matchText,absolute:absoluteStroke}),[cur,curVariant,size,label,filled,fillFrom,stroke,absoluteStroke,matchText,tw]);
+  React.useEffect(()=>{if(matchText&&ref.current)setTw(MG.textWeight(ref.current))},[matchText]);
   React.useEffect(()=>{
-    if(!ref.current)return;player.current=MG.attach(ref.current,name);
+    if(!ref.current)return;player.current=MG.attach(ref.current,cur);
+    if(wasOn.current!==!!on){wasOn.current=!!on;MG.swap(ref.current,before.current);player.current.play()}before.current=html;
+    if(trigger==='parent'){const g=MG.group(ref.current),go=()=>player.current&&player.current.play();if(g){g.addEventListener('mouseenter',go);g.addEventListener('focusin',go);return()=>{g.removeEventListener('mouseenter',go);g.removeEventListener('focusin',go)}}}
     if(trigger==='load')player.current.play();
     if(trigger==='visible'&&typeof IntersectionObserver!=='undefined'){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){player.current.play();io.disconnect()}}));io.observe(ref.current);return()=>io.disconnect()}
-  },[html,trigger,name]);
+  },[html,trigger,cur,on]);
   React.useEffect(()=>{if(filled&&player.current)player.current.value(value)},[value,filled]);
   const play=()=>player.current&&player.current.play();
   React.useImperativeHandle(props.playerRef,()=>({play,value:v=>player.current&&player.current.value(v)}),[]);
   const so={};if(soundOptions)for(const k of ['sound','volume','pitch','speed','tone','pan','move','delay','src'])if(soundOptions[k]!==undefined)so['sound-'+(k==='sound'?'name':k)]=String(soundOptions[k]);
-  return React.createElement('span',{...so,ref,className,sound:sound?'':undefined,style:Object.assign({display:'inline-flex'},style),
+  return React.createElement('span',{...so,ref,className,sound:sound?'':undefined,style:Object.assign(matchText?{display:'inline-flex',verticalAlign:'-0.25em'}:{display:'inline-flex'},style),
     onMouseEnter:trigger==='hover'?play:undefined,onFocus:trigger==='hover'?play:undefined,onClick:trigger==='hover'||trigger==='click'?play:undefined,
     dangerouslySetInnerHTML:{__html:html}});
 }

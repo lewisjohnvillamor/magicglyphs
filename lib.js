@@ -105,4 +105,6 @@ if(process.env.MAGIC_GLYPHS_CUSTOM)try{addCustom(process.env.MAGIC_GLYPHS_CUSTOM
 // icons made with the MCP server's make_icon are saved in ./magic-glyphs-icons, so they work by name in this project without any setup
 {const own=path.resolve('magic-glyphs-icons');const listed=(process.env.MAGIC_GLYPHS_CUSTOM||'').split(path.delimiter).filter(Boolean).map(x=>path.resolve(x));
   if(!listed.includes(own)&&fs.existsSync(own)&&fs.statSync(own).isDirectory())try{addCustom(own)}catch(e){process.stderr.write('magic-glyphs: magic-glyphs-icons: '+e.message+'\n')}}
-module.exports={isFree:Lic.isFree,MG,data,byName,index,known,total:index.length,fullFile,categories,search,render,staticSvg,pascal,STYLES,FORMATS,addCustom,custom,locked,checkIcon};
+// kits: ready-made sets for one kind of product (data/kits.json lists names only)
+let kitList=null;const kits=()=>{if(!kitList)try{kitList=JSON.parse(fs.readFileSync(path.join(__dirname,'data','kits.json'),'utf8'))}catch(e){kitList=[]}return kitList};
+module.exports={kits,isFree:Lic.isFree,MG,data,byName,index,known,total:index.length,fullFile,categories,search,render,staticSvg,pascal,STYLES,FORMATS,addCustom,custom,locked,checkIcon};

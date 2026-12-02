@@ -7,9 +7,11 @@ Usage
   magic-glyphs search <words...> [--category <c>] [--limit <n>] [--json]
   magic-glyphs list [--category <c>] [--free] [--json]
   magic-glyphs categories
+  magic-glyphs kits                           ready-made sets for one kind of product
   magic-glyphs info <name>
   magic-glyphs add <name...> [options]        write icons into your project
   magic-glyphs add --category <c> [options]
+  magic-glyphs add --kit <kit> [options]      every icon in a kit, such as ecommerce (see: magic-glyphs kits)
   magic-glyphs add --all [options]
   magic-glyphs bundle [name...] [--out <file>]                         one script for web pages: the runtime plus the icons you name (all if none)
   magic-glyphs static [--out <dir>] [--styles outline,solid,duotone]   plain SVG files and sprites, no JavaScript
@@ -88,7 +90,8 @@ try{
   if(opt.version||cmd==='version'){console.log(require('../package.json').version);process.exit(0)}
   if(!cmd||opt.help||cmd==='help'){process.stdout.write(HELP);process.exit(cmd||opt.help?0:1)}
   if(opt.category&&!L.categories()[opt.category])fail('No category "'+opt.category+'". Run: magic-glyphs categories');
-  if(cmd==='categories'){const c=L.categories();Object.keys(c).sort().forEach(k=>console.log(k.padEnd(12)+String(c[k]).padStart(5)));console.log('total'.padEnd(12)+String(L.total).padStart(5))}
+  if(cmd==='kits'){const ks=L.kits();if(opt.json)console.log(JSON.stringify(ks.map(k=>({kit:k.slug,title:k.title,icons:k.icons.length}))));else{ks.forEach(k=>console.log(k.slug.padEnd(22)+String(k.icons.length).padStart(4)+'  '+k.title));console.log('\nAdd one with: magic-glyphs add --kit '+(ks[0]?ks[0].slug:'ecommerce')+' --format react')}}
+  else if(cmd==='categories'){const c=L.categories();Object.keys(c).sort().forEach(k=>console.log(k.padEnd(12)+String(c[k]).padStart(5)));console.log('total'.padEnd(12)+String(L.total).padStart(5))}
   else if(cmd==='list'||cmd==='search'){
     const rows=cmd==='list'?L.index.filter(i=>(!opt.category||i.c===opt.category)&&(!opt.free||Lic.isFree(i.n))).map(i=>({name:i.n,category:i.c,tags:i.t,free:Lic.isFree(i.n)})):L.search(pos.join(' '),{category:opt.category,limit:+opt.limit||30});
     if(cmd==='search'&&!pos.length)fail('Give at least one word to search for.');
@@ -101,8 +104,8 @@ try{
     console.log(['name      '+ic.n,'category  '+ic.c,'tags      '+ic.t,'layers    '+ic.L.map(l=>l.i).join(', '),'animated  '+(ic.A.length?'yes ('+ic.A.length+' spring'+(ic.A.length>1?'s':'')+')':'no'),'html      <magic-glyph name="'+ic.n+'"></magic-glyph>'].join('\n'));
   }
   else if(cmd==='add'){
-    let names=pos;if(opt.all)names=L.index.map(i=>i.n);else if(opt.category)names=L.index.filter(i=>i.c===opt.category).map(i=>i.n);
-    if(!names.length)fail('Name the icons to add, or use --category or --all.');
+    let names=pos;if(opt.all)names=L.index.map(i=>i.n);else if(opt.kit){const k=L.kits().find(x=>x.slug===opt.kit);if(!k)fail('No kit "'+opt.kit+'". Run: magic-glyphs kits');names=k.icons.filter(n=>L.known.has(n))}else if(opt.category)names=L.index.filter(i=>i.c===opt.category).map(i=>i.n);
+    if(!names.length)fail('Name the icons to add, or use --kit, --category or --all.');
     const missing=names.filter(n=>!L.known.has(n));if(missing.length)fail('Unknown icon'+(missing.length>1?'s':'')+': '+missing.join(', ')+'. Try: magic-glyphs search '+missing[0]);
     const paid=L.locked(names);if(paid.length)fail(Lic.lockedMessage(paid));
     const away=names.filter(n=>!L.byName.has(n));if(away.length)fail('Your licence is valid, but the full icon set is not on this computer yet. Run: magic-glyphs sync');

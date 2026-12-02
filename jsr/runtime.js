@@ -69,11 +69,31 @@ const MagicGlyphs = (function(){
   // an icon can carry its own weight (w, set in the icon maker); the page's --mg-stroke and the icon's stroke attribute still win over it
   function line(opt,size,ic){
     var own=weight(ic&&ic.w)||1.75,w=weight(opt.stroke),px=/^\d*\.?\d+(px)?$/.test(String(size))?parseFloat(size):0,abs=!!opt.absolute&&opt.absolute!=='false'&&px>0;
-    if(w===null)return 'stroke-width="'+own+'" style="stroke-width:'+(abs?'calc(var(--mg-stroke,'+own+')*'+(24/px).toFixed(4)+')':'var(--mg-stroke,'+own+')')+'"';
+    var sit=opt.inline?';vertical-align:-0.25em':''; // an icon in a line of text sits on the baseline like a letter
+    if(w===null)return 'stroke-width="'+own+'" style="stroke-width:'+(abs?'calc(var(--mg-stroke,'+own+')*'+(24/px).toFixed(4)+')':'var(--mg-stroke,'+own+')')+sit+'"';
     if(abs)w=Math.round(w*24/px*1000)/1000;
-    return 'stroke-width="'+w+'" style="stroke-width:'+w+'"';
+    return 'stroke-width="'+w+'" style="stroke-width:'+w+sit+'"';
   }
   var CAPS='stroke-linecap="round" stroke-linejoin="round"';
+  // match-text: the line weight that sits well beside the text around an element, from its font weight (regular 1.5, medium 1.75, bold 2.25)
+  function textWeight(el){
+    var fw=400;try{fw=parseInt(getComputedStyle(el).fontWeight,10)||400}catch(e){}
+    return fw<=300?1.25:fw<=400?1.5:fw<=500?1.75:fw<=600?2:fw<=700?2.25:2.5;
+  }
+  // trigger="parent": the button, link or label around the icon (or any ancestor marked data-glyph-group) plays it
+  function group(el){var g=el&&el.parentElement&&el.parentElement.closest?el.parentElement.closest('[data-glyph-group],button,a,[role="button"],label,summary'):null;return g||(el&&el.parentElement)||null}
+  // two-state icons: the old drawing spins out while the new one springs in. host already holds the new SVG; before is the markup it held.
+  function swap(host,before){
+    var now=host.querySelector('svg');if(!before||!now||typeof now.animate!=='function')return;
+    if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    try{if(getComputedStyle(host).position==='static')host.style.position='relative'}catch(e){}
+    var ghost=document.createElement('span');ghost.setAttribute('aria-hidden','true');ghost.setAttribute('data-mg-ghost','');
+    ghost.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;display:inline-flex;pointer-events:none';ghost.innerHTML=before;
+    var old=ghost.querySelector('svg');if(old)old.removeAttribute('aria-label');host.appendChild(ghost);
+    var gone=ghost.animate([{opacity:1,transform:'scale(1) rotate(0deg)'},{opacity:0,transform:'scale(.5) rotate(-60deg)'}],{duration:170,easing:'ease-in',fill:'forwards'});
+    var done=function(){if(ghost.parentNode)ghost.parentNode.removeChild(ghost)};gone.onfinish=done;gone.oncancel=done;
+    now.animate([{opacity:0,transform:'scale(.5) rotate(60deg)'},{opacity:1,transform:'scale(1) rotate(0deg)'}],{duration:280,easing:'cubic-bezier(.34,1.56,.64,1)'});
+  }
   // svg(name, {style, size, title, value, from, stroke, absolute}) -> SVG markup string (works on a server too)
   function svg(name,opt){
     var ic=REG[name];if(!ic)return '';
@@ -398,12 +418,12 @@ const MagicGlyphs = (function(){
       return rec.map(function(x){return x.map(function(v){return typeof v==='number'?+v.toFixed(4):v})})},
     // check a custom sound definition: the cleaned copy, or null
     check:cleanDef,unlocked:function(){return unlocked}};
-  var api={sound:soundApi,register:register,svg:svg,attach:attach,level:level,state:state,origins:origins,transform:transform,has:function(n){return !!REG[n]},names:function(){return Object.keys(REG)},icon:function(n){return REG[n]}};
+  var api={sound:soundApi,register:register,svg:svg,attach:attach,textWeight:textWeight,group:group,swap:swap,level:level,state:state,origins:origins,transform:transform,has:function(n){return !!REG[n]},names:function(){return Object.keys(REG)},icon:function(n){return REG[n]}};
   // <magic-glyph name="heart" variant="duotone" trigger="hover" size="32" label="Like"></magic-glyph>
   if(typeof customElements!=='undefined'&&typeof HTMLElement!=='undefined'&&!customElements.get('magic-glyph')){
     var El=function(){return Reflect.construct(HTMLElement,[],El)};
     El.prototype=Object.create(HTMLElement.prototype);El.prototype.constructor=El;Object.setPrototypeOf(El,HTMLElement);
-    El.observedAttributes=['name','variant','size','label','value','fill-from','stroke','absolute-stroke'];
+    El.observedAttributes=['name','variant','size','label','value','fill-from','stroke','absolute-stroke','match-text','on','on-name','on-variant'];
     El.prototype.connectedCallback=function(){
       var me=this;this.style.display=this.style.display||'inline-flex';this._render();
       if(this.hasAttribute('sound'))hook();
@@ -411,20 +431,35 @@ const MagicGlyphs = (function(){
       var go=function(){me.play()};
       this.addEventListener('mouseenter',function(){var t=me.getAttribute('trigger')||'hover';if(t==='hover')go()});
       this.addEventListener('focusin',function(){var t=me.getAttribute('trigger')||'hover';if(t==='hover')go()});
-      this.addEventListener('click',function(){var t=me.getAttribute('trigger')||'hover';if(t==='click'||t==='hover')go()});
+      this.addEventListener('click',function(){var t=me.getAttribute('trigger')||'hover';if(me.hasAttribute('toggle'))return;if(t==='click'||t==='hover')go()}); // a toggle plays its new state after the flip instead
       var t=this.getAttribute('trigger');
+      if(t==='parent'){var g=group(this);if(g){g.addEventListener('mouseenter',function(){if(me.getAttribute('trigger')==='parent')go()});g.addEventListener('focusin',function(){if(me.getAttribute('trigger')==='parent')go()});g.addEventListener('click',function(e){if(me.getAttribute('trigger')==='parent'&&!me.contains(e.target))go()})}}
+      // toggle: the icon is a two-state button. A click (or Enter, or Space) flips "on" and sends a change event.
+      var flip=function(){if(!me.hasAttribute('toggle'))return;if(me.hasAttribute('on'))me.removeAttribute('on');else me.setAttribute('on','');
+        var ev;try{ev=new CustomEvent('change',{bubbles:true,detail:{on:me.hasAttribute('on')}})}catch(e){ev=document.createEvent('CustomEvent');ev.initCustomEvent('change',true,false,{on:me.hasAttribute('on')})}me.dispatchEvent(ev)};
+      this.addEventListener('click',flip);
+      this.addEventListener('keydown',function(e){if(me.hasAttribute('toggle')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip()}});
       if(t==='load')setTimeout(go,0);
       if(t==='visible'&&typeof IntersectionObserver!=='undefined'){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go();io.disconnect()}})});io.observe(this)}
     };
     // a new value eases the fill already drawn; adding or removing value, or anything else, draws the icon again
     El.prototype.attributeChangedCallback=function(a,was,now){if(!this.isConnected)return;
-      if(a==='value'&&was!==null&&now!==null&&this._p&&this.querySelector('rect[data-mg-fill]')){this._p.value(now);return}this._render()};
+      if(a==='value'&&was!==null&&now!==null&&this._p&&this.querySelector('rect[data-mg-fill]')){this._p.value(now);return}
+      if(a==='on'&&(was===null)!==(now===null)){var g=this.querySelector('[data-mg-ghost]');if(g)this.removeChild(g);var before=this.innerHTML;this._render();swap(this,before);
+        if(this._p)this._p.play();return}
+      this._render()};
     El.prototype._render=function(){
-      var n=this.getAttribute('name');
-      this.innerHTML=svg(n,{style:this.getAttribute('variant')||'outline',size:this.getAttribute('size')||24,title:this.getAttribute('label'),value:this.getAttribute('value'),from:this.getAttribute('fill-from'),stroke:this.getAttribute('stroke'),absolute:this.hasAttribute('absolute-stroke')&&this.getAttribute('absolute-stroke')!=='false'});
+      var on=this.hasAttribute('on'),n=on&&REG[this.getAttribute('on-name')]?this.getAttribute('on-name'):this.getAttribute('name'),mt=this.hasAttribute('match-text');
+      if(this.hasAttribute('toggle')){this.setAttribute('aria-pressed',on?'true':'false');if(!this.hasAttribute('role'))this.setAttribute('role','button');if(!this.hasAttribute('tabindex'))this.setAttribute('tabindex','0')}
+      if(mt&&!this.style.verticalAlign)this.style.verticalAlign='-0.25em'; // sit on the text baseline like a letter
+      // match-text: 1.25em tall and a line weight to suit the font weight around it; a size or stroke written on the icon still wins
+      this.innerHTML=svg(n,{style:(on&&this.getAttribute('on-variant'))||this.getAttribute('variant')||'outline',size:this.getAttribute('size')||(mt?'1.25em':24),title:this.getAttribute('label'),value:this.getAttribute('value'),from:this.getAttribute('fill-from'),
+        stroke:this.getAttribute('stroke')||(mt?textWeight(this):null),inline:mt,absolute:this.hasAttribute('absolute-stroke')&&this.getAttribute('absolute-stroke')!=='false'});
       this._p=attach(this,n);
     };
     El.prototype.play=function(){if(this._p)this._p.play()};
+    // el.on = true does the same as the on attribute
+    Object.defineProperty(El.prototype,'on',{get:function(){return this.hasAttribute('on')},set:function(v){if(v)this.setAttribute('on','');else this.removeAttribute('on')}});
     // el.value = 0.62 does the same as the value attribute
     Object.defineProperty(El.prototype,'value',{get:function(){var v=level(this.getAttribute('value'));return v===null?null:v},set:function(v){if(v===null||v===undefined)this.removeAttribute('value');else this.setAttribute('value',String(v))}});
     customElements.define('magic-glyph',El);
