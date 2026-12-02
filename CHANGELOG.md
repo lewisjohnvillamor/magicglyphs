@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12.0
+
+- 1,117 new icons (13,233 in all), drawn for 46 kits: ready-made sets for one kind of product, each with its own page at magicglyphs.com/kits.
+  - **Shops and money:** ecommerce, retail and point of sale, finance, banking and onboarding, insurance, logistics.
+  - **Software:** SaaS dashboards, chat and messaging, developer tools, telecom and networks, social and creator tools, gaming.
+  - **Health and living:** health, fitness, beauty and salons, kids and parenting, pets, home services, real estate.
+  - **Food and travel:** food delivery, restaurant kitchens, hospitality, travel, aviation, maritime, automotive, camping and the outdoors.
+  - **Work and public life:** HR, legal, education, government and civic, nonprofits, construction, agriculture, energy and utilities.
+  - **Culture and science:** music and audio, photography, books and publishing, events and ticketing, weddings, holidays, sports and scores, science labs, weather and climate, space and astronomy.
+
 ## 0.11.2
 
 - Licences are now sold through Polar. `magic-glyphs login` accepts the licence key from a Polar purchase (keys from earlier purchases keep working), and every buy link goes to magicglyphs.com/buy.
