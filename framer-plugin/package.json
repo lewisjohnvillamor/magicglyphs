@@ -24,12 +24,12 @@
     "eslint-plugin-react-hooks": "^5.1.0",
     "eslint-plugin-react-refresh": "^0.4.9",
     "globals": "^15.9.0",
+    "magic-glyphs": "^0.13.0",
+    "rolldown": "*",
     "typescript": "^5.9",
     "typescript-eslint": "^8.0.1",
     "vite": "^8",
     "vite-plugin-framer": "^1.1.0",
-    "magic-glyphs": "^0.8.15",
-    "rolldown": "*",
     "vite-plugin-mkcert": "^1"
   }
 }
