@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- Previews use the Magic Glyphs 0.14.1 renderer, and the library now has 13,200+ icons.
+
 ## 1.0.1
 
 - Previews use the Magic Glyphs 0.8.15 renderer: wheels on vehicles no longer show the body's outline through them.

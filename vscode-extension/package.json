@@ -1,8 +1,8 @@
 {
   "name": "magic-glyphs",
   "displayName": "Magic Glyphs: Animated Icons",
-  "description": "Search 10,100+ animated icons with sound and insert them as React or Vue components, HTML tags, or CLI commands for any platform.",
-  "version": "1.0.2",
+  "description": "Search 13,200+ animated icons with sound and insert them as React or Vue components, HTML tags, or CLI commands for any platform.",
+  "version": "1.1.0",
   "publisher": "lewisjohnvillamor",
   "author": { "name": "Lewis John Villamor" },
   "license": "MIT",
