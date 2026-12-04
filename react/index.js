@@ -7,11 +7,11 @@
 // Renders the SVG on the server and the client; animation attaches after mount.
 const React=require('react');const MG=require('../web/runtime.js');
 function MagicGlyph(props){
-  const {name,variant='outline',size=24,trigger='hover',label,className,style,sound,soundOptions,value,fillFrom,stroke,absoluteStroke,matchText,on,onName,onVariant}=props;
+  const {name,variant='outline',size=24,trigger='hover',label,className,style,sound,soundOptions,value,fillFrom,stroke,absoluteStroke,matchText,on,onName,onVariant,fillOutline}=props;
   const ref=React.useRef(null),player=React.useRef(null),val=React.useRef(value);val.current=value;const filled=value!==undefined&&value!==null;
   // two states: on swaps to onName and/or onVariant. matchText: 1.25em tall, with a line weight read from the font weight once mounted.
   const cur=on&&onName&&MG.has(onName)?onName:name,curVariant=(on&&onVariant)||variant,[tw,setTw]=React.useState(null),before=React.useRef(''),wasOn=React.useRef(!!on);
-  const html=React.useMemo(()=>MG.svg(cur,{style:curVariant,size:matchText&&props.size===undefined?'1.25em':size,title:label,value:filled?val.current:undefined,from:fillFrom,stroke:stroke!==undefined&&stroke!==null?stroke:(matchText?tw:undefined),inline:!!matchText,absolute:absoluteStroke}),[cur,curVariant,size,label,filled,fillFrom,stroke,absoluteStroke,matchText,tw]);
+  const html=React.useMemo(()=>MG.svg(cur,{style:curVariant,size:matchText&&props.size===undefined?'1.25em':size,title:label,value:filled?val.current:undefined,from:fillFrom,outline:!!fillOutline,stroke:stroke!==undefined&&stroke!==null?stroke:(matchText?tw:undefined),inline:!!matchText,absolute:absoluteStroke}),[cur,curVariant,size,label,filled,fillFrom,fillOutline,stroke,absoluteStroke,matchText,tw]);
   React.useEffect(()=>{if(matchText&&ref.current)setTw(MG.textWeight(ref.current))},[matchText]);
   React.useEffect(()=>{
     if(!ref.current)return;player.current=MG.attach(ref.current,cur);

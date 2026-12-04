@@ -99,7 +99,7 @@ export interface MagicGlyphsRuntime {
   /** Add icon data, from a generated component or magic-glyphs/icons.json. */
   register(icons: unknown): MagicGlyphsRuntime;
   /** SVG markup for an icon in its resting pose. */
-  svg(name: string, options?: { style?: GlyphStyle; size?: number | string; title?: string; /** Fill the icon to this level, 0 to 1 or "62%". */ value?: number | string; /** Which side the fill rises from. */ from?: GlyphFillFrom; /** Line weight on the 24-unit grid, 1 to 2.5; default 1.75. */ stroke?: number | string; /** Keep that weight in pixels at any pixel size. */ absolute?: boolean; /** Sit on the text baseline like a letter. */ inline?: boolean }): string;
+  svg(name: string, options?: { style?: GlyphStyle; size?: number | string; title?: string; /** Fill the icon to this level, 0 to 1 or "62%". */ value?: number | string; /** Which side the fill rises from. */ from?: GlyphFillFrom; /** Line weight on the 24-unit grid, 1 to 2.5; default 1.75. */ stroke?: number | string; /** Keep that weight in pixels at any pixel size. */ absolute?: boolean; /** Sit on the text baseline like a letter. */ inline?: boolean; /** With value: draw the outline again on top of the fill. */ outline?: boolean }): string;
   /** The line weight that suits the text around an element, from its font weight (regular 1.5, bold 2.25). */
   textWeight(element: Element): number;
   /** The button, link or label around an element: what trigger="parent" listens to. */

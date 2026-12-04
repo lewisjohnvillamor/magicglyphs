@@ -2,7 +2,7 @@
 
 MCP server for [Magic Glyphs](https://www.npmjs.com/package/magic-glyphs), the animated icon library. It lets a coding assistant search the icons, add them to your project in any format, switch you over from another icon set, pick sounds, and animate your own logo.
 
-[![Magic Glyphs MCP server](https://mcprush.com/badge/magic-glyphs-mcp/card.svg)](https://mcprush.com/to/magic-glyphs-mcp?ref=badge)
+[![Magic Glyphs MCP server](https://mcprush.com/badge/magic-glyphs-mcp/card.svg)](https://mcprush.com/to/magic-glyphs-mcp?ref=badge) [![Magic Glyphs — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-github-lewisjohnvillamor-magic-glyphs?utm_source=badge)
 
 ## Setup
 

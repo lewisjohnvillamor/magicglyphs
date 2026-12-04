@@ -87,6 +87,8 @@
     if(v!==null){var from=FROM[opt.from]?opt.from:'bottom',fid=gid+'f',full=draw(ic,'solid',fid),r={a:{},setAttribute:function(k,x){this.a[k]=x}};edge(r,v,from,BOX);
       defs+='<defs><clipPath id="'+fid+'v"><rect data-mg-fill data-v="'+v+'" data-from="'+from+'" x="'+r.a.x+'" y="'+r.a.y+'" width="'+r.a.width+'" height="'+r.a.height+'"/></clipPath></defs>'+full.defs;
       body='<g data-mg-base>'+body+'</g><g clip-path="url(#'+fid+'v)" style="color:var(--mg-fill,currentColor)">'+full.body+'</g>';
+      // fill-outline: the icon's outline drawn again on top, so the border keeps the icon's colour over a fill of another colour, even when full
+      if(opt.outline&&opt.outline!=='false'){var edgeD=draw(ic,'outline',gid+'o');defs+=edgeD.defs;body+='<g data-mg-edge>'+edgeD.body+'</g>'}
       if(title)title=title+', '+Math.round(v*100)+'%'}
     var a11y=title?'role="img" aria-label="'+esc(title)+'"':'aria-hidden="true"';
     return '<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" '+line(opt,size,ic)+' '+CAPS+' '+a11y+' overflow="visible">'+defs+body+'</svg>';
@@ -408,7 +410,7 @@
   if(typeof customElements!=='undefined'&&typeof HTMLElement!=='undefined'&&!customElements.get('magic-glyph')){
     var El=function(){return Reflect.construct(HTMLElement,[],El)};
     El.prototype=Object.create(HTMLElement.prototype);El.prototype.constructor=El;Object.setPrototypeOf(El,HTMLElement);
-    El.observedAttributes=['name','variant','size','label','value','fill-from','stroke','absolute-stroke','match-text','on','on-name','on-variant'];
+    El.observedAttributes=['name','variant','size','label','value','fill-from','stroke','absolute-stroke','match-text','on','on-name','on-variant','fill-outline'];
     El.prototype.connectedCallback=function(){
       var me=this;this.style.display=this.style.display||'inline-flex';this._render();
       if(this.hasAttribute('sound'))hook();
@@ -438,7 +440,7 @@
       if(this.hasAttribute('toggle')){this.setAttribute('aria-pressed',on?'true':'false');if(!this.hasAttribute('role'))this.setAttribute('role','button');if(!this.hasAttribute('tabindex'))this.setAttribute('tabindex','0')}
       if(mt&&!this.style.verticalAlign)this.style.verticalAlign='-0.25em'; // sit on the text baseline like a letter
       // match-text: 1.25em tall and a line weight to suit the font weight around it; a size or stroke written on the icon still wins
-      this.innerHTML=svg(n,{style:(on&&this.getAttribute('on-variant'))||this.getAttribute('variant')||'outline',size:this.getAttribute('size')||(mt?'1.25em':24),title:this.getAttribute('label'),value:this.getAttribute('value'),from:this.getAttribute('fill-from'),
+      this.innerHTML=svg(n,{style:(on&&this.getAttribute('on-variant'))||this.getAttribute('variant')||'outline',size:this.getAttribute('size')||(mt?'1.25em':24),title:this.getAttribute('label'),value:this.getAttribute('value'),from:this.getAttribute('fill-from'),outline:this.hasAttribute('fill-outline')&&this.getAttribute('fill-outline')!=='false',
         stroke:this.getAttribute('stroke')||(mt?textWeight(this):null),inline:mt,absolute:this.hasAttribute('absolute-stroke')&&this.getAttribute('absolute-stroke')!=='false'});
       this._p=attach(this,n);
     };

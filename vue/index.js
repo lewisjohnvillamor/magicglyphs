@@ -1,7 +1,7 @@
 // Magic Glyphs for Vue 3. Usage: <MagicGlyph name="heart" variant="duotone" trigger="hover" :size="32" label="Like" />
 const {h,ref,computed,onMounted,onBeforeUnmount,watch,defineComponent}=require('vue');const MG=require('../web/runtime.js');
 const MagicGlyph=defineComponent({name:'MagicGlyph',
-  props:{name:{type:String,required:true},variant:{type:String,default:'outline'},size:{type:[Number,String],default:24},trigger:{type:String,default:'hover'},label:String,sound:Boolean,soundOptions:Object,value:{type:[Number,String],default:undefined},fillFrom:String,stroke:{type:[Number,String],default:undefined},absoluteStroke:Boolean,matchText:Boolean,on:Boolean,onName:String,onVariant:String},
+  props:{name:{type:String,required:true},variant:{type:String,default:'outline'},size:{type:[Number,String],default:24},trigger:{type:String,default:'hover'},label:String,sound:Boolean,soundOptions:Object,value:{type:[Number,String],default:undefined},fillFrom:String,stroke:{type:[Number,String],default:undefined},absoluteStroke:Boolean,matchText:Boolean,on:Boolean,onName:String,onVariant:String,fillOutline:Boolean},
   setup(props,{expose}){
     const el=ref(null);let player=null;
     let valNow=props.value;
@@ -9,7 +9,7 @@ const MagicGlyph=defineComponent({name:'MagicGlyph',
     // the value is read when the icon is drawn but is not a dependency: changing it eases the fill instead of redrawing
     // two states: on swaps to onName and/or onVariant. matchText: 1.25em tall, with a line weight read from the font weight once mounted.
     const tw=ref(null),cur=computed(()=>props.on&&props.onName&&MG.has(props.onName)?props.onName:props.name);
-    const html=computed(()=>{filled.value;return MG.svg(cur.value,{style:(props.on&&props.onVariant)||props.variant,size:props.matchText&&(props.size===24||props.size==='24')?'1.25em':props.size,title:props.label,value:filled.value?valNow:undefined,from:props.fillFrom,stroke:props.stroke!==undefined&&props.stroke!==null?props.stroke:(props.matchText?tw.value:undefined),inline:props.matchText,absolute:props.absoluteStroke})});
+    const html=computed(()=>{filled.value;return MG.svg(cur.value,{style:(props.on&&props.onVariant)||props.variant,size:props.matchText&&(props.size===24||props.size==='24')?'1.25em':props.size,title:props.label,value:filled.value?valNow:undefined,from:props.fillFrom,outline:props.fillOutline,stroke:props.stroke!==undefined&&props.stroke!==null?props.stroke:(props.matchText?tw.value:undefined),inline:props.matchText,absolute:props.absoluteStroke})});
     const bind=()=>{if(el.value)player=MG.attach(el.value,cur.value)};
     const play=()=>player&&player.play();
     let io=null,grp=null,wasOn=props.on;

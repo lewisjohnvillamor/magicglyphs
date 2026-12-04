@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.1
+
+- `fill-outline`: keeps the icon's outline, in its own colour, on top of a fill of another colour (set with `--mg-fill`), at every level including full. React and Vue: `fillOutline`.
+
 ## 0.14.0
 
 - `match-text`: the icon reads the text around it. It is 1.25em tall, sits on the baseline and takes a line weight that suits the font weight. React and Vue: `matchText`.
