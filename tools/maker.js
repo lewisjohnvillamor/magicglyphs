@@ -285,7 +285,7 @@ function build(o) {
     A.push(...MOTIONS[m].make(p.id, bbox([p.d]), strength, m === 'path' ? s.path || o.path : o.path).map(tune).map((a) => later(a, s.delay))); }
   const firstMotion = (own[0] && set.get(own[0].id).motion) || motion;
   const ic = { n: name, c: 'custom', t: String(o.tags || '').replace(/[<>"&]/g, '').slice(0, 200), s: o.sound || MOTIONS[firstMotion].sound, L, A };
-  const S = {}; for (const k of ['volume', 'pitch', 'speed', 'tone', 'pan', 'delay']) { const v = (o.soundSettings || {})[k]; if (typeof v === 'number' && isFinite(v)) S[k] = v; }
+  const S = {}; for (const k of ['volume', 'pitch', 'speed', 'tone', 'pan', 'move', 'space', 'delay']) { const v = (o.soundSettings || {})[k]; if (typeof v === 'number' && isFinite(v)) S[k] = v; }
   if (Object.keys(S).length) ic.S = S;
   return ic;
 }

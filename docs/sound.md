@@ -23,6 +23,9 @@ Every setting is optional. Leave one out to keep the icon's own.
 | `speed` | 0.5 to 2 | 1 | Faster or slower |
 | `tone` | -1 to 1 | 0 | Softer (muffled) to brighter |
 | `pan` | 0 to 1 | 1 | How far the sound follows the icon left and right on screen |
+| `space` | 0 to 1 | 1 | Spatial sound: how far the sound is spread in 3D around the listener. 0 is plain stereo |
+| `move` | 0 to 1 | 1 | How much the sound travels with the icon's own movement. 0 keeps it still |
+| `at` | `[x, y]`, each -1 to 1 | the element's spot on screen | For `sound.play()` and `sound.icon()`: place the sound yourself, left to right and bottom to top |
 | `delay` | 0 to 2000 ms, or `auto` | `auto` | When it starts. `auto` lines impact sounds up with the moment of impact in the motion |
 
 **On the element**, with `sound-` in front of each name (`sound-name` for the sound itself):

@@ -12,7 +12,7 @@
 
 - **120 free icons** in this package, free for personal and commercial use.
 - **13,200+ icons** in the full library with a licence key: interface, arrows, files, commerce, devices, media, food, nature, people, travel and flags.
-- **Tiny:** about 12 KB compressed for the code that draws, animates and plays every icon, about 0.25 KB per icon (import single icons: `magic-glyphs/icons/heart`), and no browser dependencies.
+- **Tiny:** about 7 KB compressed for the code that draws and animates every icon (the sound engine, about 6 KB, loads only when a page uses sound), about 0.2 KB per icon (import single icons: `magic-glyphs/icons/heart`), and no browser dependencies.
 - **Animated GIF, APNG, MP4 and WebM** for places that cannot run code: `--format gif`, video with the sound baked in.
 - **Accessible:** respects reduced motion, takes an accessible label, and sound is easy to mute.
 

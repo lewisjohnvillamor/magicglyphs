@@ -43,6 +43,9 @@ function staticSvg(name,o){
     .replace(/var\(--mg-secondary,currentColor\)/g,sec)
     .replace(/currentColor/g,col).replace(' overflow="visible"','');
 }
+// generated components carry only what draws and plays the icon: tags and category are search data
+// and they carry their own sound (q: [name, level, steps]), so the engine-only sound build plays them without the table of all 100
+const slim=ic=>{const c=Object.assign({},ic);delete c.t;delete c.c;if(!c.q&&c.s){const r=MG.sound.recipe(c.s);if(r)c.q=r}return c};
 function render(name,format,o){
   const ic=byName.get(name);if(!ic)throw new Error(known.has(name)?'"'+name+'" is in the paid set and is not on this computer yet. Run: magic-glyphs login YOUR-KEY':'No icon named "'+name+'". Try: magic-glyphs search '+name);
   o=o||{};const style=o.style||'outline';
@@ -62,8 +65,8 @@ function render(name,format,o){
       const s=require('./tools/native2.js').spritesheet(ic,Object.assign({},o,{style,MG,size:o.size||128}));return{ext:'png',file:name+'.sheet.png',data:s.png,extra:[{file:name+'.sheet.json',data:JSON.stringify(s.meta,null,2)}]}}
     case 'react':{const P=pascal(name),ts=!!o.ts;
       // "use client" lets the component sit inside a Next.js server component tree; other bundlers ignore it
-      return{ext:ts?'tsx':'jsx',file:P+'Glyph.'+(ts?'tsx':'jsx'),text:`'use client';\nimport { MagicGlyph, register${ts?', type MagicGlyphProps':''} } from 'magic-glyphs/react';\n\nregister([${JSON.stringify(ic)}]);\n\n/** Animated "${name}" icon. Props: variant, size, trigger, label, sound, className, style. */\nexport default function ${P}Glyph(props${ts?": Omit<MagicGlyphProps, 'name'>":''}) {\n  return <MagicGlyph name="${name}" variant="${style}"${o.stroke?` stroke={${+o.stroke}}`:''} {...props} />;\n}\n`}}
-    case 'vue':return{ext:'vue',file:pascal(name)+'Glyph.vue',text:`<script setup${o.ts?' lang="ts"':''}>\nimport { ref } from 'vue';\nimport { MagicGlyph, register } from 'magic-glyphs/vue';\n\nregister([${JSON.stringify(ic)}]);\n\n// play() from a template ref: <${pascal(name)}Glyph ref="icon" /> then icon.value.play()\nconst glyph = ref${o.ts?'<{ play(): void } | null>':''}(null);\ndefineExpose({ play: () => glyph.value?.play() });\n</script>\n\n<template>\n  <MagicGlyph ref="glyph" name="${name}" variant="${style}"${o.stroke?` :stroke="${+o.stroke}"`:''} v-bind="$attrs" />\n</template>\n`};
+      return{ext:ts?'tsx':'jsx',file:P+'Glyph.'+(ts?'tsx':'jsx'),text:`'use client';\nimport { MagicGlyph, register${ts?', type MagicGlyphProps':''} } from 'magic-glyphs/react';\n\nregister([${JSON.stringify(slim(ic))}]);\n\n/** Animated "${name}" icon. Props: variant, size, trigger, label, sound, className, style. */\nexport default function ${P}Glyph(props${ts?": Omit<MagicGlyphProps, 'name'>":''}) {\n  return <MagicGlyph name="${name}" variant="${style}"${o.stroke?` stroke={${+o.stroke}}`:''} {...props} />;\n}\n`}}
+    case 'vue':return{ext:'vue',file:pascal(name)+'Glyph.vue',text:`<script setup${o.ts?' lang="ts"':''}>\nimport { ref } from 'vue';\nimport { MagicGlyph, register } from 'magic-glyphs/vue';\n\nregister([${JSON.stringify(slim(ic))}]);\n\n// play() from a template ref: <${pascal(name)}Glyph ref="icon" /> then icon.value.play()\nconst glyph = ref${o.ts?'<{ play(): void } | null>':''}(null);\ndefineExpose({ play: () => glyph.value?.play() });\n</script>\n\n<template>\n  <MagicGlyph ref="glyph" name="${name}" variant="${style}"${o.stroke?` :stroke="${+o.stroke}"`:''} v-bind="$attrs" />\n</template>\n`};
     case 'html':return{ext:'html',file:name+'.html',text:`<magic-glyph name="${name}"${style==='outline'?'':' variant="'+style+'"'}${o.size?' size="'+o.size+'"':''}${o.stroke?' stroke="'+(+o.stroke)+'"':''}></magic-glyph>`};
     default:throw new Error('Unknown format "'+format+'". Use one of: '+FORMATS.join(', '));
   }
@@ -84,8 +87,9 @@ function checkIcon(ic,src){const bad=m=>{throw new Error(src+': '+m)};
     if(a.o!==undefined&&!(Array.isArray(a.o)&&a.o.length===2&&a.o.every(Number.isFinite)))bad('"'+ic.n+'" has a malformed motion origin');if(a.from!==undefined&&!Number.isFinite(a.from))bad('"'+ic.n+'" has a malformed motion start')}
   const out={n:ic.n,c:typeof ic.c==='string'&&NAME_OK.test(ic.c)?ic.c:'custom',t:typeof ic.t==='string'?ic.t.replace(/[<>"&]/g,'').slice(0,200):'',L:ic.L,A:ic.A||[]};
   if(typeof ic.s==='string'&&/^[a-z0-9]{1,20}$/.test(ic.s))out.s=ic.s;
+  if(Array.isArray(ic.q)&&typeof ic.q[0]==='string'&&/^[a-z0-9-]{1,40}$/.test(ic.q[0])&&typeof ic.q[1]==='number'&&Array.isArray(ic.q[2])&&ic.q[2].length<=48&&ic.q[2].every(s=>Array.isArray(s)&&s.length<=7&&s.every(v=>typeof v==='number'&&isFinite(v))))out.q=ic.q; // the icon's own copy of its sound
   if(typeof ic.w==='number'&&ic.w>=1&&ic.w<=2.5)out.w=ic.w; // the icon's own line weight, from the icon maker
-  if(ic.S&&typeof ic.S==='object'){const S={};for(const k of ['sound','volume','pitch','speed','tone','pan','delay']){const v=ic.S[k];if(typeof v==='number'&&isFinite(v))S[k]=v;else if(k==='sound'&&typeof v==='string'&&/^[a-z0-9]{1,20}$/.test(v))S[k]=v;else if(k==='delay'&&v==='auto')S[k]=v}
+  if(ic.S&&typeof ic.S==='object'){const S={};for(const k of ['sound','volume','pitch','speed','tone','pan','move','space','delay']){const v=ic.S[k];if(typeof v==='number'&&isFinite(v))S[k]=v;else if(k==='sound'&&typeof v==='string'&&/^[a-z0-9]{1,20}$/.test(v))S[k]=v;else if(k==='delay'&&v==='auto')S[k]=v}
     // the icon's own sound: a designed synth or an audio file (checked the same way the runtime checks it)
     if(ic.S.custom!==undefined){const c=MG.sound.check(ic.S.custom);if(!c)bad('"'+ic.n+'" has a custom sound that is not valid');S.custom=c}if(Object.keys(S).length)out.S=S}
   return out}

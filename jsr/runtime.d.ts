@@ -38,6 +38,10 @@ export interface GlyphSoundOptions {
   pan?: number;
   /** 0 to 1. How much the sound follows the icon's own movement while it plays: sideways motion sweeps it left and right, rising motion brightens it. Default 1; 0 keeps it still. */
   move?: number;
+  /** 0 to 1. Spatial sound: places the sound in 3D around the listener (left and right, up and down, nearer as the icon grows) with the browser's HRTF panner; clearest on headphones. Default 1; 0 is plain stereo, as before 0.15. */
+  space?: number;
+  /** Where the sound comes from, [x, y], each from -1 to 1 (left to right, bottom to top), in place of the element's position on screen. For sound.play() and sound.icon(). */
+  at?: [number, number];
   /** Milliseconds, or "auto". */
   delay?: number | 'auto';
   /** Play your own audio file instead: a URL or a data: URI (the sound-src attribute). */
@@ -67,6 +71,10 @@ export interface GlyphSound {
   defaults(options?: GlyphSoundOptions): Required<GlyphSoundOptions>;
   /** Render a sound offline to an AudioBuffer, without needing a click. */
   render(name: string, options?: GlyphSoundOptions & { panTo?: number }, offlineContext?: unknown): Promise<AudioBuffer>;
+  /** A built-in sound as an icon can carry it in its `q` field: [name, level, steps]. null for other names. */
+  recipe(name: string): [string, number, number[][]] | null;
+  /** Resolves once the sound engine is loaded. With the default entry it loads on demand (a dynamic import); with magic-glyphs/full it is already there. */
+  ready(): Promise<void>;
   /** Every sound name: the built-in ones and any you defined. */
   names(): string[];
   /** The built-in sounds by family (interface, alerts, motion, impacts, nature, musical, game, machines), plus yours. */
@@ -112,6 +120,8 @@ export interface MagicGlyphsRuntime {
   has(name: string): boolean;
   /** The names of every registered icon. */
   names(): string[];
+  /** Compact icon data (format "mg-c1", from magic-glyphs/icons.compact.json or the licence download with ?format=compact) back to { icons }. register() also accepts it directly. */
+  unpack(data: unknown): { icons: Array<Record<string, unknown>> } | unknown;
   /** Sound for every icon: turn it on, play, shape and add sounds. */
   sound: GlyphSound;
   /** Other helpers the runtime exposes, such as state() and transform(), used by the framework components. */

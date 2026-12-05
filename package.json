@@ -1,6 +1,6 @@
 {
   "name": "magic-glyphs",
-  "version": "0.14.2",
+  "version": "0.15.0",
   "description": "Animated icon library with sound: spring-animated SVG icons for React, Next.js, Vue, Nuxt, Svelte, Astro, shadcn, HTML, Tailwind, Lottie (iOS, Android, Flutter, Windows) and a CLI and MCP server. 120 icons free.",
   "license": "MIT",
   "author": {
@@ -14,9 +14,17 @@
   "exports": {
     ".": {
       "types": "./web/runtime.d.ts",
-      "default": "./web/runtime.js"
+      "default": "./web/index.js"
     },
     "./all": "./web/magic-glyphs.all.js",
+    "./core": {
+      "types": "./web/runtime.d.ts",
+      "default": "./web/runtime-core.js"
+    },
+    "./core/all": "./web/magic-glyphs.core.all.js",
+    "./audio": "./web/audio.js",
+    "./audio-lean": "./web/audio-lean.js",
+    "./audio-sounds": "./web/audio-sounds.js",
     "./sounds": {
       "types": "./web/sounds-more.d.ts",
       "default": "./web/sounds-more.js"
@@ -35,11 +43,16 @@
     "./raster": "./tools/raster.js",
     "./node": "./lib.js",
     "./icons.json": "./data/icons.json",
+    "./icons.compact.json": "./data/icons.compact.json",
     "./icons/*": "./data/icons/*.json",
     "./package.json": "./package.json",
     "./licence": "./licence.js",
     "./mcp": "./mcp/server.js",
-    "./maker": "./tools/maker.js"
+    "./maker": "./tools/maker.js",
+    "./full": {
+      "types": "./web/runtime.d.ts",
+      "default": "./web/runtime.js"
+    }
   },
   "files": [
     "lib.js",

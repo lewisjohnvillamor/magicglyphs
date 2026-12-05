@@ -36,6 +36,25 @@ Pick the row that matches your project.
 npx magic-glyphs add heart bell cart --format react --out src/icons
 ```
 
+## What loads, and when
+
+The package splits into a small core and a sound engine, so a page downloads only what it uses.
+
+| Entry | What it is | Gzipped |
+|---|---|---|
+| `magic-glyphs` (and `/react`, `/vue`) | The core: drawing, springs, the web component. The sound engine is a dynamic import, so bundlers make it its own chunk, loaded when an icon first needs sound. | about 7 KB |
+| `magic-glyphs/audio-lean` | The sound engine alone: what the default entry loads on demand. Icons imported one by one (`magic-glyphs/icons/heart`, or files written by the CLI) carry their own sound, so nothing else is needed. | about 6 KB |
+| `magic-glyphs/audio-sounds` | The table of all 100 built-in sounds. Fetched by itself the first time a sound is asked for by name (`sound.play('chime')`, `sound-name`, or icons registered in bulk). | about 3 KB |
+| `magic-glyphs/audio` | Engine and table together. Import it to include sound up front instead of on demand. | about 9 KB |
+| `magic-glyphs/full` | Core, sound engine and table in one file, as before. | about 15 KB |
+| `web/magic-glyphs.core.all.min.js` | For a script tag: the core with the free icons. It fetches `audio.min.js` from the same folder when a page uses sound (or set `window.MG_AUDIO_SRC`). | |
+
+Sound works the same either way: settings you make before the engine arrives (`sound.set`, `sound.volume`, `sound.enable`) are kept and applied when it loads, and the engine is fetched when the browser is idle or on the visitor's first click, before any sound can play. To wait for it in your own code, use `await MagicGlyphs.sound.ready()`.
+
+**Compact data.** `magic-glyphs/icons.compact.json` holds the free icons in a compact form, about a third smaller than plain JSON. `register()` reads either form, and every keyframe and spring value is the same, so icons move exactly as before.
+
+**Faster pages.** All icons share one animation loop that runs only while something moves; an icon that never plays is never set up for motion, and icons scrolled out of view are not redrawn. Solid icons cut their details as real holes; if your page sets `--mg-bg` on the root, details are painted in that colour instead, which is cheaper when many solid icons move at once.
+
 ## Finding an icon
 
 ```bash

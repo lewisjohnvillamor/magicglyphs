@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.15.0
+
+- Lighter by default: `magic-glyphs`, `magic-glyphs/react` and `magic-glyphs/vue` load a 7 KB core (drawing and motion); the sound engine (6 KB) is a separate chunk, loaded when the browser is idle or a sound is first needed. Icons imported one by one carry their own sound (a `q` field), and the table of all 100 built-in sounds (3 KB, `magic-glyphs/audio-sounds`) loads only when a sound is asked for by name. Settings made before it arrives are kept. `sound.names()` and other sound lists are empty until it loads: `await sound.ready()`, `import 'magic-glyphs/audio'`, or use `magic-glyphs/full` for everything in one file as before.
+- Script tags: `web/magic-glyphs.core.all.min.js` (core and free icons) fetches `audio.min.js` from the same folder when needed. Minified copies of every web file (`*.min.js`).
+- Compact icon data (`mg-c1`): about a third smaller than plain JSON with identical drawings and motion. `register()` reads it, `MagicGlyphs.unpack()` expands it, the free icons ship as `magic-glyphs/icons.compact.json`, and the licence server serves the full library in this form with `?format=compact`.
+- Faster rendering: one animation loop for every icon, nothing set up for motion until an icon first plays, `trigger="none"` icons render as plain SVG, and icons scrolled out of view skip drawing while they move. On a page of 500 icons, first render is about 10% faster and animation runs at 57 frames instead of 49 in the same time.
+- Solid icons on a page that sets `--mg-bg` paint their details in it instead of masking them, which is cheaper to animate; without it they stay real holes. Masks cover a smaller area.
+- Spatial sound: each sound is placed in 3D around the listener with the browser's HRTF panner. It starts where the icon sits on screen (left or right, higher or lower), follows the icon's movement (parts that swing about a pivot sway the sound), and comes closer as the icon grows. New `space` setting (`sound-space`, 0 to 1, default 1); 0 gives the plain stereo of earlier versions. `sound.play()` and `sound.icon()` take `at: [x, y]` to place a sound yourself, and saved icons keep `space` and `move`.
+- Movement is applied as one matrix per part and parts that have not moved are skipped, which is quicker in Chrome and Firefox.
+- The built-in sounds are stored as data instead of code: the full sound engine is 9 KB instead of 10, and sounds are designed in `tools/sounds-src.js`. `sound.recipe(name)` returns a sound as an icon can carry it.
+- Generated component files no longer carry the icon's tags and category, and carry the icon's own sound.
+
 ## 0.14.2
 
 - Solid icons cut their inner details (a camera lens, a keyhole, a coin's symbol) as real holes, so they show on dark, coloured and gradient backgrounds with nothing to set. `--mg-bg` is no longer needed; if you set it, the holes are painted that colour as before.

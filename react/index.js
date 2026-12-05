@@ -5,7 +5,7 @@
 // matchText sizes the icon to the text around it and picks a line weight for its font weight. trigger="parent" plays when the button or link around it is hovered.
 // Two states: <MagicGlyph name="play" onName="pause" on={playing} /> or name="heart" onVariant="solid" on={liked}.
 // Renders the SVG on the server and the client; animation attaches after mount.
-const React=require('react');const MG=require('../web/runtime.js');
+const React=require('react');const MG=require('../web/index.js');
 function MagicGlyph(props){
   const {name,variant='outline',size=24,trigger='hover',label,className,style,sound,soundOptions,value,fillFrom,stroke,absoluteStroke,matchText,on,onName,onVariant,fillOutline}=props;
   const ref=React.useRef(null),player=React.useRef(null),val=React.useRef(value);val.current=value;const filled=value!==undefined&&value!==null;
@@ -13,6 +13,8 @@ function MagicGlyph(props){
   const cur=on&&onName&&MG.has(onName)?onName:name,curVariant=(on&&onVariant)||variant,[tw,setTw]=React.useState(null),before=React.useRef(''),wasOn=React.useRef(!!on);
   const html=React.useMemo(()=>MG.svg(cur,{style:curVariant,size:matchText&&props.size===undefined?'1.25em':size,title:label,value:filled?val.current:undefined,from:fillFrom,outline:!!fillOutline,stroke:stroke!==undefined&&stroke!==null?stroke:(matchText?tw:undefined),inline:!!matchText,absolute:absoluteStroke}),[cur,curVariant,size,label,filled,fillFrom,fillOutline,stroke,absoluteStroke,matchText,tw]);
   React.useEffect(()=>{if(matchText&&ref.current)setTw(MG.textWeight(ref.current))},[matchText]);
+  // an icon with sound starts fetching the sound engine when it mounts, so it is ready by the first hover
+  React.useEffect(()=>{if(sound&&MG.sound&&MG.sound.ready)MG.sound.ready()},[sound]);
   React.useEffect(()=>{
     if(!ref.current)return;player.current=MG.attach(ref.current,cur);
     if(wasOn.current!==!!on){wasOn.current=!!on;MG.swap(ref.current,before.current);player.current.play()}before.current=html;
@@ -23,7 +25,7 @@ function MagicGlyph(props){
   React.useEffect(()=>{if(filled&&player.current)player.current.value(value)},[value,filled]);
   const play=()=>player.current&&player.current.play();
   React.useImperativeHandle(props.playerRef,()=>({play,value:v=>player.current&&player.current.value(v)}),[]);
-  const so={};if(soundOptions)for(const k of ['sound','volume','pitch','speed','tone','pan','move','delay','src'])if(soundOptions[k]!==undefined)so['sound-'+(k==='sound'?'name':k)]=String(soundOptions[k]);
+  const so={};if(soundOptions)for(const k of ['sound','volume','pitch','speed','tone','pan','move','space','delay','src'])if(soundOptions[k]!==undefined)so['sound-'+(k==='sound'?'name':k)]=String(soundOptions[k]);
   return React.createElement('span',{...so,ref,className,sound:sound?'':undefined,style:Object.assign(matchText?{display:'inline-flex',verticalAlign:'-0.25em'}:{display:'inline-flex'},style),
     onMouseEnter:trigger==='hover'?play:undefined,onFocus:trigger==='hover'?play:undefined,onClick:trigger==='hover'||trigger==='click'?play:undefined,
     dangerouslySetInnerHTML:{__html:html}});
