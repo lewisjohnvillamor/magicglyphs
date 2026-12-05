@@ -388,6 +388,7 @@ export function App() {
                                         <option value="click">Click</option>
                                         <option value="appear">Appear</option>
                                         <option value="view">Scroll into view</option>
+                                        <option value="none">Never (still)</option>
                                     </select>
                                 </label>
                             </div>

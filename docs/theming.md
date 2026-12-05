@@ -16,9 +16,8 @@ magic-glyph {
   color: #2747f5;                    /* main colour: strokes and solid fills */
   --mg-secondary: #f5b83d;           /* duotone and glass fill */
   --mg-secondary-opacity: .35;       /* duotone fill strength, default .18 */
-  --mg-bg: #ffffff;                  /* colour knocked out of solid icons: set it to the surface behind the icon */
 }
-.dark magic-glyph { color: #e8ecf4; --mg-bg: #10141c; }
+.dark magic-glyph { color: #e8ecf4; }
 ```
 
 Because these are ordinary CSS properties they inherit, so setting them on a container themes every icon inside it.
@@ -38,7 +37,7 @@ A `stroke` on the icon wins over `--mg-stroke`. `absolute-stroke` keeps the line
 
 In exported files and native apps the weight is set when the file is made: `npx magic-glyphs add heart --format swiftui --stroke 1.25` (any format). The packages with a live control take it as a property: `stroke` in Flutter, `Stroke` in Avalonia, **Line Weight** in Godot and `Style::outline().stroke(1.25)` in Rust.
 
-**Solid icons on coloured surfaces:** set `--mg-bg` to the surface colour, otherwise the knocked-out details show as white.
+**Solid icons on any surface:** their inner details are real holes, so the background shows through on dark, coloured and gradient surfaces. To paint the holes a colour instead, set `--mg-bg`.
 
 ## In exported files
 

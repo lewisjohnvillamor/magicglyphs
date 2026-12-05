@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.2
+
+- Solid icons cut their inner details (a camera lens, a keyhole, a coin's symbol) as real holes, so they show on dark, coloured and gradient backgrounds with nothing to set. `--mg-bg` is no longer needed; if you set it, the holes are painted that colour as before.
+
 ## 0.14.1
 
 - `fill-outline`: keeps the icon's outline, in its own colour, on top of a fill of another colour (set with `--mg-fill`), at every level including full. React and Vue: `fillOutline`.

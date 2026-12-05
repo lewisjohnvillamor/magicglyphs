@@ -8,7 +8,7 @@
     if(typeof document!=='undefined')Array.prototype.forEach.call(document.querySelectorAll('magic-glyph'),function(e){if(e._render)e._render()});
     return api}
   function paint(style,kind,gid){
-    var S='fill="none" stroke="currentColor"',BG='var(--mg-bg,#fff)';
+    var S='fill="none" stroke="currentColor"',BG='var(--mg-bg,transparent)'; // solid details are real holes (see draw); --mg-bg, when set, still paints inside them
     if(kind==='f')return 'fill="currentColor" stroke="none"';
     if(kind==='d')return style==='solid'?'fill="'+BG+'" stroke="none"':'fill="currentColor" stroke="none"';
     if(kind==='o')return S;
@@ -27,8 +27,10 @@
     var layer=function(l){return '<g data-l="'+esc(l.i)+'" '+paint(style,l.k==='k'?'c':l.k,gid)+'>'+paths(l)+'</g>'};
     var body='',n=0;
     ic.L.forEach(function(l){
-      if(l.k==='k'&&style!=='solid'&&body){var id=gid+'k'+(n++);
-        defs+='<defs><mask id="'+id+'" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72"><rect x="-24" y="-24" width="72" height="72" fill="#fff"/><g data-l="'+esc(l.i)+'" fill="#000" stroke="none">'+paths(l)+'</g></mask></defs>';
+      // knockouts in every style but solid, and in solid the cut-out details (lens, keyhole, tick): a hole through what is drawn before them, so whatever is behind the icon shows through
+      var hole=l.k==='k'&&style!=='solid'?'fill="#000" stroke="none"':style==='solid'&&l.k==='d'?'fill="#000" stroke="none"':style==='solid'&&l.k==='i'?'fill="none" stroke="#000"':null;
+      if(hole&&body){var id=gid+'k'+(n++);
+        defs+='<defs><mask id="'+id+'" maskUnits="userSpaceOnUse" x="-24" y="-24" width="72" height="72"><rect x="-24" y="-24" width="72" height="72" fill="#fff"/><g data-l="'+esc(l.i)+'" '+hole+'>'+paths(l)+'</g></mask></defs>';
         body='<g mask="url(#'+id+')">'+body+'</g>'}
       body+=layer(l)});
     return{defs:defs,body:body};

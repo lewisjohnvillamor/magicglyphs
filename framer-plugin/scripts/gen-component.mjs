@@ -21,7 +21,7 @@ const MG: any = (() => {
     return module.exports
 })()
 
-type Props = { icon: string; variant: string; color: string; stroke: number; trigger: string; sound: boolean; volume: number; style?: React.CSSProperties }
+type Props = { icon: string; variant: string; color: string; stroke: number; fill: boolean; level: number; from: string; fillColor: string; keepOutline: boolean; trigger: string; sound: boolean; volume: number; style?: React.CSSProperties }
 
 /**
  * @framerSupportedLayoutWidth fixed
@@ -30,7 +30,7 @@ type Props = { icon: string; variant: string; color: string; stroke: number; tri
  * @framerIntrinsicHeight 64
  */
 export default function MagicGlyph(props: Props) {
-    const { icon, variant, color, stroke, trigger, sound, volume, style } = props
+    const { icon, variant, color, stroke, fill, level, from, fillColor, keepOutline, trigger, sound, volume, style } = props
     const ref = React.useRef<HTMLSpanElement>(null)
     const player = React.useRef<any>(null)
     const name = React.useMemo(() => {
@@ -42,7 +42,11 @@ export default function MagicGlyph(props: Props) {
             return ""
         }
     }, [icon])
-    const html = React.useMemo(() => (name ? MG.svg(name, { style: variant, size: "100%", stroke: stroke || 1.75 }) : ""), [name, variant, stroke])
+    // fill: the icon fills to a level (a rating, a battery, progress); keepOutline draws the outline in Colour over a fill in Fill colour
+    const html = React.useMemo(
+        () => (name ? MG.svg(name, { style: variant, size: "100%", stroke: stroke || 1.75, ...(fill ? { value: Math.max(0, Math.min(100, level)) / 100, from, outline: keepOutline } : {}) }) : ""),
+        [name, variant, stroke, fill, level, from, keepOutline]
+    )
     React.useEffect(() => {
         if (!ref.current || !name) return
         player.current = MG.attach(ref.current, name)
@@ -59,7 +63,7 @@ export default function MagicGlyph(props: Props) {
         <span
             ref={ref}
             {...(sound ? { sound: "", "sound-volume": String(volume) } : {})}
-            style={{ ...style, display: "flex", width: "100%", height: "100%", color }}
+            style={{ ...style, display: "flex", width: "100%", height: "100%", color, ...(fill && fillColor ? ({ "--mg-fill": fillColor } as React.CSSProperties) : {}) }}
             onMouseEnter={trigger === "hover" ? play : undefined}
             onClick={trigger === "hover" || trigger === "click" ? play : undefined}
             dangerouslySetInnerHTML={{ __html: html }}
@@ -67,13 +71,18 @@ export default function MagicGlyph(props: Props) {
     )
 }
 
-MagicGlyph.defaultProps = { icon: "", variant: "outline", color: "#1d1d1f", stroke: 1.75, trigger: "hover", sound: false, volume: 1 }
+MagicGlyph.defaultProps = { icon: "", variant: "outline", color: "#1d1d1f", stroke: 1.75, fill: false, level: 60, from: "bottom", fillColor: "#30a46c", keepOutline: true, trigger: "hover", sound: false, volume: 1 }
 
 addPropertyControls(MagicGlyph, {
     variant: { type: ControlType.Enum, title: "Style", options: ["outline", "solid", "duotone", "glass"], optionTitles: ["Outline", "Solid", "Duotone", "Glass"] },
     color: { type: ControlType.Color, title: "Colour" },
     stroke: { type: ControlType.Number, title: "Line weight", min: 1, max: 2.5, step: 0.25, displayStepper: true },
-    trigger: { type: ControlType.Enum, title: "Plays on", options: ["hover", "click", "appear", "view"], optionTitles: ["Hover", "Click", "Appear", "Scroll into view"] },
+    fill: { type: ControlType.Boolean, title: "Fill", enabledTitle: "On", disabledTitle: "Off" },
+    level: { type: ControlType.Number, title: "Level", min: 0, max: 100, step: 1, unit: "%", hidden: (p: Props) => !p.fill },
+    from: { type: ControlType.Enum, title: "Fills from", options: ["bottom", "top", "left", "right"], optionTitles: ["Bottom", "Top", "Left", "Right"], hidden: (p: Props) => !p.fill },
+    fillColor: { type: ControlType.Color, title: "Fill colour", hidden: (p: Props) => !p.fill },
+    keepOutline: { type: ControlType.Boolean, title: "Outline", enabledTitle: "Keep", disabledTitle: "Cover", hidden: (p: Props) => !p.fill },
+    trigger: { type: ControlType.Enum, title: "Plays on", options: ["hover", "click", "appear", "view", "none"], optionTitles: ["Hover", "Click", "Appear", "Scroll into view", "Never (still)"] },
     sound: { type: ControlType.Boolean, title: "Sound", enabledTitle: "On", disabledTitle: "Off" },
     volume: { type: ControlType.Number, title: "Volume", min: 0, max: 2, step: 0.1, hidden: (p: Props) => !p.sound },
     icon: { type: ControlType.String, title: "Icon data", displayTextArea: true, hidden: () => true },

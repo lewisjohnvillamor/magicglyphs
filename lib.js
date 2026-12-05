@@ -36,9 +36,9 @@ function search(query,opt){
 const pascal=n=>n.split(/[^a-z0-9]+/i).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join('').replace(/^(\d)/,'Glyph$1');
 // SVG with real colours instead of CSS variables, for files that live outside a web page
 function staticSvg(name,o){
-  o=o||{};const col=o.color||'currentColor',sec=o.secondary||col,bg=o.background||'#fff',op=o.secondaryOpacity===undefined?.18:o.secondaryOpacity;
+  o=o||{};const col=o.color||'currentColor',sec=o.secondary||col,bg=o.background||'none',op=o.secondaryOpacity===undefined?.18:o.secondaryOpacity;
   return MG.svg(name,{style:o.style||'outline',size:o.size||24,title:o.title,stroke:o.stroke}).replace(/ style="stroke-width:[^"]*"/,'') // a file outside a web page carries the plain attribute only
-    .replace(/var\(--mg-bg,#fff\)/g,bg)
+    .replace(/var\(--mg-bg,transparent\)/g,bg) // details are holes already; a background only paints inside them
     .replace(/style="fill:var\(--mg-secondary,currentColor\);fill-opacity:var\(--mg-secondary-opacity,.18\)"/g,`fill="${sec}" fill-opacity="${op}"`)
     .replace(/var\(--mg-secondary,currentColor\)/g,sec)
     .replace(/currentColor/g,col).replace(' overflow="visible"','');
