@@ -109,6 +109,8 @@ try{
     const missing=names.filter(n=>!L.known.has(n));if(missing.length)fail('Unknown icon'+(missing.length>1?'s':'')+': '+missing.join(', ')+'. Try: magic-glyphs search '+missing[0]);
     const paid=L.locked(names);if(paid.length)fail(Lic.lockedMessage(paid));
     const away=names.filter(n=>!L.byName.has(n));if(away.length)fail('Your licence is valid, but the full icon set is not on this computer yet. Run: magic-glyphs sync');
+    // anonymous count of which icons are added (names only; MAGIC_GLYPHS_TELEMETRY=0 turns it off, see tools/usage.js)
+    if(!opt.all&&!opt['dry-run'])require('../tools/usage.js').send('cli',names.map(n=>[n,'add']));
     const format=opt.format||'svg',o={style:opt.style,color:opt.color,secondary:opt.secondary,background:opt.background,size:opt.size&&+opt.size,stroke:opt.stroke===undefined?undefined:+opt.stroke};
     // React and Vue components come out typed in TypeScript projects (.tsx, lang="ts") (a tsconfig.json in this folder or above), .jsx otherwise; --ts or --js overrides
     if(format==='react'||format==='vue')o.ts=opt.ts?true:opt.js?false:(()=>{let d=process.cwd();for(;;){if(fs.existsSync(path.join(d,'tsconfig.json')))return true;const up=path.dirname(d);if(up===d)return false;d=up}})();

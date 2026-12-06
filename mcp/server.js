@@ -27,7 +27,7 @@ server.registerTool('get_icon',{title:'Get icon',
     if(!L.byName.has(name)&&L.known.has(name)){const Lic=require('../licence.js');return err(Lic.current().ok?'"'+name+'" is in the paid set. The licence is valid, but the full set is not on this computer yet. Run: npx magic-glyphs sync':Lic.lockedMessage([name])+'\nTell the user this icon needs a Magic Glyphs licence, or pick a free icon instead (search results marked "free").')}
     if(!L.byName.has(name)){const s=L.search(name,{limit:5}).map(x=>x.name);return err('No icon named "'+name+'".'+(s.length?' Did you mean: '+s.join(', ')+'?':' Use search_icons to find one.'))}
     {const Lic=require('../licence.js'),paid=L.locked([name]);if(paid.length)return err(Lic.lockedMessage(paid))}
-    try{const f=L.render(name,format||'html',{style,color,secondary,size,stroke});return text('File: '+f.file+'\n\n'+f.text)}catch(e){return err(e.message)}});
+    try{const f=L.render(name,format||'html',{style,color,secondary,size,stroke});require('../tools/usage.js').send('local-mcp',[[name,'get']],{quiet:true});return text('File: '+f.file+'\n\n'+f.text)}catch(e){return err(e.message)}});
 server.registerTool('list_sounds',{title:'List sounds',
   description:'List the built-in icon sounds by family, and how to change an icon\'s sound or give it your own audio file or designed sound. Use it when the user wants a different or custom sound.',
   inputSchema:{family:z.string().optional().describe('Only one family, e.g. "alerts" or "game"')},annotations:{readOnlyHint:true}},

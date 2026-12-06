@@ -88,3 +88,10 @@ MAGIC_GLYPHS_CUSTOM=./my-icons npx magic-glyphs add my-logo --stdout
 ```
 
 `--from` takes a file or a folder. `MAGIC_GLYPHS_CUSTOM` loads them for every command and for the MCP server, so your coding assistant can use them too. Files are checked so they can only contain drawing, motion and sound settings.
+
+
+## Usage counts
+
+`magic-glyphs add` and the local MCP server send the names of the icons they add or fetch to magicglyphs.com, so we know which icons are used and which to make next. Nothing else is sent: no file paths, project names, licence keys or ids. The command line says so once, the first time.
+
+Turn it off with `MAGIC_GLYPHS_TELEMETRY=0` (or `DO_NOT_TRACK=1`). It is always off on CI. Details are in the [privacy policy](https://magicglyphs.com/legal/privacy/#icon-usage-counts).

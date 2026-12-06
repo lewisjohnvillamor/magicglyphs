@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.1
+
+- Anonymous usage counts: `magic-glyphs add` and the local MCP server send the names of icons they add or fetch (nothing else), so the library grows where it is used. Told once on first use; off with `MAGIC_GLYPHS_TELEMETRY=0` or `DO_NOT_TRACK=1`, and always off on CI. The runtime in your app never sends anything.
+
 ## 0.15.0
 
 - Lighter by default: `magic-glyphs`, `magic-glyphs/react` and `magic-glyphs/vue` load a 7 KB core (drawing and motion); the sound engine (6 KB) is a separate chunk, loaded when the browser is idle or a sound is first needed. Icons imported one by one carry their own sound (a `q` field), and the table of all 100 built-in sounds (3 KB, `magic-glyphs/audio-sounds`) loads only when a sound is asked for by name. Settings made before it arrives are kept. `sound.names()` and other sound lists are empty until it loads: `await sound.ready()`, `import 'magic-glyphs/audio'`, or use `magic-glyphs/full` for everything in one file as before.
