@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/magic-glyphs?logo=npm&label=npm)](https://www.npmjs.com/package/magic-glyphs) [![crates.io](https://img.shields.io/crates/v/magic-glyphs?logo=rust&label=crates.io)](https://crates.io/crates/magic-glyphs) [![JSR](https://jsr.io/badges/@magicglyphs/magic-glyphs)](https://jsr.io/@magicglyphs/magic-glyphs) [![NuGet](https://img.shields.io/nuget/v/MagicGlyphs.Avalonia?logo=nuget&label=NuGet)](https://www.nuget.org/packages/MagicGlyphs.Avalonia) [![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-000000?logo=modelcontextprotocol)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.lewisjohnvillamor/magic-glyphs) [![GitHub stars](https://img.shields.io/github/stars/lewisjohnvillamor/magicglyphs?style=social)](https://github.com/lewisjohnvillamor/magicglyphs/stargazers) [![VS Code Marketplace](https://img.shields.io/badge/VS_Code-extension-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=lewisjohnvillamor.magic-glyphs) [![Framer](https://img.shields.io/badge/Framer-plugin-0055FF?logo=framer&logoColor=white)](https://www.framer.com/marketplace/plugins/magic-glyphs/) [![Magic Glyphs — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-github-lewisjohnvillamor-magic-glyphs?utm_source=badge)
 
-**Animated icons with sound, for the web, mobile, desktop, games and design tools.** Every icon has its own spring animation and a short sound you can shape, in four styles: outline, solid, duotone and glass. It includes an icon maker for your own artwork, a command line tool, and an MCP server so coding assistants can insert icons for you.
+**Animated icons with sound, for the web, mobile, desktop, games and design tools.** Every icon has its own spring animation and a short sound you can shape, in 28 styles, from outline, solid, duotone and glass to neon, sticker, pixel, metallic and holographic. It includes an icon maker for your own artwork, a command line tool, and an MCP server so coding assistants can insert icons for you.
 
 > If Magic Glyphs saves you time, please [star it on GitHub](https://github.com/lewisjohnvillamor/magicglyphs). Stars help other developers find it.
 
@@ -152,7 +152,7 @@ Use the HTML, React, Vue or Svelte setup above: Tauri, Dioxus and Leptos draw th
 | Attribute | Values | Default |
 |---|---|---|
 | `name` | Any icon name | required |
-| `variant` | `outline`, `solid`, `duotone`, `glass` | `outline` |
+| `variant` | `outline`, `solid`, `duotone`, `glass`, `tile`, `offset`, `gradient`, `neon`, `dashed`, `multicolor`, `sticker`, `sketch`, `3d`, `clay`, `glitch`, `halftone`, `hatched`, `inline`, `metallic`, `holographic`, `blueprint`, `badge`, `paper`, `pixel`, `isometric`, `emboss`, `chalk`, `stamp` ([what each looks like](docs/theming.md#styles)) | `outline` |
 | `size` | Pixels | `24` |
 | `trigger` | `hover`, `click`, `load`, `visible`, `none` | `hover` |
 | `sound` | Present to play the icon's sound; `off` to keep an icon silent | off |

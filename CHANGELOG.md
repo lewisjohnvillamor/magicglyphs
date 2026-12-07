@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.0
+
+- 24 new styles on the web, 28 in all: `tile`, `offset`, `gradient`, `neon`, `dashed`, `multicolor`, `sticker`, `sketch`, `3d`, `clay`, `glitch`, `halftone`, `hatched`, `inline`, `metallic`, `holographic`, `blueprint`, `badge`, `paper`, `pixel`, `isometric`, `emboss`, `chalk` and `stamp`, for every icon, with the same motion and sound. Set them with `variant` (or `style` in `MagicGlyphs.svg()`). New colour properties: `--mg-tile`, `--mg-tile-opacity`, `--mg-sticker`, `--mg-blueprint` and `--mg-c1` to `--mg-c4`. See [Theming](docs/theming.md#styles).
+
 ## 0.15.1
 
 - Anonymous usage counts: `magic-glyphs add` and the local MCP server send the names of icons they add or fetch (nothing else), so the library grows where it is used. Told once on first use; off with `MAGIC_GLYPHS_TELEMETRY=0` or `DO_NOT_TRACK=1`, and always off on CI. The runtime in your app never sends anything.

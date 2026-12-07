@@ -11,8 +11,14 @@
     // elements already on the page were upgraded before their data arrived: draw them now
     if(typeof document!=='undefined')Array.prototype.forEach.call(document.querySelectorAll('magic-glyph'),function(e){if(e._render)e._render()});
     return api}
-  function paint(style,kind,gid){
+  var PAL=['color-mix(in srgb,currentColor 30%,#fff)','#ffd60a','#ff375f','#0a84ff'];
+  function paint(style,kind,gid,i){
     var S='fill="none" stroke="currentColor"',BG='var(--mg-bg,transparent)'; // solid details are real holes (see draw); --mg-bg, when set, still paints inside them
+    // gradient: lines and a light fill run from the icon colour to --mg-secondary (violet unless set)
+    if(style==='gradient'){var u='url(#'+gid+'g)';return kind==='f'||kind==='d'?'fill="'+u+'" stroke="none"':kind==='c'?'fill="'+u+'" fill-opacity=".16" stroke="'+u+'"':'fill="none" stroke="'+u+'"'}
+    // dashed: every line dashed; multicolor: each closed shape filled from --mg-c1..--mg-c4 in turn (a tint of the icon colour, yellow, pink, blue), outlined in the icon colour
+    if(style==='dashed'&&kind!=='f'&&kind!=='d')return S+' stroke-dasharray="2.4 2.1"';
+    if(style==='multicolor'&&kind==='c')return 'style="fill:var(--mg-c'+(i%4+1)+','+PAL[i%4]+')" stroke="currentColor"';
     if(kind==='f')return 'fill="currentColor" stroke="none"';
     if(kind==='d')return style==='solid'?'fill="'+BG+'" stroke="none"':'fill="currentColor" stroke="none"';
     if(kind==='o')return S;
@@ -29,7 +35,8 @@
   function draw(ic,style,gid,bg){
     var defs=style==='glass'?'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--mg-secondary,currentColor)" stop-opacity=".8"/><stop offset="1" stop-color="var(--mg-secondary,currentColor)" stop-opacity=".12"/></linearGradient></defs>':'';
     var paths=function(l){return l.p.map(function(s){return '<path d="'+esc(s.d)+'"'+(s.f?' fill="'+esc(s.f)+'"':'')+(s.r?' transform="rotate('+s.r.map(Number).join(' ')+')"':'')+'/>'}).join('')};
-    var layer=function(l){return '<g data-l="'+esc(l.i)+'" '+paint(style,l.k==='k'?'c':l.k,gid)+'>'+paths(l)+'</g>'};
+    var nc=0,layer=function(l){var k=l.k==='k'?'c':l.k;return '<g data-l="'+esc(l.i)+'" '+paint(style,k,gid,k==='c'?nc++:0)+'>'+paths(l)+'</g>'};
+    if(style==='gradient')defs+='<defs><linearGradient id="'+gid+'g" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" style="stop-color:currentColor"/><stop offset="1" style="stop-color:var(--mg-secondary,#bf5af2)"/></linearGradient></defs>';
     var body='',n=0;
     ic.L.forEach(function(l){
       // knockouts in every style but solid, and in solid the cut-out details (lens, keyhole, tick): a hole through what is drawn before them, so whatever is behind the icon shows through
@@ -86,11 +93,65 @@
     var done=function(){if(ghost.parentNode)ghost.parentNode.removeChild(ghost)};gone.onfinish=done;gone.oncancel=done;
     now.animate([{opacity:0,transform:'scale(.5) rotate(60deg)'},{opacity:1,transform:'scale(1) rotate(0deg)'}],{duration:280,easing:'cubic-bezier(.34,1.56,.64,1)'});
   }
+  // Styles made of more than one drawing of the icon. Every copy keeps its data-l, so all copies move together.
+  // tile: the icon on a rounded square (--mg-tile, --mg-tile-opacity). offset: a fill set off from the outline, like a print
+  // slightly out of register (--mg-secondary, --mg-secondary-opacity). neon: a glow under the line, with a thin white highlight. sticker: a thick white edge
+  // (--mg-sticker) and a soft shadow. sketch: two wobbly pen lines. 3d: the icon stands out from the page. clay: soft and rounded, lit from the top left.
+  // glitch: red and cyan copies split off. halftone, hatched: a dotted or lined fill. inline: a double line with a gap. metallic: polished bands
+  // of the icon colour. holographic: a rainbow that stays put while the shape moves through it. blueprint: white lines on a blue tile with a grid
+  // (--mg-blueprint). badge: tile, round. paper: two paper layers with shadows. pixel: snapped to a 16-dot grid. isometric: lying on the page,
+  // seen from above at an angle. emboss: raised out of the page. chalk: a grainy line. stamp: a slightly turned rubber stamp with worn ink.
+  var LAY={tile:1,offset:1,neon:1,sticker:1,sketch:1,'3d':1,clay:1,glitch:1,halftone:1,hatched:1,inline:1,metallic:1,holographic:1,blueprint:1,badge:1,paper:1,pixel:1,isometric:1,emboss:1,chalk:1,stamp:1};
+  function layered(ic,style,gid,opt){
+    if(!LAY[style])return null;
+    var defs='',body='',f=gid+'x',U='filterUnits="userSpaceOnUse" x="-12" y="-12" width="48" height="48"';
+    var D=function(st,id,flat){var r=draw(ic,st,gid+id,flat||opt.bg);defs+=r.defs;return r.body};
+    var w=weight(opt.stroke)||weight(ic.w)||1.75,SW=function(k){return 'stroke-width:'+(opt.stroke?(w*k).toFixed(3):'calc(var(--mg-stroke,'+w+')*'+k+')')};
+    var inner=function(st,id){return '<g transform="translate(4.5 4.5) scale(.625)" style="'+SW(1.5)+'">'+D(st,id)+'</g>'};
+    var paintAll=function(b,v){return b.split('fill="currentColor" stroke="currentColor"').join(v)};
+    var noise=function(id,fq,oct,seed,k,b){return '<filter id="'+id+'" '+U+'><feTurbulence type="fractalNoise" baseFrequency="'+fq+'" numOctaves="'+oct+'" seed="'+seed+'" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 '+k+' 0 0 0 '+b+'" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>'};
+    if(style==='tile')body='<rect width="24" height="24" rx="6.5" stroke="none" style="fill:var(--mg-tile,currentColor);fill-opacity:var(--mg-tile-opacity,.14)"/>'+inner('outline','t');
+    else if(style==='badge')body='<circle cx="12" cy="12" r="12" stroke="none" style="fill:var(--mg-tile,currentColor);fill-opacity:var(--mg-tile-opacity,.14)"/>'+inner('outline','t');
+    else if(style==='blueprint'){defs+='<defs><pattern id="'+f+'p" patternUnits="userSpaceOnUse" width="3" height="3"><path d="M3 0H0V3" fill="none" stroke="#fff" stroke-width=".12" stroke-opacity=".35"/></pattern></defs>';
+      body='<rect width="24" height="24" rx="5" stroke="none" style="fill:var(--mg-blueprint,#1f4fd1)"/><rect width="24" height="24" rx="5" stroke="none" fill="url(#'+f+'p)"/><g style="color:#fff">'+inner('outline','t')+'</g>'}
+    else if(style==='glitch')body='<g transform="translate(-.8 0)" style="color:#00d5ff" opacity=".85">'+D('outline','c')+'</g><g transform="translate(.8 .2)" style="color:#ff2d6f" opacity=".85">'+D('outline','r')+'</g>'+D('outline','o');
+    else if(style==='halftone'||style==='hatched'){defs+='<defs><pattern id="'+f+'p" patternUnits="userSpaceOnUse" '+(style==='halftone'?'width="1.5" height="1.5"><circle cx=".75" cy=".75" r=".48" fill="currentColor"/>':'width="1.4" height="1.4" patternTransform="rotate(45)"><path d="M0 0V1.4" stroke="currentColor" stroke-width=".55"/>')+'</pattern></defs>';
+      body=paintAll(D('solid','s',1),'fill="url(#'+f+'p)" stroke="currentColor"').split('fill="'+'var(--mg-bg,transparent)'+'" stroke="none"').join('fill="none" stroke="currentColor"')}
+    else if(style==='inline'){var mk=D('outline','m');defs+='<defs><mask id="'+f+'m" maskUnits="userSpaceOnUse" x="-12" y="-12" width="48" height="48"><rect x="-12" y="-12" width="48" height="48" fill="#fff"/><g style="color:#000;stroke-width:.55">'+mk+'</g></mask></defs>';
+      body='<g mask="url(#'+f+'m)" style="'+SW(1.75)+'">'+D('outline','o')+'</g>'}
+    else if(style==='metallic'){defs+='<defs><linearGradient id="'+f+'g" gradientUnits="userSpaceOnUse" x1="4" y1="2" x2="20" y2="22"><stop offset="0" style="stop-color:color-mix(in srgb,currentColor 35%,#fff)"/><stop offset=".42" style="stop-color:currentColor"/><stop offset=".5" style="stop-color:color-mix(in srgb,currentColor 55%,#000)"/><stop offset=".58" style="stop-color:color-mix(in srgb,currentColor 45%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,currentColor 75%,#000)"/></linearGradient></defs>';
+      body=paintAll(D('solid','s'),'fill="url(#'+f+'g)" stroke="url(#'+f+'g)"')}
+    else if(style==='holographic'){var hm=D('solid','m');defs+='<defs><linearGradient id="'+f+'g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop offset="0" stop-color="#ff7ad9"/><stop offset=".3" stop-color="#8ec5ff"/><stop offset=".55" stop-color="#9dffd1"/><stop offset=".8" stop-color="#fff59d"/><stop offset="1" stop-color="#d0a3ff"/></linearGradient><mask id="'+f+'m" maskUnits="userSpaceOnUse" x="-12" y="-12" width="48" height="48"><g style="color:#fff">'+hm+'</g></mask></defs>';
+      body='<rect x="-6" y="-6" width="36" height="36" fill="url(#'+f+'g)" stroke="none" mask="url(#'+f+'m)"/><g opacity=".55">'+D('outline','o')+'</g>'}
+    else if(style==='paper'){defs+='<defs><filter id="'+f+'" '+U+'><feDropShadow dx="0" dy=".45" stdDeviation=".3" flood-opacity=".35"/></filter></defs>';
+      body='<g transform="translate(0 .5)" filter="url(#'+f+')" stroke-linejoin="round" style="color:color-mix(in srgb,currentColor 30%,#fff);'+SW(2.6)+'">'+D('solid','b',1)+'</g><g filter="url(#'+f+')">'+D('solid','f')+'</g>'}
+    else if(style==='pixel'){defs+='<defs><filter id="'+f+'" '+U+' primitiveUnits="userSpaceOnUse"><feFlood x="0" y="0" width=".6" height=".6"/><feComposite width="1.5" height="1.5"/><feTile result="t"/><feComposite in="SourceGraphic" in2="t" operator="in"/><feMorphology operator="dilate" radius=".75"/></filter></defs>';
+      body='<g filter="url(#'+f+')" style="'+SW(1.15)+'">'+D('solid','p')+'</g>'}
+    else if(style==='isometric'){var iso='translate(12 10.6) scale(1 .62) rotate(-45) scale(.9) translate(-12 -12)',side='';
+      for(var j=5;j>0;j--)side+='<g transform="translate(0 '+(j*.4).toFixed(2)+')"><g transform="'+iso+'">'+D('solid','e'+j,1)+'</g></g>';
+      body='<g style="color:color-mix(in srgb,currentColor 55%,#000)">'+side+'</g><g transform="'+iso+'">'+D('solid','f')+'</g>'}
+    else if(style==='emboss'){defs+='<defs><filter id="'+f+'" '+U+'><feGaussianBlur stdDeviation=".35"/></filter></defs>';
+      body='<g transform="translate(.5 .55)" filter="url(#'+f+')" style="color:#000" opacity=".28">'+D('solid','d',1)+'</g><g transform="translate(-.4 -.45)" style="color:#fff" opacity=".75">'+D('solid','h',1)+'</g>'+D('solid','f')}
+    else if(style==='chalk'){defs+='<defs>'+noise(f,'.95',2,4,7,-1.6)+'</defs>';body='<g filter="url(#'+f+')" style="'+SW(1.2)+'">'+D('outline','o')+'</g>'}
+    else if(style==='stamp'){defs+='<defs>'+noise(f,'.28',3,7,9,-2.1)+'</defs>';body='<g transform="rotate(-7 12 12)" filter="url(#'+f+')" style="'+SW(1.3)+'">'+D('duotone','o')+'</g>'}
+    else if(style==='offset')body='<g transform="translate(1.1 1.1)" style="color:var(--mg-secondary,currentColor);opacity:var(--mg-secondary-opacity,.35)">'+D('solid','s',1)+'</g>'+D('outline','o');
+    else if(style==='neon'){defs+='<defs><filter id="'+f+'" '+U+'><feGaussianBlur stdDeviation="1.2"/></filter></defs>';
+      body='<g filter="url(#'+f+')">'+D('outline','g')+'</g>'+D('outline','n')+'<g style="color:#fff;stroke-width:.55" opacity=".75">'+D('outline','h')+'</g>'}
+    else if(style==='sticker'){defs+='<defs><filter id="'+f+'" '+U+'><feDropShadow dx="0" dy=".7" stdDeviation=".7" flood-opacity=".3"/></filter></defs>';
+      body='<g filter="url(#'+f+')" stroke-linejoin="round" style="color:var(--mg-sticker,#fff);stroke-width:4.2">'+D('solid','w',1)+'</g>'+D('duotone','f')}
+    else if(style==='sketch'){defs+='<defs><filter id="'+f+'a" '+U+'><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="'+f+'b" '+U+'><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="1.3" xChannelSelector="G" yChannelSelector="R"/></filter></defs>';
+      body='<g filter="url(#'+f+'b)" opacity=".45">'+D('outline','b')+'</g><g filter="url(#'+f+'a)">'+D('outline','a')+'</g>'}
+    else if(style==='3d'){var side='';for(var i=4;i>0;i--)side+='<g transform="translate('+(i*.32).toFixed(2)+' '+(i*.38).toFixed(2)+')">'+D('solid','e'+i,1)+'</g>';
+      body='<g style="color:color-mix(in srgb,currentColor 55%,#000)">'+side+'</g>'+D('solid','f')}
+    else{defs+='<defs><radialGradient id="'+f+'r" gradientUnits="userSpaceOnUse" cx="8" cy="7" r="18"><stop offset="0" style="stop-color:color-mix(in srgb,currentColor 40%,#fff)"/><stop offset=".55" style="stop-color:currentColor"/><stop offset="1" style="stop-color:color-mix(in srgb,currentColor 70%,#000)"/></radialGradient><filter id="'+f+'" '+U+'><feDropShadow dx="0" dy="1" stdDeviation="1" flood-opacity=".3"/></filter></defs>';
+      body='<g filter="url(#'+f+')" stroke-linejoin="round">'+D('solid','c').split('fill="currentColor" stroke="currentColor"').join('fill="url(#'+f+'r)" stroke="url(#'+f+'r)"')+'</g>'}
+    return{defs:defs,body:body};
+  }
   // svg(name, {style, size, title, value, from, stroke, absolute}) -> SVG markup string (works on a server too)
   function svg(name,opt){
     var ic=REG[name];if(!ic)return '';
     opt=opt||{};var style=opt.style||'outline',size=/^\d*\.?\d+(px|em|rem|%)?$/.test(String(opt.size))?opt.size:24,gid='mg'+(++uid); // a size that is not a plain length falls back to 24, so it can never carry markup
-    var base=draw(ic,style,gid,opt.bg),defs=base.defs,body=base.body,v=level(opt.value),title=opt.title;
+    var base=layered(ic,style,gid,opt)||draw(ic,style,gid,opt.bg),defs=base.defs,body=base.body,v=level(opt.value),title=opt.title;
     if(v!==null){var from=FROM[opt.from]?opt.from:'bottom',fid=gid+'f',full=draw(ic,'solid',fid,opt.bg),r={a:{},setAttribute:function(k,x){this.a[k]=x}};edge(r,v,from,BOX);
       defs+='<defs><clipPath id="'+fid+'v"><rect data-mg-fill data-v="'+v+'" data-from="'+from+'" x="'+r.a.x+'" y="'+r.a.y+'" width="'+r.a.width+'" height="'+r.a.height+'"/></clipPath></defs>'+full.defs;
       body='<g data-mg-base>'+body+'</g><g clip-path="url(#'+fid+'v)" style="color:var(--mg-fill,currentColor)">'+full.body+'</g>';

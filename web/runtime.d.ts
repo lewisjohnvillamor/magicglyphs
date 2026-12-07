@@ -1,6 +1,6 @@
 // Types for the Magic Glyphs web runtime: import MagicGlyphs from 'magic-glyphs'
 /** The drawing style of an icon: thin lines, filled shapes, a tinted fill behind the lines, or frosted glass. */
-export type GlyphStyle = 'outline' | 'solid' | 'duotone' | 'glass';
+export type GlyphStyle = 'outline' | 'solid' | 'duotone' | 'glass' | 'tile' | 'offset' | 'gradient' | 'neon' | 'dashed' | 'multicolor' | 'sticker' | 'sketch' | '3d' | 'clay' | 'glitch' | 'halftone' | 'hatched' | 'inline' | 'metallic' | 'holographic' | 'blueprint' | 'badge' | 'paper' | 'pixel' | 'isometric' | 'emboss' | 'chalk' | 'stamp';
 /** An element made playable with MagicGlyphs.attach(). */
 export interface GlyphPlayer {
   /** Play the icon's animation, and its sound when sound is on. */

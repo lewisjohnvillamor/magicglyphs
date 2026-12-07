@@ -1,13 +1,41 @@
 # Theming
 
-## The four styles
+## Styles
+
+Every icon comes in 28 styles. All of them animate the same way, with the same sound.
 
 | Style | Look |
 |---|---|
 | `outline` | 1.75-unit strokes, no fill |
-| `solid` | Filled shapes, inner details knocked out in the background colour |
+| `solid` | Filled shapes, inner details cut out |
 | `duotone` | Outline plus a tinted fill in a second colour |
 | `glass` | Outline plus a diagonal gradient fill |
+| `tile` | The icon on a rounded square, like a settings row or an app icon |
+| `offset` | A fill set off from the outline, like a print slightly out of register |
+| `gradient` | Lines and a light fill running from the icon colour to the second colour |
+| `neon` | A glowing line with a thin white highlight, best on dark backgrounds |
+| `dashed` | Dashed lines, for drafts, offline or pending states |
+| `multicolor` | Each shape filled from a four-colour palette, outlined in the icon colour |
+| `sticker` | A thick white edge and a soft shadow |
+| `sketch` | Two slightly wobbly pen lines, like a marker drawing |
+| `3d` | The icon stands out from the page |
+| `clay` | Soft and rounded, lit from the top left |
+| `glitch` | Red and cyan copies split off to the sides |
+| `halftone` | Outline with a fill of printed dots |
+| `hatched` | Outline with a fill of diagonal pen lines |
+| `inline` | A double line with a thin gap down the middle |
+| `metallic` | Polished bands of the icon colour; pick gold, silver or chrome with `color` |
+| `holographic` | A rainbow sheen that stays put while the shape moves through it |
+| `blueprint` | White lines on a blue tile with a faint grid |
+| `badge` | The icon on a circle |
+| `paper` | Two paper layers with soft shadows |
+| `pixel` | Snapped to a 16-dot grid, like 8-bit art |
+| `isometric` | Lying on the page, seen from above at an angle |
+| `emboss` | Raised out of the page |
+| `chalk` | A grainy, chalky line |
+| `stamp` | A slightly turned rubber stamp with worn ink |
+
+The newer styles, from `tile` on, are drawn by the web runtime: the `<magic-glyph>` element, React, Vue and `MagicGlyphs.svg()`. Exported files (the CLI, native apps, Lottie, images and video) offer the first four.
 
 ## On the web: CSS
 
@@ -15,12 +43,22 @@
 magic-glyph {
   color: #2747f5;                    /* main colour: strokes and solid fills */
   --mg-secondary: #f5b83d;           /* duotone and glass fill */
-  --mg-secondary-opacity: .35;       /* duotone fill strength, default .18 */
+  --mg-secondary-opacity: .35;       /* duotone fill strength, default .18 (offset .35) */
 }
 .dark magic-glyph { color: #e8ecf4; }
 ```
 
 Because these are ordinary CSS properties they inherit, so setting them on a container themes every icon inside it.
+
+Some of the newer styles have their own colours:
+
+| Property | Style | Default |
+|---|---|---|
+| `--mg-secondary` | `duotone`, `glass`, `offset`, `gradient` (where the gradient ends) | the icon colour (`gradient`: violet) |
+| `--mg-tile`, `--mg-tile-opacity` | `tile`, `badge` | the icon colour at .14 |
+| `--mg-blueprint` | `blueprint` | blue |
+| `--mg-sticker` | `sticker` | white |
+| `--mg-c1` to `--mg-c4` | `multicolor` | a tint of the icon colour, yellow, pink, blue |
 
 ## Line weight
 

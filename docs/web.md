@@ -14,7 +14,7 @@ One script defines a custom element that works in any HTML, with or without a fr
 | Attribute | Values | Default |
 |---|---|---|
 | `name` | Any icon name | required |
-| `variant` | `outline`, `solid`, `duotone`, `glass` | `outline` |
+| `variant` | `outline`, `solid`, `duotone`, `glass`, `tile`, `offset`, `gradient`, `neon`, `dashed`, `multicolor`, `sticker`, `sketch`, `3d`, `clay`, `glitch`, `halftone`, `hatched`, `inline`, `metallic`, `holographic`, `blueprint`, `badge`, `paper`, `pixel`, `isometric`, `emboss`, `chalk`, `stamp` ([what each looks like](theming.md#styles)) | `outline` |
 | `size` | Pixels | `24` |
 | `trigger` | `hover`, `click`, `load`, `visible`, `parent`, `none` | `hover` |
 | `match-text` | sizes the icon to the text around it and picks a line weight for its font weight | off |

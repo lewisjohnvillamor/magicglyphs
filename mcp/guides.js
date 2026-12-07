@@ -1,5 +1,5 @@
 // Short per-platform instructions returned by the usage_guide tool. The full docs are in /docs.
-const web='Attributes: name, variant (outline|solid|duotone|glass), size (px), trigger (hover|click|load|visible|none), label (for screen readers). Colour follows CSS `color`; theme with --mg-secondary, --mg-secondary-opacity and --mg-bg.';
+const web='Attributes: name, variant (outline|solid|duotone|glass|tile|offset|gradient|neon|dashed|multicolor|sticker|sketch|3d|clay|glitch|halftone|hatched|inline|metallic|holographic|blueprint|badge|paper|pixel|isometric|emboss|chalk|stamp), size (px), trigger (hover|click|load|visible|none), label (for screen readers). Colour follows CSS `color`; theme with --mg-secondary, --mg-secondary-opacity and --mg-bg.';
 module.exports={
  html:'Add the script once, then use the tag anywhere:\n<script src="https://your-cdn/magic-glyphs.all.js" defer></script>\n<magic-glyph name="heart" variant="duotone" size="32" label="Like"></magic-glyph>\n'+web,
  react:"npm install magic-glyphs\n\nimport { MagicGlyph, register } from 'magic-glyphs/react';\nimport icons from 'magic-glyphs/icons.json';\nregister(icons);\n<MagicGlyph name=\"heart\" variant=\"duotone\" size={32} label=\"Like\" />\n\nTo ship only the icons you use: npx magic-glyphs add heart bell --format react --out src/icons",

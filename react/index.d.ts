@@ -1,5 +1,5 @@
 import * as React from 'react';
-export type GlyphVariant = 'outline' | 'solid' | 'duotone' | 'glass';
+export type GlyphVariant = 'outline' | 'solid' | 'duotone' | 'glass' | 'tile' | 'offset' | 'gradient' | 'neon' | 'dashed' | 'multicolor' | 'sticker' | 'sketch' | '3d' | 'clay' | 'glitch' | 'halftone' | 'hatched' | 'inline' | 'metallic' | 'holographic' | 'blueprint' | 'badge' | 'paper' | 'pixel' | 'isometric' | 'emboss' | 'chalk' | 'stamp';
 /** Shape the icon's sound. Leave a field out to keep the icon's own setting. */
 export interface GlyphSoundOptions {
   /** Use a different sound, by name (see sound.names()). */
@@ -46,7 +46,7 @@ export interface MagicGlyphProps {
   /** The icon to show while on, such as "pause" for "play". */
   onName?: string;
   /** The style to show while on, such as "solid" for a liked heart. */
-  onVariant?: 'outline' | 'solid' | 'duotone' | 'glass';
+  onVariant?: 'outline' | 'solid' | 'duotone' | 'glass' | 'tile' | 'offset' | 'gradient' | 'neon' | 'dashed' | 'multicolor' | 'sticker' | 'sketch' | '3d' | 'clay' | 'glitch' | 'halftone' | 'hatched' | 'inline' | 'metallic' | 'holographic' | 'blueprint' | 'badge' | 'paper' | 'pixel' | 'isometric' | 'emboss' | 'chalk' | 'stamp';
   /** Play the icon's sound with its animation. Browsers allow audio only after the first click or key press. */
   sound?: boolean;
   soundOptions?: GlyphSoundOptions;
