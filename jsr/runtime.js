@@ -218,7 +218,7 @@ const MagicGlyphs = (function(){
     function clear(){for(var id in layers){layers[id].t=null;layers[id].forEach(function(g){g.removeAttribute('transform')})}}
     var mover={tick:function(dt){
       var acc=host.isConnected===false?null:st.step(dt);
-      if(!acc){clear();unseen(host);return false}
+      if(!acc){clear();unseen(host);if(host._end)host._end();return false}
       if(seen(host))for(var k in acc){var gs=layers[k];if(gs){var t=transform(acc[k],org[k+'|r']||org[k+'|s']||[12,12],org[k+'|s']||org[k+'|r']||[12,12]);if(gs.t!==t){gs.t=t;for(var i=0;i<gs.length;i++)gs[i].setAttribute('transform',t)}}}
       return true}};
     // the fill level eases to a new value; with reduced motion it jumps
@@ -227,8 +227,8 @@ const MagicGlyphs = (function(){
       edge(clip,fv,clip.getAttribute('data-from'),box)}
     var label=svgEl&&svgEl.getAttribute('aria-label');if(label&&clip)label=label.replace(/, \d+%$/,'');
     var filler={tick:function(dt){dt=Math.min(.05,dt);fv+=(ft-fv)*(1-Math.exp(-dt*12));if(Math.abs(ft-fv)<.002)fv=ft;edge(clip,fv,clip.getAttribute('data-from'),box);return fv!==ft}};
-    return{play:function(){
-      if(wantsSound(host)){hook();playFor(ic,host)}
+    return{play:function(quiet){
+      if(!quiet&&wantsSound(host)){hook();playFor(ic,host)}
       if(still())return;
       if(!layers)setup();st.start();run(mover);
     },value:function(v){
@@ -438,7 +438,18 @@ const MagicGlyphs = (function(){
   if(typeof customElements!=='undefined'&&typeof HTMLElement!=='undefined'&&!customElements.get('magic-glyph')){
     var El=function(){return Reflect.construct(HTMLElement,[],El)};
     El.prototype=Object.create(HTMLElement.prototype);El.prototype.constructor=El;Object.setPrototypeOf(El,HTMLElement);
-    El.observedAttributes=['name','variant','size','label','value','fill-from','stroke','absolute-stroke','match-text','on','on-name','on-variant','fill-outline'];
+    El.observedAttributes=['name','variant','size','label','value','fill-from','stroke','absolute-stroke','match-text','on','on-name','on-variant','fill-outline','state','states','loop','hold','held'];
+    // Programmable icons.
+    //   states="idle:upload, loading:loader, done:circle-check@solid" state="loading"   one element, a named icon (and style) per state
+    //   loop            keeps playing until the attribute goes; loop="loading" loops only while in that state
+    //   hold="800"      press and hold fills the icon; a "hold" event fires when it is full, "holdcancel" if released early
+    //   events          motionend, statechange, hold, holdcancel (all bubble)
+    var statesOf=function(el){var m={},t=el.getAttribute('states');if(t)t.split(',').forEach(function(p){var i=p.indexOf(':');if(i>0){var v=p.slice(i+1).trim().split('@');m[p.slice(0,i).trim()]={n:v[0].trim(),v:v[1]&&v[1].trim()}}});return m};
+    var fire=function(el,type,detail){var ev;try{ev=new CustomEvent(type,{bubbles:true,detail:detail})}catch(e){ev=document.createEvent('CustomEvent');ev.initCustomEvent(type,true,false,detail)}el.dispatchEvent(ev)};
+    var loops=function(el){var l=el.getAttribute('loop');return l!==null&&l!=='false'&&(l===''||l.split(/[\s,]+/).indexOf(el.getAttribute('state')||'')>=0)};
+    El.prototype._end=function(){fire(this,'motionend',{name:this._n})};
+    // a loop plays the motion again every loop-gap ms (1100 by default) without waiting for the spring to settle, so a spinner keeps turning; the sound plays once
+    El.prototype._loop=function(){var me=this;clearTimeout(this._lt);if(loops(this))this._lt=setTimeout(function(){if(loops(me)&&me.isConnected&&me._p){me._p.play(true);me._loop()}},+this.getAttribute('loop-gap')||1100)};
     El.prototype.connectedCallback=function(){
       var me=this;this.style.display=this.style.display||'inline-flex';this._render();
       if(this.hasAttribute('sound'))hook();
@@ -454,29 +465,48 @@ const MagicGlyphs = (function(){
         var ev;try{ev=new CustomEvent('change',{bubbles:true,detail:{on:me.hasAttribute('on')}})}catch(e){ev=document.createEvent('CustomEvent');ev.initCustomEvent('change',true,false,{on:me.hasAttribute('on')})}me.dispatchEvent(ev)};
       this.addEventListener('click',flip);
       this.addEventListener('keydown',function(e){if(me.hasAttribute('toggle')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip()}});
-      if(t==='load')setTimeout(go,0);
+      // hold: the fill rises while the pointer (or Space/Enter) is down
+      var hS=0,hT=0,hStep=function(now){if(!hS)return;var v=Math.min(1,(now-hS)/(+me.getAttribute('hold')||800));if(me._p)me._p.value(v);
+        if(v>=1){hS=0;me.setAttribute('held','');fire(me,'hold',{});me.play();return}hT=requestAnimationFrame(hStep)};
+      var hDown=function(e){if(!me.hasAttribute('hold')||hS||me.hasAttribute('held'))return;if(e.type==='keydown'){if((e.key!==' '&&e.key!=='Enter')||e.repeat)return;e.preventDefault()}
+        if(typeof requestAnimationFrame!=='function')return;hS=performance.now()||.001;hT=requestAnimationFrame(hStep)};
+      var hUp=function(){if(!hS)return;hS=0;if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(hT);if(me._p)me._p.value(0);fire(me,'holdcancel',{})};
+      this.addEventListener('pointerdown',hDown);this.addEventListener('keydown',hDown);
+      ['pointerup','pointerleave','pointercancel','keyup','blur'].forEach(function(n){me.addEventListener(n,hUp)});
+      this.addEventListener('contextmenu',function(e){if(me.hasAttribute('hold'))e.preventDefault()});
+      if(t==='load'||loops(this))setTimeout(go,0);
       if(t==='visible'&&typeof IntersectionObserver!=='undefined'){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go();io.disconnect()}})});io.observe(this)}
     };
     // a new value eases the fill already drawn; adding or removing value, or anything else, draws the icon again
     El.prototype.attributeChangedCallback=function(a,was,now){if(!this.isConnected)return;
       if(a==='value'&&was!==null&&now!==null&&this._p&&this.querySelector('rect[data-mg-fill]')){this._p.value(now);return}
+      if(a==='held'){if(now===null&&this._p)this._p.value(0);return}
+      if(a==='loop'||a==='loop-gap'){if(loops(this))this.play();else clearTimeout(this._lt);return}
+      if(a==='state'&&was!==now&&this.hasAttribute('states')){var g0=this.querySelector('[data-mg-ghost]');if(g0)this.removeChild(g0);var b0=this.innerHTML;this._render();swap(this,b0);
+        this.play();fire(this,'statechange',{state:now,from:was});return}
       if(a==='on'&&(was===null)!==(now===null)){var g=this.querySelector('[data-mg-ghost]');if(g)this.removeChild(g);var before=this.innerHTML;this._render();swap(this,before);
         if(this._p)this._p.play();return}
       this._render()};
     El.prototype._render=function(){
       var on=this.hasAttribute('on'),n=on&&REG[this.getAttribute('on-name')]?this.getAttribute('on-name'):this.getAttribute('name'),mt=this.hasAttribute('match-text');
       if(this.hasAttribute('toggle')){this.setAttribute('aria-pressed',on?'true':'false');if(!this.hasAttribute('role'))this.setAttribute('role','button');if(!this.hasAttribute('tabindex'))this.setAttribute('tabindex','0')}
+      var S=this.hasAttribute('state')?statesOf(this)[this.getAttribute('state')]:null;if(S&&REG[S.n])n=S.n;else S=null;
+      // hold draws the icon empty and ready to fill, as a button that cannot be selected or long-press-saved
+      var hold=this.hasAttribute('hold'),val=this.getAttribute('value');if(hold){if(val===null)val=this.hasAttribute('held')?'1':'0';if(!this.hasAttribute('role'))this.setAttribute('role','button');if(!this.hasAttribute('tabindex'))this.setAttribute('tabindex','0');
+        this.style.userSelect=this.style.webkitUserSelect='none';this.style.touchAction='none';this.style.cursor=this.style.cursor||'pointer'}
       if(mt&&!this.style.verticalAlign)this.style.verticalAlign='-0.25em'; // sit on the text baseline like a letter
       // match-text: 1.25em tall and a line weight to suit the font weight around it; a size or stroke written on the icon still wins
-      var sty=(on&&this.getAttribute('on-variant'))||this.getAttribute('variant')||'outline',bg='';
+      var sty=(S&&S.v)||(on&&this.getAttribute('on-variant'))||this.getAttribute('variant')||'outline',bg='';
       // solid details: painted in --mg-bg when the page sets it (cheaper to animate), cut as real holes when it does not
-      if(sty==='solid'||this.hasAttribute('value'))bg=this.style.getPropertyValue('--mg-bg').trim()||pageBg();
-      this.innerHTML=svg(n,{style:sty,bg:bg,size:this.getAttribute('size')||(mt?'1.25em':24),title:this.getAttribute('label'),value:this.getAttribute('value'),from:this.getAttribute('fill-from'),outline:this.hasAttribute('fill-outline')&&this.getAttribute('fill-outline')!=='false',
+      if(sty==='solid'||val!==null)bg=this.style.getPropertyValue('--mg-bg').trim()||pageBg();
+      this.innerHTML=svg(n,{style:sty,bg:bg,size:this.getAttribute('size')||(mt?'1.25em':24),title:this.getAttribute('label'),value:val,from:this.getAttribute('fill-from'),outline:hold||(this.hasAttribute('fill-outline')&&this.getAttribute('fill-outline')!=='false'),
         stroke:this.getAttribute('stroke')||(mt?textWeight(this):null),inline:mt,absolute:this.hasAttribute('absolute-stroke')&&this.getAttribute('absolute-stroke')!=='false'});
       // trigger="none": plain SVG, nothing set up for motion unless something calls play()
-      this._n=n;this._p=this.getAttribute('trigger')==='none'&&!this.hasAttribute('value')?null:attach(this,n);
+      this._n=n;this._p=this.getAttribute('trigger')==='none'&&val===null?null:attach(this,n);
     };
-    El.prototype.play=function(){if(!this._p&&this._n)this._p=attach(this,this._n);if(this._p)this._p.play()};
+    El.prototype.play=function(){if(!this._p&&this._n)this._p=attach(this,this._n);if(this._p)this._p.play();this._loop()};
+    // el.state = 'done' does the same as the state attribute
+    Object.defineProperty(El.prototype,'state',{get:function(){return this.getAttribute('state')},set:function(v){if(v===null||v===undefined)this.removeAttribute('state');else this.setAttribute('state',String(v))}});
     // el.on = true does the same as the on attribute
     Object.defineProperty(El.prototype,'on',{get:function(){return this.hasAttribute('on')},set:function(v){if(v)this.setAttribute('on','');else this.removeAttribute('on')}});
     // el.value = 0.62 does the same as the value attribute

@@ -15,7 +15,10 @@ server.registerTool('search_icons',{title:'Search icons',
   async({query,category,limit})=>{
     if(category&&!L.categories()[category])return err('No category "'+category+'". Categories: '+Object.keys(L.categories()).sort().join(', '));
     const r=L.search(query,{category,limit:limit||20});
-    return text(r.length?r.map(x=>x.name+'  ['+x.category+(require('../licence.js').isFree(x.name)?', free':'')+']  '+x.tags).join('\n'):'No icons match "'+query+'". Try fewer or more general words.')});
+    const Lic=require('../licence.js'),paid=r.filter(x=>!Lic.isFree(x.name)).length;
+    // say plainly when a match exists but is in the paid library, so the assistant can tell the user instead of reporting nothing
+    const note=paid&&!Lic.current().ok?'\n\n'+(paid===r.length?'None of these is in the free set: ':paid+' of these are not in the free set: ')+'icons without "free" are in the full library and need a licence key ('+buy+'). Then: npx magic-glyphs login YOUR-KEY':'';
+    return text(r.length?r.map(x=>x.name+'  ['+x.category+(Lic.isFree(x.name)?', free':', full library')+']  '+x.tags).join('\n')+note:'No icons match "'+query+'". Try fewer or more general words.')});
 server.registerTool('list_categories',{title:'List categories',description:'List the icon categories with how many icons each has.',inputSchema:{},annotations:{readOnlyHint:true}},
   async()=>{const c=L.categories();return text(Object.keys(c).sort().map(k=>k+': '+c[k]).join('\n')+'\ntotal: '+L.total)});
 server.registerTool('get_icon',{title:'Get icon',

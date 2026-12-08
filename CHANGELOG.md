@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.0
+
+- **Programmable icons.** `<magic-glyph>` takes named `states` with a `state` to switch between them, `loop` to keep playing while something loads, and `hold` to fill while pressed. New events: `motionend`, `statechange`, `hold`, `holdcancel`.
+- **Cleaner drawings.** Thin parts that were drawn as narrow outlined boxes are now single lines (about 580 icons), tightly packed lines are spaced out, and about 110 busy or awkward designs were redrawn, including 36 animals and the Christmas tree.
+- **MCP server.** Search results say which icons are free and which are in the full library.
+- **Starter pack.** A Starter licence key opens 500 icons.
+
 ## 0.16.0
 
 - 24 new styles on the web, 28 in all: `tile`, `offset`, `gradient`, `neon`, `dashed`, `multicolor`, `sticker`, `sketch`, `3d`, `clay`, `glitch`, `halftone`, `hatched`, `inline`, `metallic`, `holographic`, `blueprint`, `badge`, `paper`, `pixel`, `isometric`, `emboss`, `chalk` and `stamp`, for every icon, with the same motion and sound. Set them with `variant` (or `style` in `MagicGlyphs.svg()`). New colour properties: `--mg-tile`, `--mg-tile-opacity`, `--mg-sticker`, `--mg-blueprint` and `--mg-c1` to `--mg-c4`. See [Theming](docs/theming.md#styles).

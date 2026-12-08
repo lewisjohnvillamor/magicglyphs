@@ -19,6 +19,7 @@ One script defines a custom element that works in any HTML, with or without a fr
 | `trigger` | `hover`, `click`, `load`, `visible`, `parent`, `none` | `hover` |
 | `match-text` | sizes the icon to the text around it and picks a line weight for its font weight | off |
 | `on`, `on-name`, `on-variant`, `toggle` | two-state icons, see below | off |
+| `states`, `state`, `loop`, `hold` | programmable icons, see below | off |
 | `label` | Text for screen readers. Leave it off for decorative icons. | none |
 
 `hover` also plays on keyboard focus and on tap. `visible` plays once when the icon scrolls into view.
@@ -49,6 +50,58 @@ One script defines a custom element that works in any HTML, with or without a fr
 ```
 
 People who turn on reduced motion get the change without the animation.
+
+## Programmable icons
+
+One element can move through named states, keep playing while something loads, and fill while it is held.
+
+### States
+
+```html
+<magic-glyph id="save" name="upload"
+  states="idle:upload, loading:refresh, done:circle-check@solid, error:circle-x"
+  state="idle" loop="loading"></magic-glyph>
+
+<script>
+  save.state = 'loading';                      // spins until the state changes
+  upload().then(() => save.state = 'done', () => save.state = 'error');
+</script>
+```
+
+`states` names an icon for each state, with an optional style after `@`. Changing `state` (the attribute or the property) spins the old drawing out, springs the new one in and plays its motion and sound. A state whose icon is not loaded keeps the `name` icon.
+
+### Loop
+
+`loop` plays the motion again and again until you remove it; the sound plays once. `loop="loading"` loops only in that state (list several with spaces). `loop-gap` sets the time between plays in milliseconds (1100 by default).
+
+```html
+<magic-glyph name="refresh" loop></magic-glyph>
+```
+
+### Hold to fill
+
+```html
+<magic-glyph id="del" name="trash" hold="800" label="Hold to delete"></magic-glyph>
+<script>
+  del.addEventListener('hold', () => { removeItem(); });
+</script>
+```
+
+While the pointer, Space or Enter is held down the icon fills. When it is full it sends `hold`, plays, and gets a `held` attribute; letting go early empties it and sends `holdcancel`. Remove `held` to reset it. The number is the time in milliseconds (800 by default). The icon becomes a focusable button, so give it a `label`.
+
+### Events
+
+| Event | When | `event.detail` |
+|---|---|---|
+| `motionend` | a motion has settled | `{ name }` |
+| `statechange` | `state` changed | `{ state, from }` |
+| `hold` | a hold reached the end | |
+| `holdcancel` | a hold was released early | |
+| `change` | a `toggle` icon was flipped | `{ on }` |
+
+All of them bubble. People who turn on reduced motion still get the state changes, the fill and the events, without the movement.
+
+In React 19 and Vue you can use the `<magic-glyph>` element directly for these; the `MagicGlyph` components do not take `states`, `loop` or `hold` yet.
 
 ## Playing from script
 
