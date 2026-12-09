@@ -1,0 +1,94 @@
+{
+ "packs": [
+  {
+   "slug": "botanical",
+   "title": "Botanical flowers"
+  }
+ ],
+ "illustrations": [
+  {
+   "n": "anemone",
+   "pack": "botanical",
+   "title": "Violet-blue anemone with a dark centre",
+   "shapes": 442,
+   "bytes": 57689
+  },
+  {
+   "n": "camellia",
+   "pack": "botanical",
+   "title": "Red camellia in full bloom with glossy leaves",
+   "shapes": 372,
+   "bytes": 53165
+  },
+  {
+   "n": "cherry-blossom",
+   "pack": "botanical",
+   "title": "Cherry blossom branch with open flowers and buds",
+   "shapes": 652,
+   "bytes": 88712
+  },
+  {
+   "n": "cosmos",
+   "pack": "botanical",
+   "title": "Pink cosmos flowers with a bud and feathery leaves",
+   "shapes": 393,
+   "bytes": 49512
+  },
+  {
+   "n": "daffodil",
+   "pack": "botanical",
+   "title": "Yellow daffodil with an orange trumpet",
+   "shapes": 133,
+   "bytes": 20267
+  },
+  {
+   "n": "dahlia",
+   "pack": "botanical",
+   "title": "Orange dahlia with layered pointed petals",
+   "shapes": 595,
+   "bytes": 86464
+  },
+  {
+   "n": "hibiscus",
+   "pack": "botanical",
+   "title": "Coral hibiscus with a long stamen column",
+   "shapes": 182,
+   "bytes": 24391
+  },
+  {
+   "n": "lavender",
+   "pack": "botanical",
+   "title": "Lavender stems in flower",
+   "shapes": 659,
+   "bytes": 95501
+  },
+  {
+   "n": "lotus",
+   "pack": "botanical",
+   "title": "Lotus",
+   "shapes": 557,
+   "bytes": 79894
+  },
+  {
+   "n": "poppy",
+   "pack": "botanical",
+   "title": "Red poppy with a dark centre and a nodding bud",
+   "shapes": 276,
+   "bytes": 38018
+  },
+  {
+   "n": "sunflower",
+   "pack": "botanical",
+   "title": "Sunflower with a seeded centre and broad leaves",
+   "shapes": 617,
+   "bytes": 75002
+  },
+  {
+   "n": "tulip",
+   "pack": "botanical",
+   "title": "Red tulip opening, with long leaves",
+   "shapes": 76,
+   "bytes": 12655
+  }
+ ]
+}

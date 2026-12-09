@@ -13,6 +13,7 @@ Usage
   magic-glyphs add --category <c> [options]
   magic-glyphs add --kit <kit> [options]      every icon in a kit, such as ecommerce (see: magic-glyphs kits)
   magic-glyphs add --all [options]
+  magic-glyphs illustrations [add <name...> | add --all] [--out <dir>]  paid illustrations: list them, or download the SVG files
   magic-glyphs bundle [name...] [--out <file>]                         one script for web pages: the runtime plus the icons you name (all if none)
   magic-glyphs static [--out <dir>] [--styles outline,solid,duotone]   plain SVG files and sprites, no JavaScript
   magic-glyphs registry [--out <dir>] [--homepage <url>]              shadcn registry files to host
@@ -139,6 +140,20 @@ try{
       console.log((opt['dry-run']?'Would write ':'Wrote ')+files.length+' file'+(files.length>1?'s':'')+' to '+dir+(files.length<=6?': '+files.map(f=>f.file).join(', '):''));
       if(format==='react'||format==='vue')console.log('These components import from the "magic-glyphs" package, so keep it installed.');}
   }
+  else if(cmd==='illustrations'||cmd==='illustration'){
+    // paid illustrations: list them, or download the SVG files into your project (any paid plan)
+    const cat=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','illustrations.json'),'utf8')),sub=pos[0]==='add'?pos.shift():'';
+    if(!sub){if(opt.json)console.log(JSON.stringify(cat.illustrations));else{cat.illustrations.forEach(i=>console.log(i.n.padEnd(18)+i.pack.padEnd(12)+i.title));console.log('\n'+cat.illustrations.length+' illustrations. Download with: magic-glyphs illustrations add <name>  (or --all)')}}
+    else{
+      const names=opt.all?cat.illustrations.map(i=>i.n):pos;if(!names.length)fail('Name an illustration, or pass --all. List them with: magic-glyphs illustrations');
+      const bad=names.filter(n=>!cat.illustrations.some(i=>i.n===n));if(bad.length)fail('No illustration called '+bad.join(', ')+'. List them with: magic-glyphs illustrations');
+      const lic=Lic.current();if(!lic.ok)failBuy('Illustrations come with the paid plans. '+lic.reason);
+      const api=apiBase();if(!/^https?:\/\//.test(api))fail('No download server is configured.');
+      const key=process.env.MAGIC_GLYPHS_KEY||JSON.parse(fs.readFileSync(Lic.storeFile(),'utf8')).key,dir=path.resolve(opt.out||'illustrations');fs.mkdirSync(dir,{recursive:true});
+      (async()=>{for(const n of names){let r;try{r=await fetch(api+'/v1/illustrations/'+n+'.svg',{headers:{authorization:'Bearer '+key,'x-mg-device':Lic.deviceId()}})}catch(e){fail('The download server could not be reached. Check your connection and try again.')}
+        if(!r.ok){let m='server answered '+r.status;try{m=(await r.json()).error||m}catch(e){}fail(m)}
+        fs.writeFileSync(path.join(dir,n+'.svg'),await r.text());console.log('Wrote '+path.relative(process.cwd(),path.join(dir,n+'.svg')))}
+      console.log('Use one with: <magic-illustration src="/illustrations/'+names[0]+'.svg"></magic-illustration>  (docs: https://magicglyphs.com/docs/illustrations/)')})().catch(e=>fail(e.message))}}
   else if(cmd==='update'){const mine=require('../package.json').version;
     const newer=(a,b)=>{const x=a.split(/[.-]/).map(Number),y=b.split(/[.-]/).map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
     (async()=>{let latest=null;try{const r=await fetch('https://registry.npmjs.org/magic-glyphs/latest');if(r.ok)latest=(await r.json()).version}catch(e){}

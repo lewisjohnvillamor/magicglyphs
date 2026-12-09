@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.0
+
+- **Flower icons.** Six flowers are redrawn with separate, evenly spaced petals that open one after another (cherry-blossom, daffodil, hibiscus, poppy, sunflower, tulip), and five are new: anemone, camellia, cosmos, dahlia and lotus-bloom.
+- **Illustrations.** A first pack of 12 detailed, animated botanical flowers for paid plans. Download them with `magic-glyphs illustrations add <name>`; play them on scroll, tap or hover, with sound, through the new `<magic-illustration>` element (`magic-glyphs/illustration`). See [Illustrations](docs/illustrations.md).
+
 ## 0.17.1
 
 - **Enter and exit effects.** `enter` and `exit` take `fade`, `pop`, `rise`, `drop` or `spin`; the `hide` attribute, `hide()` and `show()` take an icon away and bring it back. New events: `enterend`, `exitend`.

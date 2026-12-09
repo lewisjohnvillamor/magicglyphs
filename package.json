@@ -1,6 +1,6 @@
 {
   "name": "magic-glyphs",
-  "version": "0.17.1",
+  "version": "0.18.0",
   "description": "Animated icon library with sound: spring-animated SVG icons for React, Next.js, Vue, Nuxt, Svelte, Astro, shadcn, HTML, Tailwind, Lottie (iOS, Android, Flutter, Windows) and a CLI and MCP server. 120 icons free.",
   "license": "MIT",
   "author": {
@@ -23,6 +23,7 @@
     },
     "./core/all": "./web/magic-glyphs.core.all.js",
     "./audio": "./web/audio.js",
+    "./illustration": "./web/illustration.js",
     "./audio-lean": "./web/audio-lean.js",
     "./audio-sounds": "./web/audio-sounds.js",
     "./sounds": {
