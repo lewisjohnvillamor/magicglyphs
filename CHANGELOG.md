@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.2
+
+- **Everyday icons.** Motion rebuilt for 83 of the most-used icons (bell, heart, trash, send, download, search, settings, mail, lock, cart, chat, charts, code, truck, party-popper and more): a small wind-up, parts that move one after another, and a settle. The drawings are unchanged.
+- **Weather.** Layered, sequenced motion for 16 weather icons: sun rays pulse in a wave, rain and snow fall drop by drop, lightning flashes twice, wind gusts sweep out, the umbrella snaps open. New: lightning and weather-vane.
+- **Sea life.** Layered, sequenced motion for anchor, jellyfish, shell, starfish, turtle and whale (the jellyfish and shell are also redrawn). New: angelfish, monstera, pearl and sea-turtle.
+
 ## 0.18.1
 
 - **Nature icons.** Redrawn with separate parts that move on their own: daisy, four-leaf-clover, snowflake and spring-blossom. New: coral, eucalyptus, ginkgo, pine-cone and succulent.

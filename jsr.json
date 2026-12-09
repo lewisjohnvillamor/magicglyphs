@@ -1,6 +1,6 @@
 {
   "name": "@magicglyphs/magic-glyphs",
-  "version": "0.18.1",
+  "version": "0.18.2",
   "exports": {
     ".": "./jsr/runtime.js",
     "./all": "./jsr/all.js",
