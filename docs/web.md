@@ -19,7 +19,7 @@ One script defines a custom element that works in any HTML, with or without a fr
 | `trigger` | `hover`, `click`, `load`, `visible`, `parent`, `none` | `hover` |
 | `match-text` | sizes the icon to the text around it and picks a line weight for its font weight | off |
 | `on`, `on-name`, `on-variant`, `toggle` | two-state icons, see below | off |
-| `states`, `state`, `loop`, `hold` | programmable icons, see below | off |
+| `states`, `state`, `loop`, `hold`, `enter`, `exit`, `hide` | programmable icons, see below | off |
 | `label` | Text for screen readers. Leave it off for decorative icons. | none |
 
 `hover` also plays on keyboard focus and on tap. `visible` plays once when the icon scrolls into view.
@@ -89,12 +89,27 @@ One element can move through named states, keep playing while something loads, a
 
 While the pointer, Space or Enter is held down the icon fills. When it is full it sends `hold`, plays, and gets a `held` attribute; letting go early empties it and sends `holdcancel`. Remove `held` to reset it. The number is the time in milliseconds (800 by default). The icon becomes a focusable button, so give it a `label`.
 
+### Enter and exit
+
+```html
+<magic-glyph id="tick" name="check" enter="pop" exit="fade" hide></magic-glyph>
+<script>
+  tick.show();   // pops in, then plays its motion and sound
+  tick.hide();   // fades out, and keeps its place in the layout
+</script>
+```
+
+`enter` plays when the icon first appears and each time it is shown again; `exit` plays when it is hidden (it uses the `enter` effect backwards if you leave it out). The effects are `fade`, `pop`, `rise`, `drop` and `spin`. The `hide` attribute does the same as `hide()` and `show()`, so a framework can bind it to a condition. `enter-ms` and `exit-ms` set the time in milliseconds (220 by default).
+
+The icon is an ordinary element, so your own CSS and Tailwind classes work on it too: it takes the text colour (`text-blue-500`), and `opacity-0`, `transition-opacity` or your own keyframes apply to it like any other element.
+
 ### Events
 
 | Event | When | `event.detail` |
 |---|---|---|
 | `motionend` | a motion has settled | `{ name }` |
 | `statechange` | `state` changed | `{ state, from }` |
+| `enterend`, `exitend` | an enter or exit effect finished | |
 | `hold` | a hold reached the end | |
 | `holdcancel` | a hold was released early | |
 | `change` | a `toggle` icon was flipped | `{ on }` |

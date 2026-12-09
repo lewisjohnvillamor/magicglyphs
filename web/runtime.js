@@ -423,7 +423,7 @@
   if(typeof customElements!=='undefined'&&typeof HTMLElement!=='undefined'&&!customElements.get('magic-glyph')){
     var El=function(){return Reflect.construct(HTMLElement,[],El)};
     El.prototype=Object.create(HTMLElement.prototype);El.prototype.constructor=El;Object.setPrototypeOf(El,HTMLElement);
-    El.observedAttributes=['name','variant','size','label','value','fill-from','stroke','absolute-stroke','match-text','on','on-name','on-variant','fill-outline','state','states','loop','hold','held'];
+    El.observedAttributes=['name','variant','size','label','value','fill-from','stroke','absolute-stroke','match-text','on','on-name','on-variant','fill-outline','state','states','loop','hold','held','hide'];
     // Programmable icons.
     //   states="idle:upload, loading:loader, done:circle-check@solid" state="loading"   one element, a named icon (and style) per state
     //   loop            keeps playing until the attribute goes; loop="loading" loops only while in that state
@@ -433,6 +433,19 @@
     var fire=function(el,type,detail){var ev;try{ev=new CustomEvent(type,{bubbles:true,detail:detail})}catch(e){ev=document.createEvent('CustomEvent');ev.initCustomEvent(type,true,false,detail)}el.dispatchEvent(ev)};
     var loops=function(el){var l=el.getAttribute('loop');return l!==null&&l!=='false'&&(l===''||l.split(/[\s,]+/).indexOf(el.getAttribute('state')||'')>=0)};
     El.prototype._end=function(){fire(this,'motionend',{name:this._n})};
+    // Enter and exit. enter="fade|pop|rise|drop|spin" plays when the icon appears; exit="..." when it goes.
+    // The hide attribute (or el.hide() / el.show()) takes the icon away and brings it back, keeping its place in the layout.
+    // enter-ms / exit-ms set the time (220 ms by default). Events: enterend, exitend. Reduced motion gets a plain fade.
+    var FX={fade:[{opacity:0},{opacity:1}],pop:[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)'}],rise:[{opacity:0,transform:'translateY(35%)'},{opacity:1,transform:'none'}],
+      drop:[{opacity:0,transform:'translateY(-35%)'},{opacity:1,transform:'none'}],spin:[{opacity:0,transform:'rotate(-90deg) scale(.6)'},{opacity:1,transform:'none'}]};
+    El.prototype._fx=function(out){var me=this,name=this.getAttribute(out?'exit':'enter')||(out?this.getAttribute('enter'):null),k=FX[name],done=function(){me._fa=null;if(out)me.style.visibility='hidden';fire(me,out?'exitend':'enterend',{})};
+      if(this._fa){try{this._fa.cancel()}catch(e){}this._fa=null}
+      if(!out)this.style.visibility='';
+      if(!k||typeof this.animate!=='function'){done();return}
+      if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)k=FX.fade;
+      var a=this._fa=this.animate(out?k.slice().reverse():k,{duration:+this.getAttribute(out?'exit-ms':'enter-ms')||220,easing:out?'ease-in':'cubic-bezier(.2,.9,.3,1.2)',fill:'both'});
+      a.onfinish=function(){if(me._fa!==a)return;try{a.cancel()}catch(e){}done()}};
+    El.prototype.hide=function(){this.setAttribute('hide','')};El.prototype.show=function(){this.removeAttribute('hide')};
     // a loop plays the motion again every loop-gap ms (1100 by default) without waiting for the spring to settle, so a spinner keeps turning; the sound plays once
     El.prototype._loop=function(){var me=this;clearTimeout(this._lt);if(loops(this))this._lt=setTimeout(function(){if(loops(me)&&me.isConnected&&me._p){me._p.play(true);me._loop()}},+this.getAttribute('loop-gap')||1100)};
     El.prototype.connectedCallback=function(){
@@ -459,12 +472,14 @@
       this.addEventListener('pointerdown',hDown);this.addEventListener('keydown',hDown);
       ['pointerup','pointerleave','pointercancel','keyup','blur'].forEach(function(n){me.addEventListener(n,hUp)});
       this.addEventListener('contextmenu',function(e){if(me.hasAttribute('hold'))e.preventDefault()});
+      if(this.hasAttribute('hide'))this.style.visibility='hidden';else if(this.hasAttribute('enter'))this._fx(false);
       if(t==='load'||loops(this))setTimeout(go,0);
       if(t==='visible'&&typeof IntersectionObserver!=='undefined'){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){go();io.disconnect()}})});io.observe(this)}
     };
     // a new value eases the fill already drawn; adding or removing value, or anything else, draws the icon again
     El.prototype.attributeChangedCallback=function(a,was,now){if(!this.isConnected)return;
       if(a==='value'&&was!==null&&now!==null&&this._p&&this.querySelector('rect[data-mg-fill]')){this._p.value(now);return}
+      if(a==='hide'){if((was===null)!==(now===null)){this._fx(now!==null);if(now===null&&this.getAttribute('trigger')!=='none'&&this.getAttribute('trigger')!=='manual')this.play()}return}
       if(a==='held'){if(now===null&&this._p)this._p.value(0);return}
       if(a==='loop'||a==='loop-gap'){if(loops(this))this.play();else clearTimeout(this._lt);return}
       if(a==='state'&&was!==now&&this.hasAttribute('states')){var g0=this.querySelector('[data-mg-ghost]');if(g0)this.removeChild(g0);var b0=this.innerHTML;this._render();swap(this,b0);

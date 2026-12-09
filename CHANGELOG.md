@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.1
+
+- **Enter and exit effects.** `enter` and `exit` take `fade`, `pop`, `rise`, `drop` or `spin`; the `hide` attribute, `hide()` and `show()` take an icon away and bring it back. New events: `enterend`, `exitend`.
+
 ## 0.17.0
 
 - **Programmable icons.** `<magic-glyph>` takes named `states` with a `state` to switch between them, `loop` to keep playing while something loads, and `hold` to fill while pressed. New events: `motionend`, `statechange`, `hold`, `holdcancel`.
