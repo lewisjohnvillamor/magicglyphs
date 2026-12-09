@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.1
+
+- **Nature icons.** Redrawn with separate parts that move on their own: daisy, four-leaf-clover, snowflake and spring-blossom. New: coral, eucalyptus, ginkgo, pine-cone and succulent.
+
 ## 0.18.0
 
 - **Flower icons.** Six flowers are redrawn with separate, evenly spaced petals that open one after another (cherry-blossom, daffodil, hibiscus, poppy, sunflower, tulip), and five are new: anemone, camellia, cosmos, dahlia and lotus-bloom.
