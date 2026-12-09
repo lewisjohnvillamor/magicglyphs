@@ -4,7 +4,7 @@ const fs=require('fs');const d=require('../data/icons.json');
 const VERB={r:['turns','spins'],s:['pops','pops in'],sx:['stretches','stretches'],sy:['squashes','springs up'],tx:['slides','slides in'],ty:['bounces','drops in']};
 const vague=id=>/^[a-z]?\d*$/.test(id)||id.length<3||/^(s|g|body|base|shape|main|bg)$/.test(id);
 const words=id=>id.replace(/[-_]/g,' ').replace(/(\D)(\d)/g,'$1 $2').replace(/\d+/g,'').trim();
-const ALIAS={bdg:'badge',badge:'badge',g:'symbol',sym:'symbol',clap:'clapper',arr:'arrow',arrs:'arrows',pil:'pillows',win:'window',btn:'button',str:'string',bub:'bubbles',d:'dots'};
+const ALIAS={han:'handle',bas:'basket',wh:'wheels',hd:'handle',lg:'legs',sh:'shackle',spk:'speaker',st:'stem',cur:'cursor',bdg:'badge',badge:'badge',g:'symbol',sym:'symbol',clap:'clapper',arr:'arrow',arrs:'arrows',pil:'pillows',win:'window',btn:'button',str:'string',bub:'bubbles',d:'dots'};
 const plural=v=>v.replace(/^(\w+?)(es|s)\b/,(m,a,b)=>/(sh|ch|ss|x)$/.test(a)?a:(b==='es'&&!/(sh|ch|ss|x)$/.test(a)?a+'e':a));
 const out={};
 for(const ic of d.icons){

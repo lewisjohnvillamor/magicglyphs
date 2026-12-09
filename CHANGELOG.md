@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.3
+
+- **More everyday icons.** Motion rebuilt for 85 more: arrows, check, plus, warning, alarm, stopwatch, devices (laptop, monitor, phone, keyboard, router), editing tools, media controls, shields and doors. The drawings are unchanged.
+- **Variants follow.** 398 badge variants of those icons (monitor-play, send-plus, settings-lock and so on) now move the same way as the icon they are built on.
+
 ## 0.18.2
 
 - **Everyday icons.** Motion rebuilt for 83 of the most-used icons (bell, heart, trash, send, download, search, settings, mail, lock, cart, chat, charts, code, truck, party-popper and more): a small wind-up, parts that move one after another, and a settle. The drawings are unchanged.
