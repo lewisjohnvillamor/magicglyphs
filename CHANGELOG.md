@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.4
+
+- **More families.** Motion rebuilt for 117 more icons and 1,048 of their variants: speech bubbles, chats, cards and banknotes, calculator, bank, books, checklist, barcode, boombox, clapperboard, curtain, drums, equalizer, dialpad, conveyor, factory, faucet and others. The drawings are unchanged.
+
 ## 0.18.3
 
 - **More everyday icons.** Motion rebuilt for 85 more: arrows, check, plus, warning, alarm, stopwatch, devices (laptop, monitor, phone, keyboard, router), editing tools, media controls, shields and doors. The drawings are unchanged.
