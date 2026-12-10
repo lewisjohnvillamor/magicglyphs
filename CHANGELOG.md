@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.5
+
+- **More families.** Motion rebuilt for 60 more icons and 504 of their variants: flowchart, gantt, gauge, gavel, gong, harp, headset, house, invoice, kanban, landline, leaderboard and others. The drawings are unchanged.
+
 ## 0.18.4
 
 - **More families.** Motion rebuilt for 117 more icons and 1,048 of their variants: speech bubbles, chats, cards and banknotes, calculator, bank, books, checklist, barcode, boombox, clapperboard, curtain, drums, equalizer, dialpad, conveyor, factory, faucet and others. The drawings are unchanged.
