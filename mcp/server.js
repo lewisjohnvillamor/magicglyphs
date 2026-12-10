@@ -93,11 +93,11 @@ server.registerTool('icon_parts',{title:'Show the parts of a logo or drawing',
 
 const MOTION_NAMES=Object.keys(require('../tools/maker.js').MOTIONS);
 server.registerTool('make_icon',{title:'Animate a logo or drawing (icon maker)',
-  description:'Turn the user\'s own SVG or PNG into an animated icon with sound, like the icon maker at magicglyphs.com/maker. Give a motion for the whole thing and, optionally, a different motion or a start delay per part (part numbers from icon_parts). Saves the icon as JSON in the project (magic-glyphs-icons/ or the MAGIC_GLYPHS_CUSTOM folder) so get_icon, add_icons and the CLI can use it by name, and returns a preview and ready code. Motions: '+MOTION_NAMES.map(n=>n+' ('+require('../tools/maker.js').MOTIONS[n].about+')').join(', ')+'. Needs a Magic Glyphs licence.',
+  description:'Turn the user\'s own SVG or PNG into an animated icon with sound, like the icon maker at magicglyphs.com/maker. Give a motion for the whole thing and, optionally, a different motion, a start delay or its own timing (amount, speed, bounce) per part (part numbers from icon_parts). Saves the icon as JSON in the project (magic-glyphs-icons/ or the MAGIC_GLYPHS_CUSTOM folder) so get_icon, add_icons and the CLI can use it by name, and returns a preview and ready code. Motions: '+MOTION_NAMES.map(n=>n+' ('+require('../tools/maker.js').MOTIONS[n].about+')').join(', ')+'. Needs a Magic Glyphs licence.',
   inputSchema:{svg:z.string().max(400000).optional().describe('SVG markup'),file:z.string().optional().describe('Path to an .svg or .png file'),
     name:z.string().regex(/^[a-z0-9][a-z0-9-]{0,59}$/).describe('Lowercase name with dashes, e.g. "acme-logo"'),
     motion:z.enum(MOTION_NAMES).optional().describe('Motion for every part not given its own. Default "pop"'),
-    parts:z.array(z.object({part:z.number().int().min(1).describe('Part number from icon_parts'),motion:z.enum(MOTION_NAMES).optional(),delay:z.number().min(0).max(3000).optional().describe('ms before this part starts'),
+    parts:z.array(z.object({part:z.number().int().min(1).describe('Part number from icon_parts'),motion:z.enum(MOTION_NAMES).optional(),delay:z.number().min(0).max(3000).optional().describe('ms before this part starts'),amount:z.number().min(.2).max(2).optional().describe('How far this part moves, 1 = normal'),speed:z.number().min(.5).max(2).optional().describe('How fast this part moves, 1 = normal, 2 = twice as fast'),bounce:z.number().min(.4).max(2).optional().describe('How much this part bounces at the end, 1 = normal'),
       still:z.boolean().optional().describe('Keep this part still'),path:z.object({pts:z.array(z.tuple([z.number(),z.number(),z.number()])).min(2).max(60)}).optional().describe('For motion "path": [[ms, x, y], ...] in grid units (the icon is 24 wide) from where the part starts')})).optional(),
     strength:z.number().min(.2).max(2).optional().describe('How far it moves, 1 = normal'),feel:z.enum(['snappy','normal','bouncy']).optional(),
     sound:z.string().regex(/^[a-z0-9]{1,20}$/).optional().describe('Sound name (see list_sounds or suggest_sounds). Default: the first motion\'s own sound'),
@@ -115,11 +115,51 @@ server.registerTool('make_icon',{title:'Animate a logo or drawing (icon maker)',
       const ic=L.checkIcon(raw,'make_icon'),dir=saveDir(a.save_to);fs.mkdirSync(dir,{recursive:true});
       const file=path.join(dir,a.name+'.json');fs.writeFileSync(file,JSON.stringify(ic)+'\n');L.addCustom(file);madeDirs.add(dir);
       const f=M.filmstrip(L.MG,ic,{}),code=L.render(a.name,a.format||'react',{});
-      const desc=M.describe(art.parts),own=(a.parts||[]).map(p=>'part '+p.part+': '+(p.still?'still':(p.motion||a.motion||'pop'))+(p.delay?' after '+p.delay+' ms':'')).join('; ');
+      const desc=M.describe(art.parts),own=(a.parts||[]).map(p=>'part '+p.part+': '+(p.still?'still':(p.motion||a.motion||'pop'))+(p.delay?' after '+p.delay+' ms':'')+(p.amount||p.speed||p.bounce?' with its own timing':'')).join('; ');
       return{content:[{type:'text',text:'Made "'+a.name+'" from '+art.parts.length+' part'+(art.parts.length>1?'s':'')+'. Everything: '+(a.motion||'pop')+(own?'; '+own:'')+'. Sound: '+ic.s+'. Saved to '+file+'.\n'+desc.map(p=>p.text).join('\n')+
         '\nFrames left to right at '+f.times.join(', ')+' s; check the picture matches what the user asked for and adjust if not.'+
-        (dir===require('path').resolve('magic-glyphs-icons')?'\nIt works by name in this project from now on: the CLI and this server load ./magic-glyphs-icons automatically.':'\nTo use it by name in other sessions and the CLI, set MAGIC_GLYPHS_CUSTOM='+dir+'.')+' More formats: add_icons with name "'+a.name+'". Fine-tune it visually at https://magicglyphs.com/maker (Import JSON).\n\nFile: '+code.file+'\n\n'+code.text},image(f.png)]}}
+        (dir===require('path').resolve('magic-glyphs-icons')?'\nIt works by name in this project from now on: the CLI and this server load ./magic-glyphs-icons automatically.':'\nTo use it by name in other sessions and the CLI, set MAGIC_GLYPHS_CUSTOM='+dir+'.')+' More formats: add_icons with name "'+a.name+'". Fine-tune it visually at https://magicglyphs.com/maker (Import JSON). share_icon makes a link to send it to someone.\n\nFile: '+code.file+'\n\n'+code.text},image(f.png)]}}
     catch(e){return err(e.message)}});
+
+// ---------------- new in 0.18.6: share links and illustrations ----------------
+// the same link format as the icon maker's "Copy share link": the icon travels inside the link, nothing is uploaded
+const drawingOf=ic=>ic.L.map(l=>l.p.map(p=>p.d).join(' ')).join('|');
+server.registerTool('share_icon',{title:'Share link for an icon',
+  description:'Make a link that plays one icon with its sound in the browser and lets the receiver open a copy in the icon maker, without a licence. Works for icons made with make_icon (or any custom icon in the project) and for the free library icons. Paid library icons cannot be shared this way, because the link would hand out the paid drawing. The icon travels inside the link itself; nothing is uploaded. Needs a Magic Glyphs licence.',
+  inputSchema:{name:z.string().describe('Icon name: one made with make_icon, or a free library icon')},annotations:{readOnlyHint:true}},
+  async({name})=>{
+    if(!paidOk())return err('Share links need a Magic Glyphs licence; they come with the icon maker in every paid plan. '+(Lic.current().reason||'')+'\nBuy: '+buy+'  Then: npx magic-glyphs login YOUR-KEY');
+    if(!L.byName.has(name)&&L.known.has(name))return err('"'+name+'" is a paid library icon, so it cannot go in a public link. Show it with a GIF or video instead, or use it as code in the project.');
+    const ic=L.byName.get(name);if(!ic)return err('No icon named "'+name+'" on this computer. Make one with make_icon first, or use a free library icon.');
+    const refuse='"'+name+'" is a paid library icon, so it cannot go in a public link. Show it with a GIF or video instead (add_icons or the icon maker), or use it as code in the project.';
+    if(!L.custom.has(name)&&!Lic.isFree(name))return err(refuse);
+    if(L.custom.has(name)){const mine=drawingOf(ic);for(const[n,o]of L.byName){if(n===name||L.custom.has(n)||Lic.isFree(n))continue;if(o.L&&drawingOf(o)===mine)return err(refuse.replace('"'+name+'" is a paid library icon','"'+name+'" has the drawing of the paid library icon "'+n+'"'))}}
+    const c=JSON.parse(JSON.stringify(ic));let dropped=false;delete c.t;delete c.c;
+    if(c.S&&c.S.custom&&c.S.custom.src){delete c.S.custom;dropped=true;if(c.s==='custom')c.s='tap'}
+    const packed='1.'+require('zlib').deflateRawSync(Buffer.from(JSON.stringify(c))).toString('base64').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    if(packed.length>6000)return err('"'+name+'" has too much detail to fit in a link ('+packed.length+' characters; the limit is 6000). Send the exported file instead (add_icons).');
+    return text('Share link for "'+name+'":\nhttps://magicglyphs.com/share/#i='+packed+'\n\nAnyone with the link sees the icon play, hears it on tap, and can open a copy in the icon maker. Nothing was uploaded: the icon is inside the link.'+(dropped?'\nIts recorded sound is too large for a link, so the link plays a standard sound.':''))});
+
+const ILLUS=()=>JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','illustrations.json'),'utf8'));
+const illusUse=n=>'<script type="module">import \'magic-glyphs/illustration\';</script>\n<magic-illustration src="/illustrations/'+n+'.svg" trigger="view"></magic-illustration>\nTriggers: view, tap, hover, load, manual. Add the sound attribute for sound. The file also works as a plain animated SVG in an <img>. Docs: https://magicglyphs.com/docs/illustrations/';
+server.registerTool('list_illustrations',{title:'List illustrations',
+  description:'The detailed animated illustrations that come with the paid plans (larger artwork than icons, e.g. botanical flowers for a hero or an empty state). Returns each name, its pack and what it shows. Use add_illustrations to download the files.',
+  inputSchema:{},annotations:{readOnlyHint:true}},
+  async()=>{const c=ILLUS();return text(c.illustrations.map(i=>i.n+'  ['+((c.packs.find(p=>p.slug===i.pack)||{}).title||i.pack)+']  '+i.title).join('\n')+'\n\n'+c.illustrations.length+' illustrations, included in every paid plan'+(paidOk()?'.':' ('+buy+').')+' Download with add_illustrations, then:\n'+illusUse(c.illustrations[0].n))});
+server.registerTool('add_illustrations',{title:'Add illustrations to the project',
+  description:'Download paid illustrations as animated SVG files into the project (default folder: illustrations/; for a website put them where static files are served, e.g. public/illustrations). Names come from list_illustrations. Needs a Magic Glyphs licence on a paid plan.',
+  inputSchema:{names:z.array(z.string().regex(/^[a-z0-9-]{1,60}$/)).min(1).max(40).describe('Illustration names'),out:z.string().optional().describe('Folder to write the .svg files in, default "illustrations"')}},
+  async({names,out})=>{
+    const c=ILLUS(),bad=names.filter(n=>!c.illustrations.some(i=>i.n===n));if(bad.length)return err('No illustration called '+bad.join(', ')+'. Use list_illustrations.');
+    const lic=Lic.current();if(!lic.ok)return err('Illustrations come with the paid plans. '+(lic.reason||'')+'\nBuy: '+buy+'  Then: npx magic-glyphs login YOUR-KEY');
+    const api=(process.env.MAGIC_GLYPHS_API||(require('../package.json').magicGlyphs||{}).api||'').replace(/\/$/,'');if(!/^https?:\/\//.test(api))return err('No download server is configured.');
+    let key=process.env.MAGIC_GLYPHS_KEY;if(!key){try{key=JSON.parse(fs.readFileSync(Lic.storeFile(),'utf8')).key}catch(e){return err('No licence key found on this computer. Run: npx magic-glyphs login YOUR-KEY')}}
+    const dir=path.resolve(out||'illustrations'),wrote=[];
+    for(const n of names){let r;try{r=await fetch(api+'/v1/illustrations/'+n+'.svg',{headers:{authorization:'Bearer '+key,'x-mg-device':Lic.deviceId()}})}catch(e){return err('The download server could not be reached. Check the connection and try again.'+(wrote.length?' Already written: '+wrote.join(', '):''))}
+      if(!r.ok){let m='the server answered '+r.status;try{m=(await r.json()).error||m}catch(e){}return err('Could not download "'+n+'": '+m+(wrote.length?'\nAlready written: '+wrote.join(', '):''))}
+      const svg=await r.text();if(!/data-mg-illustration/.test(svg))return err('The download for "'+n+'" was not an illustration file. Nothing was written for it.');
+      fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,n+'.svg'),svg);wrote.push(path.relative(process.cwd(),path.join(dir,n+'.svg')))}
+    return text('Wrote '+wrote.join(', ')+'.\n\nUse one:\n'+illusUse(names[0]))});
 
 server.registerTool('migrate_icons',{title:'Switch from another icon set',
   description:'Move a project from Lucide, Heroicons, react-icons, Font Awesome, Material (MUI), Tabler, Phosphor, Feather, Radix or Iconoir to Magic Glyphs. Finds the icon imports, matches each icon to a Magic Glyphs icon, and rewrites React and Vue code to <MagicGlyph name="..." />. Give code (returns the rewritten code), a file, or a folder (scans the project). With write: true it changes the files; without, it only reports the plan. Icons with no good match are left as they are.',

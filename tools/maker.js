@@ -261,7 +261,7 @@ function describe(parts) {
 
 // ---------- building the icon ----------
 // o: {name, parts (from load), mode 'filled'|'outline', motion (for every part not listed), strength, feel,
-//     each: [{part (1-based) or id, motion, delay ms, still, path:{pts:[[ms,x,y],...]}}], sound, soundSettings, tags, details: [part numbers]}
+//     each: [{part (1-based) or id, motion, delay ms, amount .2-2, speed .5-2, bounce .4-2, still, path:{pts:[[ms,x,y],...]}}], sound, soundSettings, tags, details: [part numbers]}
 function build(o) {
   const parts = o.parts, mode = ['outline', 'filled'].includes(o.mode) ? o.mode : 'auto', strength = Math.max(.2, Math.min(2, +o.strength || 1)), feel = FEEL[o.feel] || FEEL.normal;
   const name = String(o.name || 'my-icon').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'my-icon';
@@ -271,18 +271,24 @@ function build(o) {
   for (const e of o.each || []) { const p = byRef(e.part); if (!p) throw new Error(`There is no part ${e.part}. This artwork has ${parts.length} part${parts.length > 1 ? 's' : ''}.`);
     if (e.motion && !MOTIONS[e.motion]) throw new Error(`Unknown motion "${e.motion}". Use one of: ${Object.keys(MOTIONS).join(', ')}`);
     if (e.motion === 'path' && !(e.path && Array.isArray(e.path.pts) && e.path.pts.length >= 2)) throw new Error('The "path" motion needs path.pts: [[ms, x, y], ...] with at least two points, in grid units from where the part starts.');
-    set.set(p.id, { motion: e.still ? null : e.motion || null, delay: Math.max(0, Math.min(3000, +e.delay || 0)), still: !!e.still, path: e.path }); }
+    const lim = (v, a, b) => { v = +v; return isFinite(v) && v > 0 ? Math.max(a, Math.min(b, v)) : 1; };
+    set.set(p.id, { motion: e.still ? null : e.motion || null, delay: Math.max(0, Math.min(3000, +e.delay || 0)), amt: lim(e.amount, .2, 2), spd: lim(e.speed, .5, 2), bnc: lim(e.bounce, .4, 2), still: !!e.still, path: e.path }); }
   if (motion === 'path' && !(o.path && Array.isArray(o.path.pts))) throw new Error('The "path" motion needs path.pts: [[ms, x, y], ...].');
   const details = new Set((o.details || []).map((r) => (byRef(r) || {}).id));
   const L = parts.map((p) => ({ i: p.id, k: details.has(p.id) ? 'i' : mode === 'outline' ? 'c' : mode === 'filled' || p.filled ? 'f' : 'c', p: [{ d: p.d }] }));
   const tune = (a) => ({ ...a, st: Math.round(a.st * feel.st), d: r2(a.d * feel.d), k: a.k.map(([t, v]) => [t, r2(v)]), ...(a.from !== undefined ? { from: r2(a.from) } : {}) });
   const later = (a, D) => D > 0 ? { ...a, k: [[0, a.from !== undefined ? a.from : 0], ...a.k.map(([t, v]) => [t + D, v])] } : a;
-  const own = parts.filter((p) => set.has(p.id) && !set.get(p.id).still && (set.get(p.id).motion || set.get(p.id).delay > 0));
+  // a part's own timing, the same sums as the icon maker's "How far", "Speed" and "Bounce" sliders
+  const tuned = (x) => x.amt !== 1 || x.spd !== 1 || x.bnc !== 1;
+  const partTune = (a, x) => { if (!tuned(x)) return a;
+    const o = { ...a, k: a.k.map(([t, v]) => [Math.round(t / x.spd), r2(v * x.amt)]), st: Math.max(20, Math.min(900, Math.round(a.st * x.spd * x.spd))), d: r2(Math.max(2, a.d * x.spd / x.bnc)) };
+    if (a.from !== undefined) o.from = r2(a.from * x.amt); return o; };
+  const own = parts.filter((p) => set.has(p.id) && !set.get(p.id).still && (set.get(p.id).motion || set.get(p.id).delay > 0 || tuned(set.get(p.id))));
   const ownIds = new Set(own.map((p) => p.id)), shared = parts.filter((p) => !ownIds.has(p.id) && !(set.get(p.id) || {}).still);
   let A = [];
   if (shared.length) A = MOTIONS[motion].make(shared.map((p) => p.id).join(' '), bbox(shared.map((p) => p.d)), strength, o.path).map(tune);
   for (const p of own) { const s = set.get(p.id), m = s.motion || motion;
-    A.push(...MOTIONS[m].make(p.id, bbox([p.d]), strength, m === 'path' ? s.path || o.path : o.path).map(tune).map((a) => later(a, s.delay))); }
+    A.push(...MOTIONS[m].make(p.id, bbox([p.d]), strength, m === 'path' ? s.path || o.path : o.path).map(tune).map((a) => partTune(a, s)).map((a) => later(a, s.delay))); }
   const firstMotion = (own[0] && set.get(own[0].id).motion) || motion;
   const ic = { n: name, c: 'custom', t: String(o.tags || '').replace(/[<>"&]/g, '').slice(0, 200), s: o.sound || MOTIONS[firstMotion].sound, L, A };
   const S = {}; for (const k of ['volume', 'pitch', 'speed', 'tone', 'pan', 'move', 'space', 'delay']) { const v = (o.soundSettings || {})[k]; if (typeof v === 'number' && isFinite(v)) S[k] = v; }

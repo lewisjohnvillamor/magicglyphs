@@ -39,7 +39,10 @@ claude mcp add magic-glyphs -- npx -y magic-glyphs-mcp
 | `icons_for_ui` | An icon and a sound for every button, link and menu item in a page |
 | `migrate_icons` | Switch code from Lucide, Heroicons, react-icons, Font Awesome, Material, Tabler, Phosphor, Feather, Radix or Iconoir |
 | `icon_parts` | Split your own SVG or PNG logo into numbered parts, with a picture |
-| `make_icon` | Animate your logo: a motion for all of it, and a different one for any part (paid plans) |
+| `make_icon` | Animate your logo: a motion for all of it, and a different motion or timing for any part (paid plans) |
+| `share_icon` | A link that plays your icon with sound and opens a copy in the icon maker (paid plans) |
+| `list_illustrations` | The detailed animated illustrations in the paid plans |
+| `add_illustrations` | Download illustrations as animated SVG files (paid plans) |
 | `licence_status` | Your plan and what is available on this computer |
 | `usage_guide` | Install and usage notes for a platform |
 

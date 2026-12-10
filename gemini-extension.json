@@ -1,6 +1,6 @@
 {
   "name": "magic-glyphs",
-  "version": "0.18.5",
+  "version": "0.18.6",
   "description": "Animated icons with sound: find and add icons in any format, switch from Lucide, Heroicons or Font Awesome, pick sounds, and animate your own logo.",
   "mcpServers": {
     "magic-glyphs": {

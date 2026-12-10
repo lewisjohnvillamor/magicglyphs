@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.6
+
+- **MCP server: share links.** `share_icon` makes a link that plays an icon with its sound and lets the receiver open a copy in the icon maker. It works for icons made with `make_icon` and for the free icons; the icon travels inside the link, so nothing is uploaded.
+- **MCP server: illustrations.** `list_illustrations` and `add_illustrations` list the paid illustrations and download them into a project.
+- **MCP server: a part's own timing.** `make_icon` takes `amount`, `speed` and `bounce` for any part, the same as the sliders in the icon maker.
+- **Fixed:** `magic-glyphs-mcp` installed the 0.17 library, so icons and motions added in 0.18 were missing from `npx magic-glyphs-mcp`. It now installs the matching version.
+
 ## 0.18.5
 
 - **More families.** Motion rebuilt for 60 more icons and 504 of their variants: flowchart, gantt, gauge, gavel, gong, harp, headset, house, invoice, kanban, landline, leaderboard and others. The drawings are unchanged.

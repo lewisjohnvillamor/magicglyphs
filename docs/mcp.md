@@ -46,7 +46,7 @@ Browser agents that support WebMCP find these tools on the site's pages automati
 
 ## Tools
 
-The local server (`npx -y magic-glyphs-mcp`) has 13 tools.
+The local server (`npx -y magic-glyphs-mcp`) has 16 tools.
 
 **Find and use icons**
 
@@ -78,10 +78,13 @@ The local server (`npx -y magic-glyphs-mcp`) has 13 tools.
 | Tool | What it does |
 |---|---|
 | `icon_parts` | Reads an SVG (markup or file) or a PNG file and splits it into parts the way the [icon maker](https://magicglyphs.com/docs/maker/) does. Returns a picture with each part in its own colour and a numbered list with each part's size, position and holes. Free to use. |
-| `make_icon` | Builds the animated icon: one motion for everything, and a different motion, start delay or "still" for any part. Saves the icon data in `magic-glyphs-icons/`, returns a preview and ready code, and the icon then works by name in every other tool and the CLI in that project. Needs a licence. |
+| `make_icon` | Builds the animated icon: one motion for everything, and a different motion, start delay, own timing (amount, speed, bounce) or "still" for any part. Saves the icon data in `magic-glyphs-icons/`, returns a preview and ready code, and the icon then works by name in every other tool and the CLI in that project. Needs a licence. |
+| `share_icon` | Makes a link that plays an icon with its sound in the browser and lets the receiver open a copy in the icon maker. For icons made with `make_icon` and the free icons; paid library icons are refused. The icon travels inside the link, so nothing is uploaded. Paid plans. |
+| `list_illustrations` | Lists the detailed animated illustrations that come with the paid plans. |
+| `add_illustrations` | Downloads illustrations as animated SVG files into the project. Paid plans. |
 | `licence_status` | Your plan, whether paid icons and the icon maker are available on this computer, and what to do if not. |
 
-Only `migrate_icons` (with `write: true`), `add_icons` and `make_icon` write files; the others only read.
+Only `migrate_icons` (with `write: true`), `add_icons`, `make_icon` and `add_illustrations` write files; the others only read.
 
 ## Animate a logo by asking
 
