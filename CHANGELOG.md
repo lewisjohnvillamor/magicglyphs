@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.7
+
+- **Layered motion for the last 246 icon families.** Every remaining family now has motion built by hand, with parts that move on their own: mailbox, metronome, mousetrap, parchment, robot, safe, scale, shredder, stapler, tambourine, typewriter, the 26 letters, and the rest. Carried to 1,236 of their variants.
+
 ## 0.18.6
 
 - **MCP server: share links.** `share_icon` makes a link that plays an icon with its sound and lets the receiver open a copy in the icon maker. It works for icons made with `make_icon` and for the free icons; the icon travels inside the link, so nothing is uploaded.
