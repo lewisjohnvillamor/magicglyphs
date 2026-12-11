@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.8
+
+- **The 203 leftover variants now have layered motion too.** 108 badge variants of maracas, marker, satellite, stylus, unplug, pager, radiator, siren, stool, version, xylophone and synthesizer take their base icon's motion, and 95 related icons (lower-case letters, headings, arrows in shapes, toggles and others) got motion built by hand.
+
 ## 0.18.7
 
 - **Layered motion for the last 246 icon families.** Every remaining family now has motion built by hand, with parts that move on their own: mailbox, metronome, mousetrap, parchment, robot, safe, scale, shredder, stapler, tambourine, typewriter, the 26 letters, and the rest. Carried to 1,236 of their variants.
