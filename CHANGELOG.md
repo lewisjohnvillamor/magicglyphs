@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.10
+
+- **MCP server:** `add_icons` accepts only real icon names (lowercase letters, digits and dashes), so a name can no longer be read by the command line as one of its options.
+- **Licence server:** a Polar buyer is only switched off when Polar itself reports a refund or revocation, never because of a setting missing on the server; the licence stamp on downloads is placed correctly however the file arrives.
+
 ## 0.18.9
 
 - **burst-mode** has its own layered motion: the two back frames tuck behind the front one and fan out in turn while the front frame pulses.

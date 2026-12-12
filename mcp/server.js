@@ -208,7 +208,7 @@ server.registerTool('suggest_sounds',{title:'Suggest sounds for an action',
 
 server.registerTool('add_icons',{title:'Add icon files to the project',
   description:'Write icon files into the project, in any format: react, vue, html, svg, lottie, json, gif, apng, webm, mp4, wav, spritesheet, and native: react-native, swiftui, compose, flutter, winui, maui, avalonia, qml, godot, unity, compose-multiplatform, rust. React and Vue come out in TypeScript when the project has a tsconfig.json. Use names from search_icons or icons made with make_icon.',
-  inputSchema:{names:z.array(z.string()).min(1).max(200),format:z.enum(L.FORMATS),out:z.string().optional().describe('Folder to write to, e.g. "src/icons". Default "magic-glyphs"'),
+  inputSchema:{names:z.array(z.string().regex(/^[a-z0-9][a-z0-9-]{0,59}$/,'An icon name: lowercase letters, digits and dashes')).min(1).max(200),format:z.enum(L.FORMATS),out:z.string().optional().describe('Folder to write to, e.g. "src/icons". Default "magic-glyphs"'),
     style:z.enum(L.STYLES).optional(),color:HEX.optional(),background:HEX.optional(),size:z.number().positive().max(2048).optional(),project:z.string().optional().describe('Project folder, default the current one')}},
   async({names,format,out,style,color,background,size,project})=>{
     const args=[path.join(__dirname,'..','cli','index.js'),'add',...names,'--format',format,'--out',out||'magic-glyphs'];
