@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.11
+
+- **Framer plugin 1.3.0:** a **✦ Create with AI** tab (Pro). Describe an icon and AI draws it in the house style, animates it and picks a sound; keep chatting to change it, draw 3 versions to pick from, undo any step, then insert it animated or as SVG. Uses your own Anthropic, OpenAI, Google or OpenRouter key, sent straight to the provider. Icons from the icon maker come in by their share link.
+- **Framer plugin 1.3.0:** **Loop (autoplay)** in Plays on, with a pause you set; a Pro card that shows what Pro unlocks; the 0.18.10 runtime.
+- **MCP server:** the `framer` guide is now the Framer plugin guide, and `draw_icon` says how to bring the result into Framer.
+
 ## 0.18.10
 
 - **MCP server:** `add_icons` accepts only real icon names (lowercase letters, digits and dashes), so a name can no longer be read by the command line as one of its options.

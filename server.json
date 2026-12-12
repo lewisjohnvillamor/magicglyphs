@@ -6,12 +6,12 @@
     "url": "https://github.com/lewisjohnvillamor/magicglyphs",
     "source": "github"
   },
-  "version": "0.18.10",
+  "version": "0.18.11",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "magic-glyphs-mcp",
-      "version": "0.18.10",
+      "version": "0.18.11",
       "transport": {
         "type": "stdio"
       },

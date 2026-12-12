@@ -2,12 +2,14 @@ import { framer, isComponentInstanceNode, isTextNode, useIsAllowedTo } from "@fr
 import MG from "magic-glyphs"
 import { useEffect, useMemo, useRef, useState } from "react"
 import "./App.css"
-import { COMPONENT_FILE, COMPONENT_SOURCE, COMPONENT_VERSION } from "./component"
+import { Create } from "./Create"
+import { BUY as BUY_PRO, FOUNDERS, place, type IconData, type Look } from "./place"
 
 const API = "https://api.magicglyphs.com"
-const BUY = "https://magicglyphs.com/buy"
-const PAGE = 60
-const STYLES = ["outline", "solid", "duotone", "glass"] as const
+const BUY = BUY_PRO
+const GAP = 8, MIN_TILE = 60
+const STYLES = ["outline", "solid", "duotone", "glass", "tile", "offset", "gradient", "neon", "dashed", "multicolor", "sticker", "sketch", "3d", "clay", "glitch", "halftone", "hatched", "inline", "metallic", "holographic", "blueprint", "badge", "paper", "pixel", "isometric", "emboss", "chalk", "stamp"] as const
+const MAIN = 4 // the first four are buttons; the rest are in a menu
 type Style = (typeof STYLES)[number]
 type Item = { name: string; title: string; text: string; free: boolean }
 type Kit = { slug: string; title: string; icons: string[] }
@@ -23,10 +25,16 @@ const list = (k: string): string[] => {
 }
 // the line weight that suits a font weight (the same table the library's match-text uses)
 const weightFor = (fw: number) => (fw <= 300 ? 1.25 : fw <= 400 ? 1.5 : fw <= 500 ? 1.75 : fw <= 600 ? 2 : fw <= 700 ? 2.25 : 2.5)
-type IconData = { n: string } & Record<string, unknown>
 
-framer.showUI({ position: "top right", width: 320, height: 620, minWidth: 300, minHeight: 420, resizable: true })
+framer.showUI({ position: "top right", width: 320, height: 660, minWidth: 300, minHeight: 440, resizable: true })
 
+// favourites and recent icons stay small: at most MAX_FAVS names, and a list is never written past STORE_MAX characters
+const MAX_FAVS = 120, MAX_RECENT = 24, STORE_MAX = 4000
+const fit = (names: string[], max: number) => {
+    let out = names.slice(0, max)
+    while (out.length && JSON.stringify(out).length > STORE_MAX) out = out.slice(0, out.length - 1)
+    return out
+}
 const store = {
     get: (k: string) => {
         try {
@@ -60,29 +68,11 @@ async function loadIcon(name: string, key: string): Promise<IconData> {
     return ic
 }
 
-// The animated icon is a code component kept in the user's project. Create it once, and refresh it when the runtime moves on.
-async function componentURL(): Promise<string> {
-    const stamp = "runtime " + COMPONENT_VERSION + "."
-    const files = await framer.getCodeFiles()
-    let file = files.find((f) => f.name === COMPONENT_FILE || f.path.endsWith("/" + COMPONENT_FILE))
-    if (!file) file = await framer.createCodeFile(COMPONENT_FILE, COMPONENT_SOURCE)
-    else if (!file.content.includes(stamp)) file = await file.setFileContent(COMPONENT_SOURCE)
-    for (let i = 0; i < 12; i++) {
-        const ex = file.exports.find((e) => e.type === "component")
-        if (ex && ex.type === "component") return ex.insertURL
-        await new Promise((r) => setTimeout(r, 400)) // Framer compiles the file before it lists what it exports
-        const again = await framer.getCodeFile(file.id)
-        if (again) file = again
-    }
-    throw new Error("Framer has not finished preparing the component. Please try again in a moment.")
-}
-
 export function App() {
     const [items, setItems] = useState<Item[] | null>(null)
     const [failed, setFailed] = useState(false)
     const [q, setQ] = useState("")
     const [freeOnly, setFreeOnly] = useState(false)
-    const [limit, setLimit] = useState(PAGE)
     const [sel, setSel] = useState<Item | null>(null)
     const [style, setStyle] = useState<Style>("outline")
     const [color, setColor] = useState("#1d1d1f")
@@ -96,14 +86,29 @@ export function App() {
     const [picked, setPicked] = useState<Picked>({ glyph: null, text: null })
     const [sound, setSound] = useState(false)
     const [key, setKey] = useState(() => store.get("mg-key"))
+    const [plan, setPlan] = useState(() => store.get("mg-plan"))
+    const [tab, setTab] = useState<"icons" | "create">("icons")
     const [showKey, setShowKey] = useState(false)
     const [keyDraft, setKeyDraft] = useState("")
     const [keyMsg, setKeyMsg] = useState("")
     const [busy, setBusy] = useState("")
     const [preview, setPreview] = useState("")
     const stage = useRef<HTMLSpanElement>(null)
+    const wrap = useRef<HTMLDivElement>(null)
+    const [scrollY, setScrollY] = useState(0)
+    const [gridW, setGridW] = useState(300)
+    const [viewH, setViewH] = useState(500)
+    useEffect(() => {
+        const el = wrap.current
+        if (!el) return
+        const ro = new ResizeObserver(() => { setGridW(el.clientWidth - 30); setViewH(el.clientHeight) })
+        ro.observe(el)
+        return () => ro.disconnect()
+    }, [])
     const canComponent = useIsAllowedTo("addComponentInstance", "createCodeFile")
     const canSVG = useIsAllowedTo("addSVG")
+    const canReplace = useIsAllowedTo("setAttributes")
+    const replacing = !!picked.glyph && canReplace
 
     useEffect(() => {
         fetch(API + "/r/registry.json")
@@ -127,6 +132,16 @@ export function App() {
             .then((d) => setKits(Array.isArray(d) ? d : []))
             .catch(() => undefined)
     }, [])
+
+    // which plan the key is for: the Starter pack covers more icons, not the Pro tools
+    useEffect(() => {
+        if (!key) return
+        fetch(API + "/v1/licence", { headers: { authorization: "Bearer " + key } })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => { const p = (d && d.licence && d.licence.plan) || ""; setPlan(p); store.set("mg-plan", p) })
+            .catch(() => undefined)
+    }, [key])
+    const pro = !!key && plan !== "starter"
 
     // follow the canvas selection
     useEffect(
@@ -220,10 +235,13 @@ export function App() {
             if (!r.ok) return setKeyMsg(d.error || "That key was not accepted.")
             setKey(k)
             store.set("mg-key", k)
+            const p = (d.licence && d.licence.plan) || ""
+            setPlan(p)
+            store.set("mg-plan", p)
             setKeyDraft("")
             setKeyMsg("")
             setShowKey(false)
-            framer.notify("Full library unlocked.", { variant: "success" })
+            framer.notify(p === "starter" ? "Starter pack unlocked." : "Magic Glyphs Pro unlocked: every icon, and the AI in Create.", { variant: "success" })
         } catch {
             setKeyMsg("The licence server could not be reached. Please try again.")
         }
@@ -231,17 +249,21 @@ export function App() {
     const forget = () => {
         setKey("")
         store.set("mg-key", "")
+        setPlan("")
+        store.set("mg-plan", "")
         cache.clear()
         setShowKey(false)
     }
 
     const fav = (name: string) => {
-        const next = favs.includes(name) ? favs.filter((n) => n !== name) : [name, ...favs].slice(0, 500)
+        const next = favs.includes(name) ? favs.filter((n) => n !== name) : fit([name, ...favs], MAX_FAVS)
+        if (!favs.includes(name) && favs.length >= MAX_FAVS) framer.notify("Favourites hold " + MAX_FAVS + " icons. The oldest one was removed.", { variant: "info" })
         setFavs(next)
         store.set("mg-favs", JSON.stringify(next))
     }
     const used = (name: string) => {
-        const next = [name, ...recent.filter((n) => n !== name)].slice(0, 36)
+        if (recent[0] === name) return // already first: nothing to write
+        const next = fit([name, ...recent.filter((n) => n !== name)], MAX_RECENT)
         setRecent(next)
         store.set("mg-recent", JSON.stringify(next))
     }
@@ -261,22 +283,19 @@ export function App() {
             const ic = await loadIcon(sel.name, key)
             used(sel.name)
             // with a Magic Glyphs icon selected, swap the drawing and keep everything else: size, place, colour, weight, trigger
-            if (kind === "animated" && picked.glyph) {
-                await framer.setAttributes(picked.glyph.id, { name: sel.title, controls: { ...picked.glyph.controls, icon: JSON.stringify(ic) } } as never)
+            // replace only when the project lets this plugin change layers; a failed swap says why and leaves the layer as it was
+            if (kind === "animated" && picked.glyph && canReplace) {
+                try {
+                    await framer.setAttributes(picked.glyph.id, { name: sel.title, controls: { ...picked.glyph.controls, icon: JSON.stringify(ic) } } as never)
+                } catch (err) {
+                    const why = err instanceof Error ? err.message : String(err)
+                    framer.notify(/permission|not allowed|denied/i.test(why) ? "You can't change layers in this project, so the icon was not replaced." : "Couldn't replace " + picked.glyph.name + ": " + why + ". Nothing was changed.", { variant: "error" })
+                    return
+                }
                 framer.notify("Replaced with " + sel.title + ".", { variant: "success" })
                 return
             }
-            if (kind === "svg") {
-                MG.register([ic] as never)
-                const svg = MG.svg(ic.n, { style, size: px === 64 ? 24 : px, stroke: weight }).replace(/ style="stroke-width:[^"]*"/, "").replace(/currentColor/g, color).replace(/var\(--mg-bg,#fff\)/g, "#ffffff")
-                await framer.addSVG({ svg, name: sel.title + ".svg" })
-            } else {
-                const url = await componentURL()
-                await framer.addComponentInstance({
-                    url,
-                    attributes: { name: sel.title, width: px + "px", height: px + "px", controls: { icon: JSON.stringify(ic), variant: style, color, stroke: weight, trigger, sound, volume: 1 } } as never,
-                })
-            }
+            await place(ic, sel.title, { style, color, weight, trigger, sound, px }, kind)
             framer.notify(sel.title + " added.", { variant: "success" })
         } catch (e) {
             framer.notify(e instanceof Error && e.message !== "locked" ? e.message : "This icon needs a licence key.", { variant: "error" })
@@ -285,9 +304,42 @@ export function App() {
         }
     }
 
-    const shown = found.slice(0, limit)
+    // only the rows in view, plus a few above and below, are mounted; the rest is empty space of the right height
+    const cols = Math.max(1, Math.floor((gridW + GAP) / (MIN_TILE + GAP)))
+    const tile = (gridW - GAP * (cols - 1)) / cols, rowH = tile + GAP
+    const rows = Math.ceil(found.length / cols)
+    const first = Math.max(0, Math.floor(scrollY / rowH) - 3), last = Math.min(rows, Math.ceil((scrollY + viewH) / rowH) + 3)
+    const shown = found.slice(first * cols, last * cols)
+    const look = { style, color, weight, trigger, sound, px }
+    const setLook = (l: Look) => { setStyle(l.style as Style); setColor(l.color); setWeight(l.weight); setTrigger(l.trigger); setSound(l.sound); setPx(l.px) }
+    const proCard = (
+        <div className="procard">
+            <div className="pro-head"><strong>Magic Glyphs Pro</strong><span>{FOUNDERS ? <><b>$29</b> <s>$49</s> once</> : <><b>$49</b> once</>}</span></div>
+            {plan === "starter" && <p className="pro-note">Your Starter pack key covers 500 icons. Pro adds everything below.</p>}
+            <ul>
+                <li><b>Every icon</b> in the library{items ? ", " + items.length.toLocaleString("en") + " in all" : ""}, in 28 styles</li>
+                <li><b>AI icon maker</b> right here: describe an icon, it draws and animates it, then refine it by chatting</li>
+                <li><b>Icon maker</b> on the web: draw with snapping grids, trace an image, bring it in with a share link</li>
+                <li><b>Illustration packs</b>, every sound, and the Pro icons in the CLI and MCP</li>
+            </ul>
+            <a className="btn framer-button-primary" href={BUY} target="_blank" rel="noreferrer">{FOUNDERS ? "Get Pro for $29" : "Get Pro"}</a>
+            {FOUNDERS && <p className="pro-note">Founders price until 11 January. Pay once, no subscription, 14-day money-back guarantee.</p>}
+            <div className="row">
+                <input type="text" placeholder="Already have a key? Paste it" value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && unlock()} aria-label="Licence key" />
+                <button onClick={unlock} disabled={!keyDraft.trim()}>Unlock</button>
+            </div>
+            {keyMsg && <p className="pro-note">{keyMsg}</p>}
+        </div>
+    )
     return (
         <main>
+            <div className="seg full tabs" role="tablist" aria-label="Magic Glyphs">
+                <button role="tab" aria-selected={tab === "icons"} className={tab === "icons" ? "on" : ""} onClick={() => setTab("icons")}>Icons</button>
+                <button role="tab" aria-selected={tab === "create"} className={tab === "create" ? "on" : ""} onClick={() => setTab("create")}>✦ Create with AI{pro ? "" : <span className="tabpro">Pro</span>}</button>
+            </div>
+            {tab === "create" ? (
+                <div className="grid-wrap">{pro ? <Create look={look} setLook={setLook} /> : proCard}</div>
+            ) : (<>
             <div className="bar">
                 <input
                     type="search"
@@ -296,7 +348,7 @@ export function App() {
                     autoFocus
                     onChange={(e) => {
                         setQ(e.target.value)
-                        setLimit(PAGE)
+                        if (wrap.current) wrap.current.scrollTop = 0
                     }}
                 />
                 <div className="row">
@@ -304,10 +356,10 @@ export function App() {
                         <button className={!freeOnly ? "on" : ""} onClick={() => setFreeOnly(false)}>All</button>
                         <button className={freeOnly ? "on" : ""} onClick={() => setFreeOnly(true)}>Free</button>
                     </div>
-                    <button className="link" onClick={() => setShowKey(!showKey)}>{key ? "Pro · manage" : "Licence key"}</button>
+                    <button className="link" onClick={() => setShowKey(!showKey)}>{pro ? "Pro · manage" : key ? "Starter · upgrade" : "Get Pro"}</button>
                 </div>
                 <div className="row">
-                    <select className="kit" aria-label="Show" value={show} onChange={(e) => { setShow(e.target.value); setLimit(PAGE) }}>
+                    <select className="kit" aria-label="Show" value={show} onChange={(e) => { setShow(e.target.value); if (wrap.current) wrap.current.scrollTop = 0 }}>
                         <option value="">All icons</option>
                         <option value="*fav">★ Favourites</option>
                         <option value="*recent">Recent</option>
@@ -315,7 +367,7 @@ export function App() {
                     </select>
                     <button disabled={!picked.text} title={picked.text ? "Use the selected text's size, colour and weight" : "Select a text layer first"} onClick={matchText}>Match text</button>
                 </div>
-                {showKey && (
+                {showKey && (key && pro ? (
                     <div className="key">
                         {key ? (
                             <>
@@ -330,17 +382,14 @@ export function App() {
                             </>
                         )}
                     </div>
-                )}
+                ) : <>{proCard}{key && <button className="link" onClick={forget}>Remove Starter key</button>}</>)}
             </div>
 
-            <div className="grid-wrap" onScroll={(e) => {
-                const el = e.currentTarget
-                if (el.scrollTop + el.clientHeight > el.scrollHeight - 200 && limit < found.length) setLimit(limit + PAGE)
-            }}>
+            <div className="grid-wrap" ref={wrap} onScroll={(e) => setScrollY(e.currentTarget.scrollTop)}>
                 {failed && <p className="note">The icon list could not be loaded. Check your connection and reopen the plugin.</p>}
                 {!items && !failed && <p className="note">Loading icons…</p>}
                 {items && !found.length && <p className="note">{show === "*fav" && !q ? "No favourites yet. Press the star on an icon." : show === "*recent" && !q ? "Icons you insert show up here." : "No icons match" + (q ? " “" + q + "”" : "") + "."}</p>}
-                <div className="grid">
+                <div className="grid" style={{ paddingTop: first * rowH, paddingBottom: Math.max(0, (rows - last) * rowH), gridTemplateColumns: "repeat(" + cols + ", 1fr)" }}>
                     {shown.map((i) => (
                         <button key={i.name} className={"tile" + (sel && sel.name === i.name ? " on" : "")} title={i.title} aria-label={i.title + (i.free ? "" : ", needs a licence")} onClick={() => setSel(i)}>
                             <span className={"thumb" + (i.free ? " wide" : "")}>
@@ -376,9 +425,13 @@ export function App() {
                     ) : (
                         <>
                             <div className="seg full" role="group" aria-label="Style">
-                                {STYLES.map((s) => (
+                                {STYLES.slice(0, MAIN).map((s) => (
                                     <button key={s} className={style === s ? "on" : ""} onClick={() => setStyle(s)}>{s[0].toUpperCase() + s.slice(1)}</button>
                                 ))}
+                                <select aria-label="More styles" className={STYLES.indexOf(style) >= MAIN ? "on" : ""} value={STYLES.indexOf(style) >= MAIN ? style : ""} onChange={(e) => e.target.value && setStyle(e.target.value as Style)}>
+                                    <option value="">More…</option>
+                                    {STYLES.slice(MAIN).map((s) => <option key={s} value={s}>{s === "3d" ? "3D" : s[0].toUpperCase() + s.slice(1)}</option>)}
+                                </select>
                             </div>
                             <div className="row">
                                 <label className="field">Colour<input type="color" value={color} onChange={(e) => setColor(e.target.value)} /></label>
@@ -388,6 +441,7 @@ export function App() {
                                         <option value="click">Click</option>
                                         <option value="appear">Appear</option>
                                         <option value="view">Scroll into view</option>
+                                        <option value="loop">Loop (autoplay)</option>
                                         <option value="none">Never (still)</option>
                                     </select>
                                 </label>
@@ -401,13 +455,14 @@ export function App() {
                             </div>
                             <label className="field check"><input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} />Play the icon's sound too</label>
                             <button className="framer-button-primary" disabled={!canComponent || !!busy} title={canComponent ? undefined : "You need edit access to this project"} onClick={() => insert("animated")}>
-                                {busy === "animated" ? "Adding…" : picked.glyph ? "Replace " + picked.glyph.name : "Insert animated icon"}
+                                {busy === "animated" ? "Adding…" : replacing ? "Replace " + picked.glyph!.name : "Insert animated icon"}
                             </button>
-                            <button disabled={!canSVG || !!busy} onClick={() => insert("svg")}>{busy === "svg" ? "Adding…" : "Insert as static SVG"}</button>
+                            <button disabled={!canSVG || !!busy || STYLES.indexOf(style) >= MAIN} title={STYLES.indexOf(style) >= MAIN ? "Static SVG comes in outline, solid, duotone and glass" : undefined} onClick={() => insert("svg")}>{busy === "svg" ? "Adding…" : "Insert as static SVG"}</button>
                         </>
                     )}
                 </div>
             )}
+            </>)}
         </main>
     )
 }

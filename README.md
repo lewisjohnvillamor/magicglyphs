@@ -29,7 +29,7 @@
 Use Magic Glyphs without leaving the tool you work in. They all load icons from the same library, so new icons appear in each one without an update.
 
 - **VS Code, Cursor, Windsurf:** [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=lewisjohnvillamor.magic-glyphs). Search and preview icons in a side panel, then insert them as React or Vue components, HTML tags or native code. ([docs](https://magicglyphs.com/docs/vscode/))
-- **Framer:** [Framer Marketplace](https://www.framer.com/marketplace/plugins/magic-glyphs/). Insert animated icons with style, colour, trigger and sound controls, or as static SVG. ([docs](https://magicglyphs.com/docs/framer/))
+- **Framer:** [Framer Marketplace](https://www.framer.com/marketplace/plugins/magic-glyphs/). Insert animated icons with style, colour, trigger (including loop) and sound controls, or as static SVG; with Pro, describe a new icon and AI draws and animates it in Framer, or bring one in from the icon maker by its share link. ([docs](https://magicglyphs.com/docs/framer/))
 - **Figma:** [Figma plugin](https://magicglyphs.com/docs/figma/). Place icons in your designs and export their motion.
 - **WordPress:** [download the plugin](https://magicglyphs.com/downloads/magic-glyphs-wordpress.zip). A block and a shortcode for animated icons. ([docs](https://magicglyphs.com/docs/site-builders/))
 - **Claude:** find Magic Glyphs in Claude's connector directory, or add the server URL `https://magicglyphs.com/mcp`. Ask for an icon, a sound or icons for a whole page. ([docs](https://magicglyphs.com/docs/ai/claude/))

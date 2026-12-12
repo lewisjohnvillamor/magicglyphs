@@ -1,0 +1,93 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1600px;height:1200px;overflow:hidden;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#0e0f1a;color:#fff;-webkit-font-smoothing:antialiased}
+.scene{position:absolute;inset:0;display:none}
+body[data-s="1"] #s1,body[data-s="2"] #s2,body[data-s="3"] #s3{display:block}
+.bg{position:absolute;inset:0;background:radial-gradient(900px 600px at 20% 10%,#2a2366 0,transparent 70%),radial-gradient(800px 600px at 90% 100%,#16334d 0,transparent 70%),#0e0f1a}
+h1{font-size:68px;line-height:1.05;letter-spacing:-.03em;font-weight:700}
+h1 em{font-style:normal;background:linear-gradient(90deg,#b7a8ff,#7fd4ff);-webkit-background-clip:text;color:transparent}
+p.sub{font-size:24px;line-height:1.45;color:#b8bad0;margin-top:22px}
+.canvas{position:absolute;background:#f4f4f6;border-radius:22px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.45)}
+.frame{position:absolute;background:#fff;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.flabel{position:absolute;font:500 13px Inter,system-ui;color:#999}
+.panel{position:absolute;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.06)}
+.panel .ttl{height:46px;display:flex;align-items:center;gap:10px;padding:0 16px;font:600 14px Inter,system-ui;color:#111;border-bottom:1px solid #eee}
+.panel .ttl i{width:22px;height:22px;border-radius:6px;background:#13152a;display:inline-block}
+.panel iframe{border:0;display:block;transform-origin:0 0}
+.ic{color:#13152a;display:inline-flex}
+.ic svg{width:100%;height:100%;overflow:visible}
+.props{position:absolute;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:18px 20px;color:#111;font:500 15px Inter,system-ui}
+.props h4{font:600 13px Inter,system-ui;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
+.props .r{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #f0f0f0;gap:30px}
+.props .r:first-of-type{border-top:0}
+.props .v{color:#555;background:#f3f3f5;border-radius:7px;padding:5px 10px;font-size:14px}
+.sw{width:18px;height:18px;border-radius:5px;display:inline-block;vertical-align:-4px;margin-right:8px}
+.tog{width:34px;height:20px;border-radius:10px;background:#7a5cff;position:relative}.tog:after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.cursor{position:absolute;width:26px;height:26px}
+.styles{position:absolute;left:100px;right:100px;top:470px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:24px;height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
+.card .ic{width:150px;height:150px;color:#fff}
+.card b{font-size:24px;font-weight:600;color:#dcdcf0}
+.chips{position:absolute;left:100px;right:100px;top:860px;display:flex;gap:16px;flex-wrap:wrap}
+.chip{font-size:22px;padding:14px 22px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#d6d7e8}
+.foot{position:absolute;left:100px;bottom:80px;font-size:22px;color:#8f92ad}
+</style></head><body data-s="1">
+<!-- 1: hero -->
+<section class="scene" id="s1"><div class="bg"></div>
+  <div style="position:absolute;left:100px;top:110px;width:620px">
+    <h1>10,100+ <em>animated icons</em>, right in Framer</h1>
+    <p class="sub">Search, pick a style and drop it on the canvas. Icons play on hover, click, appear or scroll, and can make a sound.</p>
+  </div>
+  <div class="canvas" style="left:100px;top:560px;width:640px;height:540px">
+    <div class="flabel" style="left:40px;top:28px">Desktop</div>
+    <div class="frame" style="left:40px;top:52px;width:560px;height:450px;padding:46px 40px;display:grid;grid-template-columns:repeat(4,1fr);gap:40px 30px;align-content:start" id="heroGrid"></div>
+  </div>
+  <div class="panel" style="left:830px;top:110px;width:670px;height:990px"><div class="ttl"><i></i>Magic Glyphs</div><iframe id="f1" style="width:419px;height:590px;transform:scale(1.6)"></iframe></div>
+</section>
+<!-- 2: controls -->
+<section class="scene" id="s2"><div class="bg"></div>
+  <div style="position:absolute;left:100px;top:100px;width:1400px">
+    <h1>Style it, then <em>tune it</em> in the panel</h1>
+    <p class="sub">Every inserted icon keeps its controls: style, colour, trigger, sound and volume.</p>
+  </div>
+  <div class="canvas" style="left:100px;top:360px;width:1400px;height:760px">
+    <div class="flabel" style="left:40px;top:28px">Desktop</div>
+    <div class="frame" style="left:40px;top:52px;width:900px;height:670px"></div>
+    <div style="position:absolute;left:330px;top:250px;width:260px;height:260px;outline:2px solid #0099ff;outline-offset:14px"><span class="ic" id="bigIcon" style="width:100%;height:100%;color:#6b4eff"></span></div>
+    <div class="props" style="left:990px;top:52px;width:370px">
+      <h4>Magic Glyph</h4>
+      <div class="r">Style<span class="v">Duotone</span></div>
+      <div class="r">Colour<span class="v"><span class="sw" style="background:#6b4eff"></span>#6B4EFF</span></div>
+      <div class="r">Plays on<span class="v">Hover</span></div>
+      <div class="r">Sound<span class="tog"></span></div>
+      <div class="r">Volume<span class="v">0.8</span></div>
+    </div>
+    <div class="panel" style="left:990px;top:330px;width:370px;height:400px"><div class="ttl"><i></i>Magic Glyphs</div><iframe id="f2" style="width:320px;height:306px;transform:scale(1.15625)"></iframe></div>
+  </div>
+</section>
+<!-- 3: styles -->
+<section class="scene" id="s3"><div class="bg"></div>
+  <div style="position:absolute;left:100px;top:110px;width:1400px">
+    <h1>Four styles. <em>Motion and sound</em> built in.</h1>
+    <p class="sub">The animation travels inside the component, so your published site loads nothing extra.</p>
+  </div>
+  <div class="styles">
+    <div class="card"><span class="ic" data-n="bell" data-st="outline"></span><b>Outline</b></div>
+    <div class="card"><span class="ic" data-n="bell" data-st="solid"></span><b>Solid</b></div>
+    <div class="card"><span class="ic" data-n="bell" data-st="duotone"></span><b>Duotone</b></div>
+    <div class="card"><span class="ic" data-n="bell" data-st="glass"></span><b>Glass</b></div>
+  </div>
+  <div class="chips"><span class="chip">Plays on hover</span><span class="chip">On click</span><span class="chip">On appear</span><span class="chip">On scroll into view</span><span class="chip">Optional sound</span><span class="chip">Or insert as static SVG</span></div>
+  <div class="foot">120 icons free · full library with a licence key · magicglyphs.com</div>
+</section>
+<script src="/node_modules/magic-glyphs/web/runtime.js"></script>
+<script src="/node_modules/magic-glyphs/web/magic-glyphs.all.js"></script>
+<script>
+const MG=window.MagicGlyphs;
+const hero=['rocket','heart','bell','star','camera','mail','sun','moon','music','home','search','lock'];
+const g=document.getElementById('heroGrid');
+hero.forEach((n,i)=>{const s=document.createElement('span');s.className='ic';s.style.cssText='width:86px;height:86px;justify-self:center;color:'+(i==0?'#6b4eff':'#13152a');s.innerHTML=MG.svg(n,{style:i%3==1?'duotone':'outline',size:'100%'});g.appendChild(s)});
+document.getElementById('bigIcon').innerHTML=MG.svg('rocket',{style:'duotone',size:'100%'});
+document.querySelectorAll('[data-n]').forEach(e=>e.innerHTML=MG.svg(e.dataset.n,{style:e.dataset.st,size:'100%'}));
+</script></body></html>
