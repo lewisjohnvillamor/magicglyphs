@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.18.9
+
+- **burst-mode** has its own layered motion: the two back frames tuck behind the front one and fan out in turn while the front frame pulses.
+- **MCP server:** `share_icon` now recognises a paid library drawing by its shape, so one that was exported as SVG and brought back with `make_icon` is still refused.
+- **MCP server:** a part's `speed` in `make_icon` now scales its timing, stiffness and damping by the same amount, so a fast part keeps its bounce.
+
 ## 0.18.8
 
 - **The 203 leftover variants now have layered motion too.** 108 badge variants of maracas, marker, satellite, stylus, unplug, pager, radiator, siren, stool, version, xylophone and synthesizer take their base icon's motion, and 95 related icons (lower-case letters, headings, arrows in shapes, toggles and others) got motion built by hand.

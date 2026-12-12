@@ -124,6 +124,19 @@ server.registerTool('make_icon',{title:'Animate a logo or drawing (icon maker)',
 // ---------------- new in 0.18.6: share links and illustrations ----------------
 // the same link format as the icon maker's "Copy share link": the icon travels inside the link, nothing is uploaded
 const drawingOf=ic=>ic.L.map(l=>l.p.map(p=>p.d).join(' ')).join('|');
+// A drawing is also compared by its shape: exporting an icon as SVG and bringing it back with make_icon rewrites every
+// number in it, but the strokes still lie in the same places. One list of 9 points per stroke, scaled to the drawing's own box.
+const strokeCount=ic=>ic.L.reduce((n,l)=>n+l.p.reduce((m,p)=>m+(p.d.match(/[Mm]/g)||[]).length,0),0);
+function shapeOf(ic){const{flatten}=require('../tools/raster.js'),lines=[];
+  for(const l of ic.L)for(const p of l.p){let polys;try{polys=flatten(p.d,p.r||null,0.02)}catch(e){continue}
+    for(const q of polys){const P=[];for(let i=0;i<q.pts.length;i+=2)P.push([q.pts[i],q.pts[i+1]]);if(!P.length)continue;
+      const seg=[0];for(let i=1;i<P.length;i++)seg.push(seg[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const len=seg[seg.length-1],pts=[];
+      for(let k=0;k<=8;k++){const t=len*k/8;let i=1;while(i<P.length-1&&seg[i]<t)i++;const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i)],d=(seg[i]||0)-(seg[i-1]||0),f=d>0?(t-seg[i-1])/d:0;pts.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}
+      lines.push(pts)}}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const l of lines)for(const[x,y]of l){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y}
+  const k=Math.max(x1-x0,y1-y0)||1;return lines.map(l=>l.map(([x,y])=>[(x-x0)/k,(y-y0)/k]))}
+function sameShape(a,b,tol=0.035){if(a.length!==b.length||!a.length)return false;const used=new Array(b.length).fill(false),near=(s,t,rev)=>s.every((p,i)=>{const q=t[rev?t.length-1-i:i];return Math.abs(p[0]-q[0])<=tol&&Math.abs(p[1]-q[1])<=tol});
+  for(const s of a){let hit=-1;for(let j=0;j<b.length&&hit<0;j++)if(!used[j]&&(near(s,b[j],false)||near(s,b[j],true)))hit=j;if(hit<0)return false;used[hit]=true}return true}
 server.registerTool('share_icon',{title:'Share link for an icon',
   description:'Make a link that plays one icon with its sound in the browser and lets the receiver open a copy in the icon maker, without a licence. Works for icons made with make_icon (or any custom icon in the project) and for the free library icons. Paid library icons cannot be shared this way, because the link would hand out the paid drawing. The icon travels inside the link itself; nothing is uploaded. Needs a Magic Glyphs licence.',
   inputSchema:{name:z.string().describe('Icon name: one made with make_icon, or a free library icon')},annotations:{readOnlyHint:true}},
@@ -133,7 +146,7 @@ server.registerTool('share_icon',{title:'Share link for an icon',
     const ic=L.byName.get(name);if(!ic)return err('No icon named "'+name+'" on this computer. Make one with make_icon first, or use a free library icon.');
     const refuse='"'+name+'" is a paid library icon, so it cannot go in a public link. Show it with a GIF or video instead (add_icons or the icon maker), or use it as code in the project.';
     if(!L.custom.has(name)&&!Lic.isFree(name))return err(refuse);
-    if(L.custom.has(name)){const mine=drawingOf(ic);for(const[n,o]of L.byName){if(n===name||L.custom.has(n)||Lic.isFree(n))continue;if(o.L&&drawingOf(o)===mine)return err(refuse.replace('"'+name+'" is a paid library icon','"'+name+'" has the drawing of the paid library icon "'+n+'"'))}}
+    if(L.custom.has(name)){const mine=drawingOf(ic),n0=strokeCount(ic),sig=n0>=2?shapeOf(ic):null;for(const[n,o]of L.byName){if(n===name||L.custom.has(n)||Lic.isFree(n)||!o.L)continue;if(drawingOf(o)===mine||(sig&&strokeCount(o)===n0&&sameShape(sig,shapeOf(o))))return err(refuse.replace('"'+name+'" is a paid library icon','"'+name+'" has the drawing of the paid library icon "'+n+'"'))}}
     const c=JSON.parse(JSON.stringify(ic));let dropped=false;delete c.t;delete c.c;
     if(c.S&&c.S.custom&&c.S.custom.src){delete c.S.custom;dropped=true;if(c.s==='custom')c.s='tap'}
     const packed='1.'+require('zlib').deflateRawSync(Buffer.from(JSON.stringify(c))).toString('base64').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');

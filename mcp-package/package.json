@@ -1,6 +1,6 @@
 {
   "name": "magic-glyphs-mcp",
-  "version": "0.18.8",
+  "version": "0.18.9",
   "mcpName": "io.github.lewisjohnvillamor/magic-glyphs",
   "description": "MCP server for Magic Glyphs animated icons: search and add icons in any format, switch from Lucide, Heroicons or Font Awesome, pick sounds, and animate your own logo.",
   "license": "MIT",
@@ -20,7 +20,7 @@
     "node": ">=18"
   },
   "dependencies": {
-    "magic-glyphs": "^0.18.8",
+    "magic-glyphs": "^0.18.9",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^3.25.0 || ^4.0.0"
   },

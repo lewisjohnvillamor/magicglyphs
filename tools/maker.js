@@ -281,7 +281,8 @@ function build(o) {
   // a part's own timing, the same sums as the icon maker's "How far", "Speed" and "Bounce" sliders
   const tuned = (x) => x.amt !== 1 || x.spd !== 1 || x.bnc !== 1;
   const partTune = (a, x) => { if (!tuned(x)) return a;
-    const o = { ...a, k: a.k.map(([t, v]) => [Math.round(t / x.spd), r2(v * x.amt)]), st: Math.max(20, Math.min(900, Math.round(a.st * x.spd * x.spd))), d: r2(Math.max(2, a.d * x.spd / x.bnc)) };
+    const sp = Math.min(x.spd, Math.sqrt(2000 / Math.max(20, a.st)));   // a spring can only be made so stiff: one speed-up for timing, stiffness and damping
+    const o = { ...a, k: a.k.map(([t, v]) => [Math.round(t / sp), r2(v * x.amt)]), st: Math.max(20, Math.round(a.st * sp * sp)), d: r2(Math.max(2, a.d * sp / x.bnc)) };
     if (a.from !== undefined) o.from = r2(a.from * x.amt); return o; };
   const own = parts.filter((p) => set.has(p.id) && !set.get(p.id).still && (set.get(p.id).motion || set.get(p.id).delay > 0 || tuned(set.get(p.id))));
   const ownIds = new Set(own.map((p) => p.id)), shared = parts.filter((p) => !ownIds.has(p.id) && !(set.get(p.id) || {}).still);
