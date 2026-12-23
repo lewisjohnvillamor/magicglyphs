@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.12
+
+- **Redrawn icons:** bird, cat, car, fish, taxi, hammer, scarf, tape, coat, satellite, motorcycle, hamster and police-car, along with the badge versions of car, taxi, tape and satellite. Names, sounds and motions are kept.
+- **54 more redrawn:** 35 animals, including crocodile, eagle, swallow, piglet, skunk, hammerhead and tree-frog, and 19 everyday icons, including wheelchair, speedboat, takeoff, landing, stapler, earbuds and karaoke. Their badge versions match.
+- **Rounded corners:** 895 icons in the full library now have the same soft corners as the core set.
+- **NuGet (Avalonia):** all 120 free icons now have the current drawings, motions and sounds.
+
 ## 0.18.11
 
 - **Framer plugin 1.3.0:** a **✦ Create with AI** tab (Pro). Describe an icon and AI draws it in the house style, animates it and picks a sound; keep chatting to change it, draw 3 versions to pick from, undo any step, then insert it animated or as SVG. Uses your own Anthropic, OpenAI, Google or OpenRouter key, sent straight to the provider. Icons from the icon maker come in by their share link.

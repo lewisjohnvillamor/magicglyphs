@@ -2,9 +2,9 @@
 Contributors: lewisjohnvillamor
 Tags: icons, animated icons, svg icons, block, sound
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.8.7
+Stable tag: 0.18.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,10 +12,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 == Description ==
 
-Magic Glyphs adds animated icons to your site. Each icon moves with its own spring animation when visitors hover, click or scroll to it, and can play a short sound that matches the motion.
+Magic Glyphs adds animated icons to your site. Each icon moves with its own spring animation when visitors hover, click or scroll to it, or on a gentle loop, and can play a short sound that matches the motion.
 
 * **120 icons** for interfaces, files, commerce, devices, media, nature and travel.
-* **Four styles:** outline, solid, duotone and glass.
+* **28 styles:** outline, solid, duotone and glass, plus neon, sticker, clay, pixel, holographic, blueprint and 18 more. Every style keeps the motion and the sound.
 * **A Magic Glyph block:** pick the icon, style, size, colour and when it plays, with a live preview in the editor.
 * **Sound, off by default.** Turn it on per icon and choose from 100 sounds. Browsers play sound only after a visitor clicks or presses a key, and a visitor mute switch is included.
 * **Small and self-contained.** One script, loaded only on pages that use an icon. Nothing is loaded from other sites and no data is collected.
@@ -26,9 +26,9 @@ Magic Glyphs adds animated icons to your site. Each icon moves with its own spri
 `[magic_glyph name="heart" variant="duotone" size="32" trigger="hover" label="Like" sound="yes"]`
 
 * `name`: the icon, for example `heart`, `bell`, `rocket`.
-* `variant`: `outline`, `solid`, `duotone` or `glass`.
+* `variant`: one of the 28 styles, for example `outline`, `solid`, `duotone`, `glass`, `neon`, `sticker`, `clay`, `pixel` or `holographic`.
 * `size`: in pixels.
-* `trigger`: `hover` (hover or tap), `click`, `visible` (when scrolled into view), `load` or `none`.
+* `trigger`: `hover` (hover or tap), `click`, `visible` (when scrolled into view), `load`, `loop` (plays again and again by itself) or `none`.
 * `label`: text for screen readers.
 * `sound`: `yes` to play its sound. `sound_name` picks a different sound, for example `chime`.
 * `color`: a hex colour such as `#2747f5`. Icons otherwise use the text colour around them.
@@ -39,7 +39,7 @@ You can also type the element into a Custom HTML block: `<magic-glyph name="bell
 
 = The full library =
 
-These 120 icons are free for personal and commercial use. The full Magic Glyphs library has more than 8,000 icons, an icon maker for your own artwork, and versions for React, Vue, iOS, Android, Flutter, Windows and more, at [magicglyphs.com](https://magicglyphs.com). Nothing in this plugin is locked or time-limited.
+These 120 icons are free for personal and commercial use. Want more? [Get the Starter pack](https://magicglyphs.com/buy/starter): 380 more icons, free for your email. The full Magic Glyphs library has more than 13,000 icons, an icon maker for your own artwork, and versions for React, Vue, iOS, Android, Flutter, Windows and more, at [magicglyphs.com](https://magicglyphs.com). Nothing in this plugin is locked or time-limited.
 
 = Source code =
 
@@ -72,9 +72,19 @@ The plugin includes 120 icons. The full library is available at magicglyphs.com.
 == Screenshots ==
 
 1. The Magic Glyph block with its settings in the editor.
-2. Icons in the four styles.
+2. Icons in different styles.
 
 == Changelog ==
+
+= 0.18.12 =
+* Redrawn bird, cat, car and fish icons.
+
+= 0.18.11 =
+* All 28 styles in the block and the shortcode: neon, sticker, clay, pixel, holographic, blueprint and more.
+* New "Loop" option: an icon can play again and again by itself, with a short pause between plays.
+* The latest runtime, with the current drawings and motions for all 120 icons.
+* Version number now matches the Magic Glyphs library.
+* Tested with WordPress 7.2.
 
 = 0.8.7 =
 * New Magic Glyph block with a live preview, colour, size and sound settings.
@@ -87,5 +97,5 @@ The plugin includes 120 icons. The full library is available at magicglyphs.com.
 
 == Upgrade Notice ==
 
-= 0.8.7 =
-Adds a Magic Glyph block and 100 sounds.
+= 0.18.12 =
+Redrawn bird, cat, car and fish icons, all 28 styles and a loop option.

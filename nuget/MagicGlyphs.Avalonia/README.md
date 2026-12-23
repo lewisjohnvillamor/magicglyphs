@@ -19,8 +19,7 @@ dotnet add package MagicGlyphs.Avalonia
 ```xml
 <Window xmlns:mg="using:MagicGlyphs">
   <StackPanel Orientation="Horizontal" Spacing="12">
-    <mg:MagicGlyph Icon="heart" Size="32"
-                   Foreground="#E11D48" Sound="True" />
+    <mg:MagicGlyph Icon="heart" Size="32" Foreground="#E11D48" Sound="True" />
     <mg:MagicGlyph Icon="bell" Variant="Duotone" Trigger="Load" />
   </StackPanel>
 </Window>
@@ -41,7 +40,7 @@ Call `Play()` to play an icon yourself. Mute every icon with `Glyphs.SoundEnable
 
 ## The full library
 
-The full Magic Glyphs library has 10,100+ icons, each in outline, solid, duotone and glass, plus an icon maker for your own artwork and 528 sounds. Get a licence at [magicglyphs.com](https://magicglyphs.com/#pricing), then log in once and export the icons you want for Avalonia with the command line tool:
+The full Magic Glyphs library has 13,200+ icons, each in outline, solid, duotone and glass, plus an icon maker for your own artwork and 528 sounds. Get a licence at [magicglyphs.com](https://magicglyphs.com/#pricing), then log in once and export the icons you want for Avalonia with the command line tool:
 
 ```sh
 npx magic-glyphs login YOUR-LICENCE-KEY

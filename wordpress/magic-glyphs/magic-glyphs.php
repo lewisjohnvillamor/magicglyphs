@@ -3,7 +3,7 @@
  * Plugin Name:       Magic Glyphs
  * Plugin URI:        https://magicglyphs.com/docs/web/#wordpress
  * Description:       Animated icons with sound. Add them with the Magic Glyph block, or the shortcodes [magic_glyph name="heart" sound="yes"] and [magic_glyphs_sound_toggle] for a visitor mute switch.
- * Version:           0.8.7
+ * Version:           0.18.12
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Lewis John Villamor
@@ -14,7 +14,7 @@
  */
 if (!defined('ABSPATH')) { exit; }
 
-define('MAGIC_GLYPHS_VERSION', '0.8.7');
+define('MAGIC_GLYPHS_VERSION', '0.18.12');
 
 add_action('init', function () {
     // everything is served from this plugin's own folder; nothing is loaded from other sites
@@ -42,12 +42,15 @@ add_action('init', function () {
 add_action('enqueue_block_assets', function () { if (is_admin()) { wp_enqueue_script('magic-glyphs'); } });
 
 function magic_glyphs_tag($name, $variant, $size, $trigger, $label, $sound, $sound_name = '', $color = '') {
-    $variants = array('outline', 'solid', 'duotone', 'glass');
-    $triggers = array('hover', 'click', 'load', 'visible', 'none');
+    $variants = array('outline', 'solid', 'duotone', 'glass', 'tile', 'offset', 'gradient', 'neon', 'dashed', 'multicolor', 'sticker', 'sketch', '3d', 'clay', 'glitch', 'halftone', 'hatched', 'inline', 'metallic', 'holographic', 'blueprint', 'badge', 'paper', 'pixel', 'isometric', 'emboss', 'chalk', 'stamp');
+    $triggers = array('hover', 'click', 'load', 'visible', 'loop', 'none');
     $variant = in_array($variant, $variants, true) ? $variant : 'outline';
     $trigger = in_array($trigger, $triggers, true) ? $trigger : 'hover';
     $size = max(8, min(512, intval($size)));
-    $out = '<magic-glyph name="' . esc_attr(sanitize_key($name)) . '" variant="' . esc_attr($variant) . '" size="' . esc_attr($size) . '" trigger="' . esc_attr($trigger) . '"';
+    // loop: plays again and again by itself, with a short pause between plays (the sound, if on, plays only after the visitor has interacted with the page)
+    $loop = ($trigger === 'loop');
+    $out = '<magic-glyph name="' . esc_attr(sanitize_key($name)) . '" variant="' . esc_attr($variant) . '" size="' . esc_attr($size) . '" trigger="' . esc_attr($loop ? 'none' : $trigger) . '"';
+    if ($loop) { $out .= ' loop'; }
     if ($label !== '') { $out .= ' label="' . esc_attr($label) . '"'; }
     if ($sound) { $out .= ' sound'; }
     if ($sound_name !== '') { $out .= ' sound-name="' . esc_attr(sanitize_key($sound_name)) . '"'; }
@@ -77,7 +80,7 @@ add_shortcode('magic_glyphs_sound_toggle', function ($atts) {
 // Let the element through the editor's HTML filter so it can also be typed directly into a Custom HTML block.
 add_filter('wp_kses_allowed_html', function ($tags, $context) {
     if ($context === 'post') {
-        $tags['magic-glyph'] = array('name' => true, 'variant' => true, 'size' => true, 'trigger' => true, 'label' => true, 'class' => true, 'style' => true, 'sound' => true, 'sound-name' => true, 'sound-volume' => true, 'sound-pitch' => true, 'sound-speed' => true, 'sound-tone' => true, 'sound-pan' => true, 'sound-delay' => true);
+        $tags['magic-glyph'] = array('name' => true, 'variant' => true, 'size' => true, 'trigger' => true, 'label' => true, 'class' => true, 'style' => true, 'sound' => true, 'sound-name' => true, 'sound-volume' => true, 'sound-pitch' => true, 'sound-speed' => true, 'sound-tone' => true, 'sound-pan' => true, 'sound-delay' => true, 'loop' => true, 'loop-gap' => true);
         $tags['magic-glyphs-sound-toggle'] = array('default' => true, 'size' => true, 'show-label' => true, 'label-on' => true, 'label-off' => true);
     }
     return $tags;
