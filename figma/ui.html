@@ -743,7 +743,7 @@
     return got.then(function (k) {
       if (!/^MG1\./.test(k)) throw new Error('That does not look like a licence key. Copy it from your purchase email.');
       return fetch(API + '/v1/icons.json', { headers: { authorization: 'Bearer ' + k, 'x-mg-device': device } }).then(function (r) {
-        return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'The server answered ' + r.status + '.'); MG.register(d); list = d.icons; parent.postMessage({ pluginMessage: { type: 'save-key', key: k } }, '*'); $('lock').hidden = true; say('Unlocked: ' + list.length + ' icons.', 'good'); draw(true); });
+        return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'The server answered ' + r.status + '.'); MG.register(d); list = d.icons.filter(function (i) { return !i.R; }); parent.postMessage({ pluginMessage: { type: 'save-key', key: k } }, '*'); $('lock').hidden = true; say('Unlocked: ' + list.length + ' icons.', 'good'); draw(true); });
       });
     }).catch(function (e) { say(e.message, 'bad'); });
   }
