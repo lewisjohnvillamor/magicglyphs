@@ -4,7 +4,7 @@ Tags: icons, animated icons, svg icons, block, sound
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.19.0
+Stable tag: 0.20.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,9 @@ The plugin includes 120 icons. The full library is available at magicglyphs.com.
 
 == Changelog ==
 
+= 0.20.0 =
+* Halftone and hatched keep numbers, faces and other inner details. Inline, neon, pixel, isometric and holographic are clearer.
+
 = 0.19.0 =
 * All 120 icons in the new look: slightly larger, with softer corners and a line of 2.
 * Clearer slashed icons and symbols.
@@ -100,6 +103,9 @@ The plugin includes 120 icons. The full library is available at magicglyphs.com.
 * First release: shortcodes for icons and a visitor mute switch.
 
 == Upgrade Notice ==
+
+= 0.20.0 =
+Clearer details in seven icon styles.
 
 = 0.19.0 =
 All icons in the new, slightly bolder look.

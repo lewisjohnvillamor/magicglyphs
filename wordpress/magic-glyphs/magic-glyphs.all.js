@@ -100,13 +100,14 @@
   // (--mg-sticker) and a soft shadow. sketch: two wobbly pen lines. 3d: the icon stands out from the page. clay: soft and rounded, lit from the top left.
   // glitch: red and cyan copies split off. halftone, hatched: a dotted or lined fill. inline: a double line with a gap. metallic: polished bands
   // of the icon colour. holographic: a rainbow that stays put while the shape moves through it. blueprint: white lines on a blue tile with a grid
-  // (--mg-blueprint). badge: tile, round. paper: two paper layers with shadows. pixel: snapped to a 16-dot grid. isometric: lying on the page,
+  // (--mg-blueprint). badge: tile, round. paper: two paper layers with shadows. pixel: snapped to a 20-dot grid. isometric: lying on the page,
   // seen from above at an angle. emboss: raised out of the page. chalk: a grainy line. stamp: a slightly turned rubber stamp with worn ink.
   var LAY={tile:1,offset:1,neon:1,sticker:1,sketch:1,'3d':1,clay:1,glitch:1,halftone:1,hatched:1,inline:1,metallic:1,holographic:1,blueprint:1,badge:1,paper:1,pixel:1,isometric:1,emboss:1,chalk:1,stamp:1};
   function layered(ic,style,gid,opt){
     if(!LAY[style])return null;
     var defs='',body='',f=gid+'x',U='filterUnits="userSpaceOnUse" x="-12" y="-12" width="48" height="48"';
     var D=function(st,id,flat){var r=draw(ic,st,gid+id,flat||opt.bg);defs+=r.defs;return r.body};
+    var lines=function(id){var o=ic.L.filter(function(l){return l.k!=='d'&&l.k!=='f'});var r=draw({L:o},'outline',gid+id,opt.bg);defs+=r.defs;return r.body};
     var w=weight(opt.stroke)||weight(ic.w)||2,SW=function(k){return 'stroke-width:'+(opt.stroke?(w*k).toFixed(3):'calc(var(--mg-stroke,'+w+')*'+k+')')};
     var inner=function(st,id){return '<g transform="translate(4.5 4.5) scale(.625)" style="'+SW(1.5)+'">'+D(st,id)+'</g>'};
     var paintAll=function(b,v){return b.split('fill="currentColor" stroke="currentColor"').join(v)};
@@ -116,28 +117,29 @@
     else if(style==='blueprint'){defs+='<defs><pattern id="'+f+'p" patternUnits="userSpaceOnUse" width="3" height="3"><path d="M3 0H0V3" fill="none" stroke="#fff" stroke-width=".12" stroke-opacity=".35"/></pattern></defs>';
       body='<rect width="24" height="24" rx="5" stroke="none" style="fill:var(--mg-blueprint,#1f4fd1)"/><rect width="24" height="24" rx="5" stroke="none" fill="url(#'+f+'p)"/><g style="color:#fff">'+inner('outline','t')+'</g>'}
     else if(style==='glitch')body='<g transform="translate(-.8 0)" style="color:#00d5ff" opacity=".85">'+D('outline','c')+'</g><g transform="translate(.8 .2)" style="color:#ff2d6f" opacity=".85">'+D('outline','r')+'</g>'+D('outline','o');
-    else if(style==='halftone'||style==='hatched'){defs+='<defs><pattern id="'+f+'p" patternUnits="userSpaceOnUse" '+(style==='halftone'?'width="1.5" height="1.5"><circle cx=".75" cy=".75" r=".48" fill="currentColor"/>':'width="1.4" height="1.4" patternTransform="rotate(45)"><path d="M0 0V1.4" stroke="currentColor" stroke-width=".55"/>')+'</pattern></defs>';
-      body=paintAll(D('solid','s',1),'fill="url(#'+f+'p)" stroke="currentColor"').split('fill="'+'var(--mg-bg,transparent)'+'" stroke="none"').join('fill="none" stroke="currentColor"')}
-    else if(style==='inline'){var mk=D('outline','m');defs+='<defs><mask id="'+f+'m" maskUnits="userSpaceOnUse" x="-12" y="-12" width="48" height="48"><rect x="-12" y="-12" width="48" height="48" fill="#fff"/><g style="color:#000;stroke-width:.55">'+mk+'</g></mask></defs>';
+    else if(style==='halftone'||style==='hatched'){defs+='<defs><pattern id="'+f+'p" patternUnits="userSpaceOnUse" '+(style==='halftone'?'width="1.5" height="1.5"><circle cx=".75" cy=".75" r=".34" fill="currentColor"/>':'width="1.4" height="1.4" patternTransform="rotate(45)"><path d="M0 0V1.4" stroke="currentColor" stroke-width=".36"/>')+'</pattern></defs>';
+      body=D('duotone','s').split('style="fill:var(--mg-secondary,currentColor);fill-opacity:var(--mg-secondary-opacity,.18)"').join('fill="url(#'+f+'p)"')}
+    else if(style==='inline'){var mk=lines('m');defs+='<defs><mask id="'+f+'m" maskUnits="userSpaceOnUse" x="-12" y="-12" width="48" height="48"><rect x="-12" y="-12" width="48" height="48" fill="#fff"/><g style="color:#000;stroke-width:.55">'+mk+'</g></mask></defs>';
       body='<g mask="url(#'+f+'m)" style="'+SW(2)+'">'+D('outline','o')+'</g>'}
     else if(style==='metallic'){defs+='<defs><linearGradient id="'+f+'g" gradientUnits="userSpaceOnUse" x1="4" y1="2" x2="20" y2="22"><stop offset="0" style="stop-color:color-mix(in srgb,currentColor 35%,#fff)"/><stop offset=".42" style="stop-color:currentColor"/><stop offset=".5" style="stop-color:color-mix(in srgb,currentColor 55%,#000)"/><stop offset=".58" style="stop-color:color-mix(in srgb,currentColor 45%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,currentColor 75%,#000)"/></linearGradient></defs>';
       body=paintAll(D('solid','s'),'fill="url(#'+f+'g)" stroke="url(#'+f+'g)"')}
     else if(style==='holographic'){var hm=D('solid','m');defs+='<defs><linearGradient id="'+f+'g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop offset="0" stop-color="#ff7ad9"/><stop offset=".3" stop-color="#8ec5ff"/><stop offset=".55" stop-color="#9dffd1"/><stop offset=".8" stop-color="#fff59d"/><stop offset="1" stop-color="#d0a3ff"/></linearGradient><mask id="'+f+'m" maskUnits="userSpaceOnUse" x="-12" y="-12" width="48" height="48"><g style="color:#fff">'+hm+'</g></mask></defs>';
-      body='<rect x="-6" y="-6" width="36" height="36" fill="url(#'+f+'g)" stroke="none" mask="url(#'+f+'m)"/><g opacity=".55">'+D('outline','o')+'</g>'}
+      body='<rect x="-6" y="-6" width="36" height="36" fill="url(#'+f+'g)" stroke="none" mask="url(#'+f+'m)"/><g opacity=".78">'+D('outline','o')+'</g>'}
     else if(style==='paper'){defs+='<defs><filter id="'+f+'" '+U+'><feDropShadow dx="0" dy=".45" stdDeviation=".3" flood-opacity=".35"/></filter></defs>';
       body='<g transform="translate(0 .5)" filter="url(#'+f+')" stroke-linejoin="round" style="color:color-mix(in srgb,currentColor 30%,#fff);'+SW(2.6)+'">'+D('solid','b',1)+'</g><g filter="url(#'+f+')">'+D('solid','f')+'</g>'}
-    else if(style==='pixel'){defs+='<defs><filter id="'+f+'" '+U+' primitiveUnits="userSpaceOnUse"><feFlood x="0" y="0" width=".6" height=".6"/><feComposite width="1.5" height="1.5"/><feTile result="t"/><feComposite in="SourceGraphic" in2="t" operator="in"/><feMorphology operator="dilate" radius=".75"/></filter></defs>';
-      body='<g filter="url(#'+f+')" style="'+SW(1.15)+'">'+D('solid','p')+'</g>'}
-    else if(style==='isometric'){var iso='translate(12 10.6) scale(1 .62) rotate(-45) scale(.9) translate(-12 -12)',side='';
-      for(var j=5;j>0;j--)side+='<g transform="translate(0 '+(j*.4).toFixed(2)+')"><g transform="'+iso+'">'+D('solid','e'+j,1)+'</g></g>';
-      body='<g style="color:color-mix(in srgb,currentColor 55%,#000)">'+side+'</g><g transform="'+iso+'">'+D('solid','f')+'</g>'}
+    else if(style==='pixel'){defs+='<defs><filter id="'+f+'" '+U+' primitiveUnits="userSpaceOnUse"><feFlood x=".35" y=".35" width=".5" height=".5"/><feComposite width="1.2" height="1.2"/><feTile result="t"/><feComposite in="SourceGraphic" in2="t" operator="in"/><feMorphology operator="dilate" radius=".6"/></filter></defs>';
+      body='<g filter="url(#'+f+')" style="'+SW(1.25)+'">'+D('solid','p').split('stroke="var(--mg-bg,transparent)"').join('stroke="var(--mg-bg,transparent)" stroke-width="3.1"')+'</g>';defs=defs.split('fill="none" stroke="#000"').join('fill="none" stroke="#000" stroke-width="3.1"')}
+    else if(style==='isometric'){var iso='translate(12 10.6) scale(1 .7) rotate(-45) scale(.9) translate(-12 -12)',side='';
+      for(var j=4;j>0;j--)side+='<g transform="translate(0 '+(j*.35).toFixed(2)+')"><g transform="'+iso+'">'+D('solid','e'+j,1)+'</g></g>';
+      body='<g style="color:color-mix(in srgb,currentColor 55%,#000)">'+side+'</g>';var pl=draw({L:ic.L.filter(function(l){return l.k==='c'||l.k==='k'})},'solid',gid+'pl',1);defs+=pl.defs; // a light plate under the top, seen only through its cut-outs
+      body+='<g transform="'+iso+'" style="color:color-mix(in srgb,currentColor 18%,#fff);'+SW(.8)+'">'+pl.body+'</g><g transform="'+iso+'">'+D('solid','f')+'</g>'}
     else if(style==='emboss'){defs+='<defs><filter id="'+f+'" '+U+'><feGaussianBlur stdDeviation=".35"/></filter></defs>';
       body='<g transform="translate(.5 .55)" filter="url(#'+f+')" style="color:#000" opacity=".28">'+D('solid','d',1)+'</g><g transform="translate(-.4 -.45)" style="color:#fff" opacity=".75">'+D('solid','h',1)+'</g>'+D('solid','f')}
     else if(style==='chalk'){defs+='<defs>'+noise(f,'.95',2,4,7,-1.6)+'</defs>';body='<g filter="url(#'+f+')" style="'+SW(1.2)+'">'+D('outline','o')+'</g>'}
     else if(style==='stamp'){defs+='<defs>'+noise(f,'.28',3,7,9,-2.1)+'</defs>';body='<g transform="rotate(-7 12 12)" filter="url(#'+f+')" style="'+SW(1.3)+'">'+D('duotone','o')+'</g>'}
     else if(style==='offset')body='<g transform="translate(1.1 1.1)" style="color:var(--mg-secondary,currentColor);opacity:var(--mg-secondary-opacity,.35)">'+D('solid','s',1)+'</g>'+D('outline','o');
     else if(style==='neon'){defs+='<defs><filter id="'+f+'" '+U+'><feGaussianBlur stdDeviation="1.2"/></filter></defs>';
-      body='<g filter="url(#'+f+')">'+D('outline','g')+'</g>'+D('outline','n')+'<g style="color:#fff;stroke-width:.55" opacity=".75">'+D('outline','h')+'</g>'}
+      body='<g filter="url(#'+f+')">'+D('outline','g')+'</g>'+D('outline','n')+'<g style="color:#fff;stroke-width:.55" opacity=".75">'+lines('h')+'</g>'}
     else if(style==='sticker'){defs+='<defs><filter id="'+f+'" '+U+'><feDropShadow dx="0" dy=".7" stdDeviation=".7" flood-opacity=".3"/></filter></defs>';
       body='<g filter="url(#'+f+')" stroke-linejoin="round" style="color:var(--mg-sticker,#fff);stroke-width:4.2">'+D('solid','w',1)+'</g>'+D('duotone','f')}
     else if(style==='sketch'){defs+='<defs><filter id="'+f+'a" '+U+'><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="'+f+'b" '+U+'><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="1.3" xChannelSelector="G" yChannelSelector="R"/></filter></defs>';

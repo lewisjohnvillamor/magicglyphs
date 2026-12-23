@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.20.0
+
+Clearer icons in every style, and faults fixed in solid and in motion.
+
+- **About 580 icons redrawn.** Tiny corner marks and symbols squeezed into small circles are now one bold symbol in a cleanly cut corner (`settings-lock`, `banknote-check`, `payment-pending`, `order-confirmed`), and crowded drawings such as mosaic, portcullis, corn and caduceus are simpler. Each has a motion to match.
+- **1,389 more weak combinations retired**, such as `histogram-lock`. Their names keep working, and `data/retired.json` lists the icon to use instead.
+- **Styles:** halftone and hatched now keep inner details such as numbers, faces and slashes. Inline and neon keep filled dots and shapes whole. Pixel, isometric and holographic show details more clearly.
+- **Solid:** 150 icons such as razor, tassel, pillar and pipe-organ were missing some of their lines in solid and the styles built on it. They are complete now.
+- **Motion:** 80 icons that did not move at all, such as wind-farm, water-wheel and dharma-wheel, now spin as intended, and 138 more got back a part that stood still.
+
 ## 0.19.0
 
 A new look for the whole library, 1,351 new icons, and 1,351 weak ones retired.
