@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.21.1
+
+Better motion for 1,445 icons. No drawing or name changed.
+
+- **1,014 icons that tilted as one block or barely moved** now move by their parts: lids lift, stems sway, wheels bounce, eyes blink. Among them are the free icons `book`, `briefcase`, `apple` and `pizza`.
+- **431 icons with a corner symbol** no longer share one motion. Keys turn, sparkles spin, eyes blink, trash cans tip.
+
 ## 0.21.0
 
 298 completely new icons. Each is a new drawing with its own motion and sound, not a variant of an older icon.

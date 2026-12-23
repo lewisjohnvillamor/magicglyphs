@@ -1777,7 +1777,8 @@
    "dice-three",
    "dice-four",
    "dice-six",
-   "gamepad-pause"
+   "gamepad-pause",
+   "sword-in-stone"
   ]
  },
  {
@@ -1859,7 +1860,8 @@
    "speaker-portable",
    "volume-knob",
    "vinyl-record-player",
-   "playlist-add"
+   "playlist-add",
+   "guitar-pick"
   ]
  },
  {
@@ -1949,7 +1951,8 @@
    "car-front",
    "car-rental",
    "ev-home-charger",
-   "gas-flame"
+   "gas-flame",
+   "tire-iron"
   ]
  },
  {
@@ -2004,7 +2007,8 @@
    "dog-leash",
    "cat-sitting",
    "dog-bowl",
-   "pet-friendly-home"
+   "pet-friendly-home",
+   "cat-eye-glasses"
   ]
  },
  {
@@ -2284,7 +2288,8 @@
    "nail-art-brush",
    "hair-spray",
    "nail-file-emery",
-   "hair-towel-wrap"
+   "hair-towel-wrap",
+   "mirror-telescope"
   ]
  },
  {
@@ -2518,7 +2523,9 @@
    "damage-photo",
    "insurance-policy",
    "umbrella-rain",
-   "umbrella-off"
+   "umbrella-off",
+   "umbrella-closed",
+   "umbrella-stand"
   ]
  },
  {
@@ -3103,7 +3110,9 @@
    "trophy-arrow-up",
    "trophy-arrow-down",
    "baseball-glove",
-   "trophy-cup"
+   "trophy-cup",
+   "baseball-diamond",
+   "football-helmet"
   ]
  },
  {
@@ -3275,7 +3284,9 @@
    "image-play",
    "image-question",
    "image-shield",
-   "image-trash"
+   "image-trash",
+   "tripod-burner",
+   "image-segmentation"
   ]
  },
  {
@@ -3510,7 +3521,9 @@
    "moon-waxing-gibbous",
    "moon-waning-gibbous",
    "moon-last-quarter",
-   "moon-waning-crescent"
+   "moon-waning-crescent",
+   "moon-flag",
+   "space-elevator"
   ]
  },
  {
