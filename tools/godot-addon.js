@@ -123,7 +123,7 @@ static var sound_enabled := true
 \t\tbackdrop = v
 \t\tqueue_redraw()
 ## Line weight on the icon's 24-unit grid, 1 to 2.5.
-@export_range(1.0, 2.5, 0.05) var line_weight := 1.75:
+@export_range(1.0, 2.5, 0.05) var line_weight := 2.0:
 \tset(v):
 \t\tline_weight = v
 \t\tqueue_redraw()

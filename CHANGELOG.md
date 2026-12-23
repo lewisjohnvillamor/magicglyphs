@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.19.0
+
+A new look for the whole library, 1,351 new icons, and 1,351 weak ones retired.
+
+- **New default look, at home in shadcn/ui:** icons are drawn about 10% larger in their frame, corners are softer, and the default line is 2 instead of 1.75, so they sit beside Lucide icons at the same size and weight. To keep the lighter line, set `--mg-stroke: 1.75` or pass a stroke of 1.75.
+- **1,351 new icons**, picked by comparing the names other icon sets agree on with ours: file types, calendar dates and weekdays, function keys, table and layout editing, alignment, charts, currencies on receipts, bags and files, off states, vertical batteries, window and blind states, form fields, git, folder and file moves, dashed placeholders, moon phases, table borders, circuit symbols, and everyday actions such as `user-cog`, `mail-search`, `cart-search`, `phone-lock` and `package-pin`.
+- **1,351 weak combinations retired**, such as `kazoo-lock`. Lists, search and counts leave them out. Their names keep working, so nothing breaks. `data/retired.json` lists each one with the icon to use instead.
+- **Icons with a symbol inside are redrawn.** Windows, calendars, folders, files, users, mail, phones, carts, books, servers and many other families now share one set of bold symbols, set in a cleanly cut corner.
+- **Faces and jobs:** 44 faces that looked alike now have their own expression or symbol, and 29 jobs hold a clear tool. Each has a new motion.
+- **Slashed icons** such as `mic-off` and `eye-off` leave a clean space beside the slash.
+- **Lookalikes and unclear drawings redone:** whirlpool, quilt, stop-sign, socket, thermostat, birdcage, hubcap, keytar, bagpipes, magic-carpet and well over a hundred others. Alert and info versions are easy to tell apart.
+- Icons can carry a separate shape for their filled styles (`b` on a layer), so solid and duotone stay crisp when the outline has a gap. Older versions ignore it.
+
 ## 0.18.12
 
 - **Redrawn icons:** bird, cat, car, fish, taxi, hammer, scarf, tape, coat, satellite, motorcycle, hamster and police-car, along with the badge versions of car, taxi, tape and satellite. Names, sounds and motions are kept.

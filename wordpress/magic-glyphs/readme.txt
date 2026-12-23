@@ -4,7 +4,7 @@ Tags: icons, animated icons, svg icons, block, sound
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.18.12
+Stable tag: 0.19.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,10 @@ The plugin includes 120 icons. The full library is available at magicglyphs.com.
 
 == Changelog ==
 
+= 0.19.0 =
+* All 120 icons in the new look: slightly larger, with softer corners and a line of 2.
+* Clearer slashed icons and symbols.
+
 = 0.18.12 =
 * Redrawn bird, cat, car and fish icons.
 
@@ -97,5 +101,5 @@ The plugin includes 120 icons. The full library is available at magicglyphs.com.
 
 == Upgrade Notice ==
 
-= 0.18.12 =
-Redrawn bird, cat, car and fish icons, all 28 styles and a loop option.
+= 0.19.0 =
+All icons in the new, slightly bolder look.

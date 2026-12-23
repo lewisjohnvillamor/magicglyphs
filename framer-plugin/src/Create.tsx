@@ -35,14 +35,14 @@ function boxOfPath(d: string): number[] {
 // the drawing as a picture for the model's second look: black lines on white, 512 px for the 24 units
 function picture(shapes: Shape[]): Promise<string> {
     return new Promise((done) => {
-        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512"><rect width="24" height="24" fill="#fff"/><g fill="none" stroke="#111" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + shapes.map((x) => '<path d="' + shapeD(x) + '"/>').join("") + "</g></svg>"
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="512" height="512"><rect width="24" height="24" fill="#fff"/><g fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + shapes.map((x) => '<path d="' + shapeD(x) + '"/>').join("") + "</g></svg>"
         const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" })), img = new Image()
         img.onload = () => { try { const c = document.createElement("canvas"); c.width = c.height = 512; c.getContext("2d")!.drawImage(img, 0, 0); done(c.toDataURL("image/png").split(",")[1]) } catch { done("") } URL.revokeObjectURL(url) }
         img.onerror = () => { URL.revokeObjectURL(url); done("") }
         img.src = url
     })
 }
-const thumb = (shapes: Shape[]) => '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + shapes.map((x) => '<path d="' + shapeD(x) + '"/>').join("") + "</svg>"
+const thumb = (shapes: Shape[]) => '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + shapes.map((x) => '<path d="' + shapeD(x) + '"/>').join("") + "</svg>"
 
 export function Create({ look, setLook }: { look: Look; setLook: (l: Look) => void }) {
     const [cur, setCur] = useState<Cur | null>(null)

@@ -77,7 +77,7 @@ export function App() {
     const [style, setStyle] = useState<Style>("outline")
     const [color, setColor] = useState("#1d1d1f")
     const [trigger, setTrigger] = useState("hover")
-    const [weight, setWeight] = useState(1.75)
+    const [weight, setWeight] = useState(2)
     const [px, setPx] = useState(64)
     const [kits, setKits] = useState<Kit[]>([])
     const [show, setShow] = useState("") // "", "*fav", "*recent" or a kit's slug
@@ -449,7 +449,7 @@ export function App() {
                             <div className="row">
                                 <label className="field">Line weight
                                     <select value={weight} onChange={(e) => setWeight(+e.target.value)}>
-                                        {[1, 1.25, 1.5, 1.75, 2, 2.25, 2.5].map((w) => <option key={w} value={w}>{w === 1.75 ? "1.75 (standard)" : w}</option>)}
+                                        {[1, 1.25, 1.5, 1.75, 2, 2.25, 2.5].map((w) => <option key={w} value={w}>{w === 2 ? "2 (standard)" : w}</option>)}
                                     </select>
                                 </label>
                             </div>

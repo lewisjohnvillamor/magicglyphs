@@ -55,8 +55,8 @@ public class MagicGlyph : Control
     public static readonly StyledProperty<GlyphTrigger> TriggerProperty = AvaloniaProperty.Register<MagicGlyph, GlyphTrigger>(nameof(Trigger));
     /// <summary>Play the icon's sound with its animation.</summary>
     public static readonly StyledProperty<bool> SoundProperty = AvaloniaProperty.Register<MagicGlyph, bool>(nameof(Sound));
-    /// <summary>Line weight on the icon's 24-unit grid, 1 to 2.5. Default 1.75.</summary>
-    public static readonly StyledProperty<double> StrokeProperty = AvaloniaProperty.Register<MagicGlyph, double>(nameof(Stroke), 1.75);
+    /// <summary>Line weight on the icon's 24-unit grid, 1 to 2.5. Default 2.</summary>
+    public static readonly StyledProperty<double> StrokeProperty = AvaloniaProperty.Register<MagicGlyph, double>(nameof(Stroke), 2.0);
 
     /// <inheritdoc cref="IconProperty"/>
     public string Icon { get => GetValue(IconProperty); set => SetValue(IconProperty, value); }

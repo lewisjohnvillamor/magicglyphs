@@ -3,7 +3,7 @@
 // fills are scanline-filled (non-zero rule, 4 sub-rows with exact horizontal coverage) and strokes are drawn as
 // round-capped capsules (distance to each segment), which is exactly what stroke-linecap/linejoin="round" draws.
 const svgpath=require('svgpath');
-const STROKE_W=1.75;
+const STROKE_W=2;
 
 function hex(c,fb){if(c==='transparent'||c==='none')return null;const m=/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c||'');if(!m)return fb===undefined?[0,0,0]:fb;let h=m[1];if(h.length===3)h=h.split('').map(x=>x+x).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255)}
 
@@ -45,8 +45,9 @@ function paints(style,kind,o){
 function geometry(ic,style,o){
   const list=[];
   for(const l of ic.L){const ps=paints(style,l.k,o);
+    if(l.b)for(const pt of ps)if(pt.t==='fill'||style==='solid')list.push({layer:l.i,t:pt.t,c:pt.c,a:pt.a,glass:pt.glass,erase:pt.erase,polys:flatten(l.b,null,.02)});
     for(const p of l.p){const polys=flatten(p.d,p.r,.02);
-      for(const pt of ps)list.push({layer:l.i,t:pt.t,c:pt.t==='fill'&&p.f?hex(p.f):pt.c,a:pt.a,glass:pt.glass,erase:pt.erase,polys})}}
+      for(const pt of ps)if(!(l.b&&pt.t==='fill'))list.push({layer:l.i,t:pt.t,c:pt.t==='fill'&&p.f?hex(p.f):pt.c,a:pt.a,glass:pt.glass,erase:pt.erase,polys})}}
   return list;
 }
 

@@ -6,7 +6,7 @@ Every icon comes in 28 styles. All of them animate the same way, with the same s
 
 | Style | Look |
 |---|---|
-| `outline` | 1.75-unit strokes, no fill |
+| `outline` | 2-unit strokes, no fill |
 | `solid` | Filled shapes, inner details cut out |
 | `duotone` | Outline plus a tinted fill in a second colour |
 | `glass` | Outline plus a diagonal gradient fill |
@@ -63,12 +63,12 @@ Some of the newer styles have their own colours:
 ## Line weight
 
 ```css
-magic-glyph { --mg-stroke: 1.5; }    /* every icon inside: 1.75 by default, 1 to 2.5 */
+magic-glyph { --mg-stroke: 1.5; }    /* every icon inside: 2 by default, 1 to 2.5 */
 ```
 
 ```html
 <magic-glyph name="heart" stroke="1.25"></magic-glyph>
-<magic-glyph name="heart" size="48" stroke="1.75" absolute-stroke></magic-glyph>
+<magic-glyph name="heart" size="48" stroke="2" absolute-stroke></magic-glyph>
 ```
 
 A `stroke` on the icon wins over `--mg-stroke`. `absolute-stroke` keeps the line the same thickness in pixels whatever the size (it needs a size in pixels), which is what makes a small icon match body text and a large one match a heading. As a guide: 1.25 to 1.5 beside light or regular text, 1.75 beside medium, 2 to 2.25 beside bold. Detailed icons (small text, grids) start to close up above 2, so keep the heaviest weights for simple icons.

@@ -115,7 +115,7 @@ export function askModel(provider, key, model, brief, fetchFn) {
 }
 
 // ---- the chat ----
-const DRAW = `You can also draw the icon. A drawing is a list of shapes on the same 24 by 24 grid; each shape becomes one part, with ids p0, p1, p2… in the order you list them. Lines are 1.75 units wide with round ends, like every icon in the library.
+const DRAW = `You can also draw the icon. A drawing is a list of shapes on the same 24 by 24 grid; each shape becomes one part, with ids p0, p1, p2… in the order you list them. Lines are 2 units wide with round ends, like every icon in the library.
 Shapes:
 {"t":"line","x1":5,"y1":12,"x2":19,"y2":12}                  a straight line; add "bend":[x,y] to curve it toward that point
 {"t":"rect","x":4,"y":6,"w":16,"h":12,"r":2}                 a box; "r" rounds every corner, or "rr":[topLeft,topRight,bottomRight,bottomLeft] rounds each one
@@ -263,6 +263,6 @@ export function buildDrawn(input) {
   const issues = p.issues.slice();
   if (Array.isArray(raw.shapes) && raw.shapes.length > r.draw.length) issues.unshift((raw.shapes.length - r.draw.length) + ' shape(s) could not be read and were left out; check the format in icon_drawing_guide.');
   if (Array.isArray(raw.motions) && raw.motions.length && !A.length) issues.push('None of the motions could be used: each needs "l" naming parts p0, p1…, a "p" of tx, ty, r, s, sx or sy, and keyframes "k" ending at 0.');
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + shapes.map((x) => '<path d="' + shapeD(x) + '"/>').join('') + '</svg>';
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + shapes.map((x) => '<path d="' + shapeD(x) + '"/>').join('') + '</svg>';
   return { icon, shapes, issues, svg };
 }

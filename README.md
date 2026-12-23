@@ -187,11 +187,11 @@ Give any icon a `value` from 0 to 1 (or a percentage) and it fills to that level
 
 ### Line weight
 
-Icons are drawn with a 1.75 line. Change it to sit beside lighter or heavier text:
+Icons are drawn with a 2 line. Change it to sit beside lighter or heavier text:
 
 ```html
 <magic-glyph name="heart" stroke="1.25"></magic-glyph>
-<magic-glyph name="heart" size="48" stroke="1.75" absolute-stroke></magic-glyph>
+<magic-glyph name="heart" size="48" stroke="2" absolute-stroke></magic-glyph>
 ```
 
 `stroke` is the thickness on the icon's 24-unit grid, from 1 to 2.5. `absolute-stroke` keeps that thickness in pixels at any size, so a 16px icon and a 48px icon carry the same line. To set every icon on a page at once, use CSS: `magic-glyph { --mg-stroke: 1.5 }`. In React and Vue the props are `stroke` and `absoluteStroke`.

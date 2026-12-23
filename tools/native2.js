@@ -7,7 +7,7 @@ const snake=(n)=>n.replace(/[^a-z0-9]+/gi,'_').toLowerCase().replace(/^(\d)/,'gl
 const num=(v)=>(Math.round(v*1000)/1000).toString();
 const fl=(v)=>{const t=num(v);return /[.e]/.test(t)?t:t+'.0'};
 const rot=(r)=>{if(!r)return null;const t=r[0]*Math.PI/180,c=Math.cos(t),s=Math.sin(t);return[c,s,-s,c,r[1]-c*r[1]+s*r[2],r[2]-s*r[1]-c*r[2]].map(num)};
-const lwOf=(v)=>isFinite(parseFloat(v))?Math.max(1,Math.min(2.5,parseFloat(v))):null,lw=(o,ic)=>lwOf(o.stroke)||lwOf(ic&&ic.w)||1.75; // line weight, 1 to 2.5
+const lwOf=(v)=>isFinite(parseFloat(v))?Math.max(1,Math.min(2.5,parseFloat(v))):null,lw=(o,ic)=>lwOf(o.stroke)||lwOf(ic&&ic.w)||2; // line weight, 1 to 2.5
 const colours=(o)=>({fg:o.color||'#000000',bg:o.background||'#ffffff',sec:o.secondary||o.color||'#000000'});
 
 // ---------- Qt Quick (Qt 6.6+) ----------

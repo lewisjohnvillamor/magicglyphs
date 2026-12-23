@@ -51,7 +51,7 @@ function bake(ic){
 function toLottie(ic,opt){
   opt=opt||{};const style=opt.style||'outline',col=hex(opt.color||'#000000'),sec=hex(opt.secondary||opt.color||'#000000'),bg=hex(opt.background||'#ffffff'),secO=Math.round((opt.secondaryOpacity===undefined?.18:opt.secondaryOpacity)*100);
   const frames=ic.A.length?bake(ic):[{},{}],N=frames.length,org=MG.origins(ic),Z={tx:0,ty:0,r:0,s:0,sx:0,sy:0};
-  const lwOf=v=>isFinite(parseFloat(v))?Math.max(1,Math.min(2.5,parseFloat(v))):null,LW=lwOf(opt.stroke)||lwOf(ic.w)||1.75; // line weight on the 24-unit grid, 1 to 2.5
+  const lwOf=v=>isFinite(parseFloat(v))?Math.max(1,Math.min(2.5,parseFloat(v))):null,LW=lwOf(opt.stroke)||lwOf(ic.w)||2; // line weight on the 24-unit grid, 1 to 2.5
   const stroke=c=>({ty:'st',c:{a:0,k:c},o:{a:0,k:100},w:{a:0,k:LW},lc:2,lj:2}),fill=(c,o)=>({ty:'fl',c:{a:0,k:c},o:{a:0,k:o===undefined?100:o},r:1});
   const paint=k=>{
     if(k==='f')return[fill(col)];
@@ -73,7 +73,8 @@ function toLottie(ic,opt){
     const pos=tr.map(v=>[oR[0]+v.tx,oR[1]+v.ty]),rot=tr.map(v=>[v.r]),sc=tr.map(v=>[(1+v.s+v.sx)*100,(1+v.s+v.sy)*100]);
     // shapes that carry their own colour (flags) each get their own group; Lottie draws the first group on top
     const own=l.p.some(q=>q.f);
-    const shapes=own?l.p.slice().reverse().map((q,n)=>({ty:'gr',nm:l.i+n,it:beziers(q).concat(q.f?[fill(hex(q.f))]:paint(l.k),[TR])})):[{ty:'gr',nm:l.i,it:[].concat(...l.p.map(beziers)).concat(paint(l.k),[TR])}];
+    const parts=l.b&&l.k==='c'?paint('c'):[],fills=parts.filter(q=>q.ty==='fl'); // a notched box: lines from the open outline, fill from its closed shape
+    const shapes=fills.length?[{ty:'gr',nm:l.i,it:[].concat(...l.p.map(beziers)).concat(parts.filter(q=>q.ty==='st'),[TR])},{ty:'gr',nm:l.i+' fill',it:beziers({d:l.b}).concat(style==='solid'?parts:fills,[TR])}]:own?l.p.slice().reverse().map((q,n)=>({ty:'gr',nm:l.i+n,it:beziers(q).concat(q.f?[fill(hex(q.f))]:paint(l.k),[TR])})):[{ty:'gr',nm:l.i,it:[].concat(...l.p.map(beziers)).concat(paint(l.k),[TR])}];
     const base={ddd:0,sr:1,ao:0,ip:0,op:N,st:0,bm:0};
     if(!split){
       layers.push(Object.assign({ind:++ind,ty:4,nm:l.i,ks:{o:{a:0,k:100},r:prop(rot,.15,true),p:prop(pos,.02,false,true),a:{a:0,k:[oR[0],oR[1],0]},s:prop(sc,.4)},shapes},base));

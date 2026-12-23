@@ -87,7 +87,7 @@ pub struct Style {
     pub secondary_opacity: f32,
     /// Width and height of the SVG in pixels.
     pub size: u32,
-    /// Line weight on the icon's 24-unit grid, 1 to 2.5. Default 1.75.
+    /// Line weight on the icon's 24-unit grid, 1 to 2.5. Default 2.
     pub stroke: f32,
 }
 
@@ -100,7 +100,7 @@ pub enum Variant {
 
 impl Default for Style {
     fn default() -> Self {
-        Style { variant: Variant::Outline, color: "#000000".into(), background: "#ffffff".into(), secondary: None, secondary_opacity: 0.18, size: 24, stroke: 1.75 }
+        Style { variant: Variant::Outline, color: "#000000".into(), background: "#ffffff".into(), secondary: None, secondary_opacity: 0.18, size: 24, stroke: 2.0 }
     }
 }
 

@@ -3,7 +3,7 @@
 `data/icons.json` is the single source every package is generated from.
 
 ```
-{ name, format: 1, grid: 24, stroke: 1.75, count, icons: [icon] }
+{ name, format: 1, grid: 24, stroke: 2, count, icons: [icon] }
 
 icon   { n: name, c: category, t: "space separated tags", s: sound name, w?: line weight (1 to 2.5), L: [layer], A: [animation] }
 layer  { i: id, k: kind, p: [shape] }
@@ -21,7 +21,7 @@ anim   { l: "layer ids", p: property, o?: [x, y], k: [[ms, target], ...], st: st
 | `d` inner dot | fill | fill in the background colour | fill |
 | `f` always filled | fill | fill | fill |
 
-Layers are listed bottom first. Strokes are 1.75 wide with round caps and joins on a 24 by 24 grid.
+Layers are listed bottom first. Strokes are 2 wide with round caps and joins on a 24 by 24 grid.
 
 ## Animation
 

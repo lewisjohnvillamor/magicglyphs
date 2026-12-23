@@ -12,8 +12,10 @@ function loadData(){if(fs.existsSync(fullFile())&&Lic.current().ok){try{const d=
 const data=loadData();MG.register(data);
 // index.json lists every icon (name, category, tags) so search still finds icons this copy cannot export yet
 const idxFile=path.join(__dirname,'data','index.json');
-const index=(()=>{let ix=null;try{ix=JSON.parse(fs.readFileSync(idxFile,'utf8'))}catch(e){}const own=data.icons.map(i=>({n:i.n,c:i.c,t:i.t}));return ix&&ix.length>own.length?ix:own})();
-const known=new Set(index.map(i=>i.n)),total=index.length;
+const index=(()=>{let ix=null;try{ix=JSON.parse(fs.readFileSync(idxFile,'utf8'))}catch(e){}const own=data.icons.filter(i=>!i.R).map(i=>({n:i.n,c:i.c,t:i.t}));return ix&&ix.length>own.length?ix:own})();
+// retired icons (data/retired.json: old name -> the icon to use now) are left out of lists, search and counts, and still work by name
+const retired=(()=>{try{return JSON.parse(fs.readFileSync(path.join(__dirname,'data','retired.json'),'utf8'))}catch(e){return{}}})();
+const known=new Set(index.map(i=>i.n).concat(Object.keys(retired))),total=index.length;
 const STYLES=['outline','solid','duotone','glass'],FORMATS=['svg','lottie','json','react','vue','html','react-native','swiftui','compose','flutter','winui','gif','apng','webm','mp4','wav','maui','avalonia','qml','godot','unity','compose-multiplatform','rust','spritesheet'];
 const byName=new Map(data.icons.map(i=>[i.n,i]));
 const categories=()=>{const c={};index.forEach(i=>c[i.c]=(c[i.c]||0)+1);return c};
@@ -111,4 +113,4 @@ if(process.env.MAGIC_GLYPHS_CUSTOM)try{addCustom(process.env.MAGIC_GLYPHS_CUSTOM
   if(!listed.includes(own)&&fs.existsSync(own)&&fs.statSync(own).isDirectory())try{addCustom(own)}catch(e){process.stderr.write('magic-glyphs: magic-glyphs-icons: '+e.message+'\n')}}
 // kits: ready-made sets for one kind of product (data/kits.json lists names only)
 let kitList=null;const kits=()=>{if(!kitList)try{kitList=JSON.parse(fs.readFileSync(path.join(__dirname,'data','kits.json'),'utf8'))}catch(e){kitList=[]}return kitList};
-module.exports={kits,isFree:Lic.isFree,MG,data,byName,index,known,total:index.length,fullFile,categories,search,render,staticSvg,pascal,STYLES,FORMATS,addCustom,custom,locked,checkIcon};
+module.exports={kits,isFree:Lic.isFree,MG,data,byName,index,known,retired,total:index.length,fullFile,categories,search,render,staticSvg,pascal,STYLES,FORMATS,addCustom,custom,locked,checkIcon};

@@ -2,10 +2,10 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.MagicGlyphs=root.MagicGlyphs&&root.MagicGlyphs.register?root.MagicGlyphs:factory()})(typeof self!=='undefined'?self:this,function(){
   'use strict';
   var REG={},uid=0;
-  var STROKE='stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"';
+  var STROKE='stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
   // compact data (format mg-c1, written by tools/compact.js): each icon is [name, sound, layers, animations, sound settings?, other fields?]
   // with layers [id, kind, paths] (a path is its d string, or [d, rotate, fill]) and animations [layers, property, keys, stiffness, damping, origin?, from?]
-  function unpack(d){return d.i.map(function(o){var ic={n:o[0],L:o[2].map(function(l){return{i:l[0],k:l[1],p:l[2].map(function(x){if(typeof x==='string')return{d:x};var q={d:x[0]};if(x[1])q.r=x[1];if(x[2])q.f=x[2];return q})}}),
+  function unpack(d){return d.i.map(function(o){var ic={n:o[0],L:o[2].map(function(l){var z={i:l[0],k:l[1],p:l[2].map(function(x){if(typeof x==='string')return{d:x};var q={d:x[0]};if(x[1])q.r=x[1];if(x[2])q.f=x[2];return q})};if(l[3])z.b=l[3];return z}),
     A:o[3].map(function(a){var r={l:a[0],p:a[1],k:a[2],st:a[3],d:a[4]};if(a[5])r.o=a[5];if(a.length>6)r.from=a[6];return r})};if(o[1])ic.s=o[1];if(o[4])ic.S=o[4];if(o[5])for(var k in o[5])ic[k]=o[5][k];return ic})}
   function register(data){if(data&&data.f==='mg-c1')data=unpack(data);(data.icons||(Array.isArray(data)?data:[data])).forEach(function(ic){REG[ic.n]=ic;var cu=ic.S&&ic.S.custom;if(cu&&typeof cu.src==='string'&&typeof window!=='undefined')setTimeout(function(){var d=cleanDef(cu);if(d&&d.src)load(d.src).catch(function(){})},0)}); // a set, a list, or one icon
     // elements already on the page were upgraded before their data arrived: draw them now
@@ -35,7 +35,8 @@
   function draw(ic,style,gid,bg){
     var defs=style==='glass'?'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--mg-secondary,currentColor)" stop-opacity=".8"/><stop offset="1" stop-color="var(--mg-secondary,currentColor)" stop-opacity=".12"/></linearGradient></defs>':'';
     var paths=function(l){return l.p.map(function(s){return '<path d="'+esc(s.d)+'"'+(s.f?' fill="'+esc(s.f)+'"':'')+(s.r?' transform="rotate('+s.r.map(Number).join(' ')+')"':'')+'/>'}).join('')};
-    var nc=0,layer=function(l){var k=l.k==='k'?'c':l.k;return '<g data-l="'+esc(l.i)+'" '+paint(style,k,gid,k==='c'?nc++:0)+'>'+paths(l)+'</g>'};
+    // a shape whose outline has gaps (a corner cut away for a symbol, a space beside a slash) carries b: the closed shape its filled looks use
+    var nc=0,layer=function(l){var k=l.k==='k'?'c':l.k;return '<g data-l="'+esc(l.i)+'" '+paint(style,k,gid,k==='c'?nc++:0)+'>'+(l.b&&k==='c'?'<path d="'+esc(l.b)+'"'+(style==='solid'?'':' stroke="none"')+'/>'+paths(l).replace(/<path /g,'<path fill="none" '):paths(l))+'</g>'};
     if(style==='gradient')defs+='<defs><linearGradient id="'+gid+'g" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" style="stop-color:currentColor"/><stop offset="1" style="stop-color:var(--mg-secondary,#bf5af2)"/></linearGradient></defs>';
     var body='',n=0;
     ic.L.forEach(function(l){
@@ -61,13 +62,13 @@
     rect.setAttribute('x',x.toFixed(3));rect.setAttribute('y',y.toFixed(3));rect.setAttribute('width',Math.max(0,w).toFixed(3));rect.setAttribute('height',Math.max(0,h).toFixed(3));
   }
   var BOX=[1,1,23,23];
-  // line weight: stroke is the thickness on the 24-unit grid (1.75 unless set), kept between 1 and 2.5 (heavier closes up fine details). With absolute, that number is the
+  // line weight: stroke is the thickness on the 24-unit grid (2 unless set), kept between 1 and 2.5 (heavier closes up fine details). With absolute, that number is the
   // thickness in pixels whatever the icon's size, so a 16px and a 48px icon carry the same line. A page can set --mg-stroke once; a stroke
   // given on the icon itself wins over it. The stroke-width attribute stays as the fallback for renderers that ignore CSS.
   function weight(v){if(v===undefined||v===null||v==='')return null;v=parseFloat(v);return isFinite(v)?Math.max(1,Math.min(2.5,v)):null}
   // an icon can carry its own weight (w, set in the icon maker); the page's --mg-stroke and the icon's stroke attribute still win over it
   function line(opt,size,ic){
-    var own=weight(ic&&ic.w)||1.75,w=weight(opt.stroke),px=/^\d*\.?\d+(px)?$/.test(String(size))?parseFloat(size):0,abs=!!opt.absolute&&opt.absolute!=='false'&&px>0;
+    var own=weight(ic&&ic.w)||2,w=weight(opt.stroke),px=/^\d*\.?\d+(px)?$/.test(String(size))?parseFloat(size):0,abs=!!opt.absolute&&opt.absolute!=='false'&&px>0;
     var sit=opt.inline?';vertical-align:-0.25em':''; // an icon in a line of text sits on the baseline like a letter
     if(w===null)return 'stroke-width="'+own+'" style="stroke-width:'+(abs?'calc(var(--mg-stroke,'+own+')*'+(24/px).toFixed(4)+')':'var(--mg-stroke,'+own+')')+sit+'"';
     if(abs)w=Math.round(w*24/px*1000)/1000;
@@ -106,7 +107,7 @@
     if(!LAY[style])return null;
     var defs='',body='',f=gid+'x',U='filterUnits="userSpaceOnUse" x="-12" y="-12" width="48" height="48"';
     var D=function(st,id,flat){var r=draw(ic,st,gid+id,flat||opt.bg);defs+=r.defs;return r.body};
-    var w=weight(opt.stroke)||weight(ic.w)||1.75,SW=function(k){return 'stroke-width:'+(opt.stroke?(w*k).toFixed(3):'calc(var(--mg-stroke,'+w+')*'+k+')')};
+    var w=weight(opt.stroke)||weight(ic.w)||2,SW=function(k){return 'stroke-width:'+(opt.stroke?(w*k).toFixed(3):'calc(var(--mg-stroke,'+w+')*'+k+')')};
     var inner=function(st,id){return '<g transform="translate(4.5 4.5) scale(.625)" style="'+SW(1.5)+'">'+D(st,id)+'</g>'};
     var paintAll=function(b,v){return b.split('fill="currentColor" stroke="currentColor"').join(v)};
     var noise=function(id,fq,oct,seed,k,b){return '<filter id="'+id+'" '+U+'><feTurbulence type="fractalNoise" baseFrequency="'+fq+'" numOctaves="'+oct+'" seed="'+seed+'" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 '+k+' 0 0 0 '+b+'" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>'};
@@ -118,7 +119,7 @@
     else if(style==='halftone'||style==='hatched'){defs+='<defs><pattern id="'+f+'p" patternUnits="userSpaceOnUse" '+(style==='halftone'?'width="1.5" height="1.5"><circle cx=".75" cy=".75" r=".48" fill="currentColor"/>':'width="1.4" height="1.4" patternTransform="rotate(45)"><path d="M0 0V1.4" stroke="currentColor" stroke-width=".55"/>')+'</pattern></defs>';
       body=paintAll(D('solid','s',1),'fill="url(#'+f+'p)" stroke="currentColor"').split('fill="'+'var(--mg-bg,transparent)'+'" stroke="none"').join('fill="none" stroke="currentColor"')}
     else if(style==='inline'){var mk=D('outline','m');defs+='<defs><mask id="'+f+'m" maskUnits="userSpaceOnUse" x="-12" y="-12" width="48" height="48"><rect x="-12" y="-12" width="48" height="48" fill="#fff"/><g style="color:#000;stroke-width:.55">'+mk+'</g></mask></defs>';
-      body='<g mask="url(#'+f+'m)" style="'+SW(1.75)+'">'+D('outline','o')+'</g>'}
+      body='<g mask="url(#'+f+'m)" style="'+SW(2)+'">'+D('outline','o')+'</g>'}
     else if(style==='metallic'){defs+='<defs><linearGradient id="'+f+'g" gradientUnits="userSpaceOnUse" x1="4" y1="2" x2="20" y2="22"><stop offset="0" style="stop-color:color-mix(in srgb,currentColor 35%,#fff)"/><stop offset=".42" style="stop-color:currentColor"/><stop offset=".5" style="stop-color:color-mix(in srgb,currentColor 55%,#000)"/><stop offset=".58" style="stop-color:color-mix(in srgb,currentColor 45%,#fff)"/><stop offset="1" style="stop-color:color-mix(in srgb,currentColor 75%,#000)"/></linearGradient></defs>';
       body=paintAll(D('solid','s'),'fill="url(#'+f+'g)" stroke="url(#'+f+'g)"')}
     else if(style==='holographic'){var hm=D('solid','m');defs+='<defs><linearGradient id="'+f+'g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop offset="0" stop-color="#ff7ad9"/><stop offset=".3" stop-color="#8ec5ff"/><stop offset=".55" stop-color="#9dffd1"/><stop offset=".8" stop-color="#fff59d"/><stop offset="1" stop-color="#d0a3ff"/></linearGradient><mask id="'+f+'m" maskUnits="userSpaceOnUse" x="-12" y="-12" width="48" height="48"><g style="color:#fff">'+hm+'</g></mask></defs>';

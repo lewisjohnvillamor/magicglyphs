@@ -1,11 +1,11 @@
 // Compact icon data (format mg-c1): the same icons in about a third less space, read by the runtime's register().
-// Each icon becomes [name, sound, layers, animations, sound settings?, other fields?]; a layer [id, kind, paths], a path its d string
+// Each icon becomes [name, sound, layers, animations, sound settings?, other fields?]; a layer [id, kind, paths, filled shape?], a path its d string
 // (or [d, rotate, fill]), an animation [layers, property, keys, stiffness, damping, origin?, from?].
 // Motion is untouched: keyframes, stiffness, damping and origins keep their values. Numbers are kept to 3 decimals (1/1000 of the
 // 24-unit grid), which only trims floating-point noise such as 4.725000000000001; path text loses the spaces it does not need.
 // Sound settings and any other fields are kept exactly. Tags and categories are search data, not drawing data: they are dropped unless keepSearch is set.
 'use strict';
-const PATH_KEYS = new Set(['d', 'r', 'f']), LAYER_KEYS = new Set(['i', 'k', 'p']), ANIM_KEYS = new Set(['l', 'p', 'k', 'st', 'd', 'o', 'from']);
+const PATH_KEYS = new Set(['d', 'r', 'f']), LAYER_KEYS = new Set(['i', 'k', 'p', 'b']), ANIM_KEYS = new Set(['l', 'p', 'k', 'st', 'd', 'o', 'from']);
 const SKIP = new Set(['n', 's', 'L', 'A', 'S']);
 
 function num(v) { return +(+v).toFixed(3); }
@@ -29,7 +29,7 @@ function pack(data, opts) {
   opts = opts || {};
   const icons = data.icons || data;
   return { f: 'mg-c1', i: icons.map((ic) => {
-    const L = ic.L.map((l) => { check(l, LAYER_KEYS, 'layer', ic.n); return [l.i, l.k, l.p.map((p) => { check(p, PATH_KEYS, 'path', ic.n); const d = minPath(p.d); return p.r || p.f ? [d, p.r ? p.r.map(num) : 0, p.f || 0] : d; })]; });
+    const L = ic.L.map((l) => { check(l, LAYER_KEYS, 'layer', ic.n); const row = [l.i, l.k, l.p.map((p) => { check(p, PATH_KEYS, 'path', ic.n); const d = minPath(p.d); return p.r || p.f ? [d, p.r ? p.r.map(num) : 0, p.f || 0] : d; })]; if (l.b) row.push(minPath(l.b)); return row; });
     const A = (ic.A || []).map((a) => { check(a, ANIM_KEYS, 'animation', ic.n); const r = [a.l, a.p, deep(a.k), num(a.st), num(a.d)]; if (a.o || a.from !== undefined) r.push(a.o ? a.o.map(num) : 0); if (a.from !== undefined) r.push(num(a.from)); return r; });
     const o = [ic.n, ic.s || 0, L, A];
     const rest = {};

@@ -47,7 +47,7 @@ export default function MagicGlyph(props: Props) {
     }, [icon])
     // fill: the icon fills to a level (a rating, a battery, progress); keepOutline draws the outline in Colour over a fill in Fill colour
     const html = React.useMemo(
-        () => (name ? MG.svg(name, { style: variant, size: "100%", stroke: stroke || 1.75, ...(fill ? { value: Math.max(0, Math.min(100, level)) / 100, from, outline: keepOutline } : {}) }) : ""),
+        () => (name ? MG.svg(name, { style: variant, size: "100%", stroke: stroke || 2, ...(fill ? { value: Math.max(0, Math.min(100, level)) / 100, from, outline: keepOutline } : {}) }) : ""),
         [name, variant, stroke, fill, level, from, keepOutline]
     )
     React.useEffect(() => {
@@ -81,7 +81,7 @@ export default function MagicGlyph(props: Props) {
     )
 }
 
-MagicGlyph.defaultProps = { icon: "", variant: "outline", color: "#1d1d1f", stroke: 1.75, fill: false, level: 60, from: "bottom", fillColor: "#30a46c", keepOutline: true, trigger: "hover", gap: 1100, sound: false, volume: 1, space: 1 }
+MagicGlyph.defaultProps = { icon: "", variant: "outline", color: "#1d1d1f", stroke: 2, fill: false, level: 60, from: "bottom", fillColor: "#30a46c", keepOutline: true, trigger: "hover", gap: 1100, sound: false, volume: 1, space: 1 }
 
 addPropertyControls(MagicGlyph, {
     variant: { type: ControlType.Enum, title: "Style", options: ["outline",  "solid",  "duotone",  "glass",  "tile",  "offset",  "gradient",  "neon",  "dashed",  "multicolor",  "sticker",  "sketch",  "3d",  "clay",  "glitch",  "halftone",  "hatched",  "inline",  "metallic",  "holographic",  "blueprint",  "badge",  "paper",  "pixel",  "isometric",  "emboss",  "chalk",  "stamp"], optionTitles: ["Outline",  "Solid",  "Duotone",  "Glass",  "Tile",  "Offset",  "Gradient",  "Neon",  "Dashed",  "Multicolour",  "Sticker",  "Sketch",  "3D",  "Clay",  "Glitch",  "Halftone",  "Hatched",  "Inline",  "Metallic",  "Holographic",  "Blueprint",  "Badge",  "Paper cut",  "Pixel",  "Isometric",  "Emboss",  "Chalk",  "Stamp"] },

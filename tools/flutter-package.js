@@ -137,7 +137,7 @@ class MagicGlyph extends StatefulWidget {
   /// The colour behind the icon. The solid style draws its inner details in it, so set it on dark backgrounds. Defaults to white.
   final Color? background;
 
-  /// Line weight on the icon's 24-unit grid, 1 to 2.5. Leave it null for the standard 1.75.
+  /// Line weight on the icon's 24-unit grid, 1 to 2.5. Leave it null for the standard 2.
   final double? stroke;
 
   @override
