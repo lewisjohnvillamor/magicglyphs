@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.21.0
+
+298 completely new icons. Each is a new drawing with its own motion and sound, not a variant of an older icon.
+
+- **Software and AI:** `oauth-flow`, `jwt-token`, `event-loop`, `memory-leak`, `hash-table`, `data-warehouse`, `etl-pipeline`, `confusion-matrix`, `attention-head`, `rag-pipeline`, `prompt-chain` and more.
+- **Interface and design:** `design-tokens`, `component-variant`, `baseline-grid`, `sticky-header`, `pull-to-refresh`, `product-tour`.
+- **Business:** `customer-journey`, `burn-rate`, `break-even-point`, `supply-demand`, `compound-interest`.
+- **Medical, anatomy and lab:** `dialysis-machine`, `dentures`, `surgical-mask`, `thyroid`, `pancreas`, `uterus`, `microplate`, `thermocycler`.
+- **Animals, music, vehicles and myth:** `t-rex`, `polar-bear`, `crayfish`, `drum-kit`, `grand-piano`, `monster-truck`, `steamboat`, `medusa`, `werewolf`, `trojan-horse`.
+- **Sports, food, clothing, places and events:** `golf-cart`, `football-helmet`, `club-sandwich`, `denim-jacket`, `suspension-bridge`, `balloon-dog`.
+
 ## 0.20.0
 
 Clearer icons in every style, and faults fixed in solid and in motion.

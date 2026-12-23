@@ -2,7 +2,7 @@
 
 Animated icons that move and make a sound, without leaving your editor.
 
-Search 11,800+ icons in four styles (outline, solid, duotone and glass), watch each one play, and insert it as code that fits the file you are in.
+Search 12,100+ icons in four styles (outline, solid, duotone and glass), watch each one play, and insert it as code that fits the file you are in.
 
 ## Insert an icon
 

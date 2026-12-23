@@ -3,7 +3,7 @@
  * Plugin Name:       Magic Glyphs
  * Plugin URI:        https://magicglyphs.com/docs/web/#wordpress
  * Description:       Animated icons with sound. Add them with the Magic Glyph block, or the shortcodes [magic_glyph name="heart" sound="yes"] and [magic_glyphs_sound_toggle] for a visitor mute switch.
- * Version:           0.20.0
+ * Version:           0.21.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Lewis John Villamor
@@ -14,7 +14,7 @@
  */
 if (!defined('ABSPATH')) { exit; }
 
-define('MAGIC_GLYPHS_VERSION', '0.20.0');
+define('MAGIC_GLYPHS_VERSION', '0.21.0');
 
 add_action('init', function () {
     // everything is served from this plugin's own folder; nothing is loaded from other sites
