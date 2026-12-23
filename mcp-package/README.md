@@ -48,4 +48,4 @@ claude mcp add magic-glyphs -- npx -y magic-glyphs-mcp
 
 Example: *"Animate my logo at public/logo.svg: the outer star bounces and the inner star only spins."* Guide: https://magicglyphs.com/docs/mcp/
 
-120 icons are free. For the rest, run `npx magic-glyphs login <your licence key>` once on the same computer; the server uses that login.
+1,500 icons are free. For the rest, run `npx magic-glyphs login <your licence key>` once on the same computer; the server uses that login.

@@ -1,13 +1,13 @@
 /*! Magic Glyphs runtime (core: the sound engine loads on demand from audio.js) — renders and animates icons from the canonical icon data. No dependencies. */
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.MagicGlyphs=root.MagicGlyphs&&root.MagicGlyphs.register?root.MagicGlyphs:factory()})(typeof self!=='undefined'?self:this,function(){
   'use strict';
-  var REG={},uid=0;
+  var REG={},uid=0,LATE=[]; // LATE: elements on the page whose icon has not been registered yet; register() draws them
   var STROKE='stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
   // compact data (format mg-c1, written by tools/compact.js): each icon is [name, sound, layers, animations, sound settings?, other fields?]
   // with layers [id, kind, paths] (a path is its d string, or [d, rotate, fill]) and animations [layers, property, keys, stiffness, damping, origin?, from?]
   function unpack(d){return d.i.map(function(o){var ic={n:o[0],L:o[2].map(function(l){var z={i:l[0],k:l[1],p:l[2].map(function(x){if(typeof x==='string')return{d:x};var q={d:x[0]};if(x[1])q.r=x[1];if(x[2])q.f=x[2];return q})};if(l[3])z.b=l[3];return z}),
     A:o[3].map(function(a){var r={l:a[0],p:a[1],k:a[2],st:a[3],d:a[4]};if(a[5])r.o=a[5];if(a.length>6)r.from=a[6];return r})};if(o[1])ic.s=o[1];if(o[4])ic.S=o[4];if(o[5])for(var k in o[5])ic[k]=o[5][k];return ic})}
-  function register(data){if(data&&data.f==='mg-c1')data=unpack(data);(data.icons||(Array.isArray(data)?data:[data])).forEach(function(ic){REG[ic.n]=ic;var cu=ic.S&&ic.S.custom;if(cu&&typeof cu.src==='string'&&typeof window!=='undefined')setTimeout(function(){var d=cleanDef(cu);if(d&&d.src)load(d.src).catch(function(){})},0)}); // a set, a list, or one icon
+  function register(data){if(data&&data.f==='mg-c1')data=unpack(data);(data.icons||(Array.isArray(data)?data:[data])).forEach(function(ic){REG[ic.n]=ic;var cu=ic.S&&ic.S.custom;if(cu&&typeof cu.src==='string'&&typeof window!=='undefined')setTimeout(function(){var d=cleanDef(cu);if(d&&d.src)load(d.src).catch(function(){})},0)});var w=LATE;LATE=[];w.forEach(function(e){if(e.isConnected&&REG[e.getAttribute('name')])e._render();else if(e.isConnected)LATE.push(e)}); // a set, a list, or one icon
     // elements already on the page were upgraded before their data arrived: draw them now
     if(typeof document!=='undefined')Array.prototype.forEach.call(document.querySelectorAll('magic-glyph'),function(e){if(e._render)e._render()});
     return api}
@@ -41,11 +41,11 @@
     var body='',n=0;
     ic.L.forEach(function(l){
       // knockouts in every style but solid, and in solid the cut-out details (lens, keyhole, tick): a hole through what is drawn before them, so whatever is behind the icon shows through
-      var hole=l.k==='k'&&style!=='solid'?'fill="#000" stroke="none"':style==='solid'&&!bg&&l.k==='d'?'fill="#000" stroke="none"':style==='solid'&&!bg&&l.k==='i'?'fill="none" stroke="#000"':null;
+      var hole=l.k==='h'?'fill="#000" stroke="none"':l.k==='k'&&style!=='solid'?'fill="#000" stroke="none"':style==='solid'&&!bg&&l.k==='d'?'fill="#000" stroke="none"':style==='solid'&&!bg&&l.k==='i'?'fill="none" stroke="#000"':null;
       if(hole&&body){var id=gid+'k'+(n++);
         defs+='<defs><mask id="'+id+'" maskUnits="userSpaceOnUse" x="-12" y="-12" width="48" height="48"><rect x="-12" y="-12" width="48" height="48" fill="#fff"/><g data-l="'+esc(l.i)+'" '+hole+'>'+paths(l)+'</g></mask></defs>';
         body='<g mask="url(#'+id+')">'+body+'</g>'}
-      body+=layer(l)});
+      if(l.k!=='h')body+=layer(l)});
     return{defs:defs,body:body};
   }
   // fill: a value from 0 to 1 ("62%" works too) fills the icon with its solid look, from the bottom up (or from the left, top or right)
@@ -150,17 +150,52 @@
       body='<g filter="url(#'+f+')" stroke-linejoin="round">'+D('solid','c').split('fill="currentColor" stroke="currentColor"').join('fill="url(#'+f+'r)" stroke="url(#'+f+'r)"')+'</g>'}
     return{defs:defs,body:body};
   }
+  // Live states: state="waiting | working | done | failed" on any icon. The icon stays itself and shows how the job is going: waiting is dashed and breathes,
+  // working runs a light along the icon's own lines, done draws a tick, failed draws a cross and shakes. SLOT says where the mark goes in icons that have room for it
+  // inside: "layers to clear|x,y,scale". Every other icon gets it in a space cut out of its bottom right corner.
+  var PHASE={waiting:'waiting',queued:'waiting',pending:'waiting',working:'working',running:'working',loading:'working',done:'done',success:'done',complete:'done',failed:'failed',error:'failed'};
+  var SLOT={terminal:'p cur|12,12,1.2','file-text':'g|11.4,14.9,.95','file-code':'g|11.4,14.9,.95',folder:'|12,13.2,1.05',chat:'d1 d2 d3|12,10.4,1.15',cloud:'|12,12.8,1.1','cloud-upload':'g0 g1 g2|12,12.8,1.1','cloud-download':'g0 g1 g2|12,12.8,1.1',calendar:'n1 n2 n3|12,15.7,1.05',robot:'e0 e1 e2|12,13.7,1.2',bot:'e|12,13.7,1.2','ai-agent':'eyes|12,13.5,1.05',search:'|10.4,10.4,1.15',camera:'lens|12,13.2,1.2',shield:'t|12,12,1.2',lock:'key|12,16.4,.95',clock:'hr min|12,12,1.4',clipboard:'t|12,13.5,1.2',phone:'btn|12,12,1.15',tablet:'b|12,12,1.4',monitor:'|12,10.3,1.3',laptop:'|12,9.8,1.15',video:'|8.7,12,1.15',receipt:'n0 n1 n2|12,11.2,1.2',archive:'l|12,14.7,1.05',battery:'b1 b2 b3|10.7,12,1.05','hard-drive':'n1 n2|12,8.7,.95','code-window':'code|12,14.2,1.05',table:'l1 l2|12,14.7,1.1',layout:'l1|12,14.7,1.1',eye:'pupil|12,12,1.1',circle:'|12,12,1.5',square:'|12,12,1.5',hexagon:'|12,12,1.4',heart:'|12,11.3,1.15',bell:'|12,11,1',inbox:'|12,8.8,.9',wallet:'d|12,12.7,1.1',play:'|11.5,12,1','coding-agent':'c d|12,14,1.25','cloud-agent':'e s|12,14,1.1','storage-bucket':'d|12,15.3,1.05',scratchpad:'s|12,13.8,1.2','prompt-library':'p u|12,9.5,1.15'};
+  var MARK={waiting:'M-3.2 0h.01M0 0h.01M3.2 0h.01',done:'M-2.7.2L-.8 2.1L2.8-2',failed:'M-2.1-2.1L2.1 2.1M2.1-2.1L-2.1 2.1'};
+  function at(d,x,y,k){var n=0;return d.replace(/([MLh])([^MLh]*)/g,function(_,c,a){var v=a.match(/-?\d*\.?\d+/g).map(Number);return c==='h'?'h'+v[0]:c+(+(x+v[0]*k).toFixed(2))+' '+(+(y+v[1]*k).toFixed(2))})}
+  function runIcon(ic,run){
+    if(run==='working')return ic;var S=SLOT[ic.n],L=ic.L,x=18.5,y=18.5,k=1.05,inside=!!S;
+    if(S){S=S.split('|');var hide=S[0].split(' '),q=S[1].split(',').map(Number);x=q[0];y=q[1];k=q[2];L=L.filter(function(l){return hide.indexOf(l.i)<0})}
+    else L=L.concat([{i:'run-cut',k:'h',p:[{d:'M12.6 18.5a5.9 5.9 0 1 0 11.8 0a5.9 5.9 0 1 0-11.8 0z'}]}]);
+    var o={};for(var z in ic)o[z]=ic[z];o.L=L.concat([{i:'run-'+run,k:inside?'i':'o',p:[{d:at(MARK[run],x,y,k)}]}]);return o;
+  }
+  // the light that runs along the lines, laid over the icon in the same place its style draws them
+  var IN='translate(4.5 4.5) scale(.625)',FIT={tile:IN,badge:IN,blueprint:IN,stamp:'rotate(-7 12 12)',isometric:'translate(12 10.6) scale(1 .7) rotate(-45) scale(.9) translate(-12 -12)'};
+  function flow(ic,style){
+    var g=ic.L.filter(function(l){return l.k!=='f'&&l.k!=='d'}).map(function(l){return '<g data-l="'+esc(l.i)+'">'+l.p.map(function(p){return '<path d="'+esc(p.d)+'" pathLength="100" stroke-dasharray="26 74"'+(p.r?' transform="rotate('+p.r.map(Number).join(' ')+')"':'')+' data-run-flow=""/>'}).join('')+'</g>'}).join('');
+    return g&&'<g fill="none" stroke="currentColor"'+(FIT[style]?' transform="'+FIT[style]+'"':'')+(style==='blueprint'?' style="color:#fff"':style==='solid'?' style="stroke:var(--mg-flow,currentColor)"':'')+'>'+g+'</g>';
+  }
+  // live(host, state): moves an icon drawn with that state. Returns a function that stops it. Reduced motion keeps the drawing for each state, without movement.
+  function live(host,run,name){
+    run=PHASE[run];if(host._run){host._run();host._run=null}if(!run||!host.querySelector)return function(){};
+    var svgEl=host.querySelector('svg'),timer=0,calm=still(),snd=function(n,x){if(wantsSound(host)){hook();playSound(n,host,x)}},all=function(q,k,o,gap){Array.prototype.forEach.call(host.querySelectorAll(q),function(e,i){if(typeof e.animate==='function'){if(gap)o=Object.assign({},o,{delay:i*gap});e.animate(k,o)}})};
+    if(!svgEl)return function(){};
+    if(run==='working'){host.setAttribute('aria-busy','true');
+      if(!calm){all('[data-run-flow]',[{strokeDashoffset:100},{strokeDashoffset:0}],{duration:1300,iterations:Infinity});if(!host.querySelector('[data-run-flow]'))all('[data-run-base]',[{opacity:1},{opacity:.35},{opacity:1}],{duration:1300,iterations:Infinity})}
+      // the icon works too: its own motion again and again, with a quiet tick that stops by itself after ten
+      var p=attach(host,name),n=0,beat=function(){if(host.isConnected===false){clearInterval(timer);return}if(typeof document!=='undefined'&&document.hidden)return;if(!calm)p.play(true);if(n++<10)snd('tick2',{volume:.35,move:0})};beat();timer=setInterval(beat,1600)}
+    else{host.removeAttribute('aria-busy');
+      if(run==='waiting'){if(!calm)all('g[data-run-body]',[{opacity:1},{opacity:.45},{opacity:1}],{duration:2000,iterations:Infinity,easing:'ease-in-out'});snd('pop',{volume:.5,move:0})}
+      if(run==='done'){if(!calm){all('g[data-l="run-done"] path',[{strokeDasharray:'0 60',opacity:0},{strokeDasharray:'0 60',opacity:1,offset:.05},{strokeDasharray:'60 0',opacity:1}],{duration:520,easing:'cubic-bezier(.3,.7,.3,1)'});svgEl.animate&&svgEl.animate([{transform:'scale(.9)'},{transform:'scale(1.09)',offset:.45},{transform:'scale(1)'}],{duration:420,easing:'ease-out'})}snd('success',{volume:.9,move:0})}
+      if(run==='failed'){if(!calm&&svgEl.animate){svgEl.animate([0,-7,6,-4,3,-1,0].map(function(x){return{transform:'translateX('+x+'%)'}}),{duration:460,easing:'ease-out'});all('g[data-l="run-failed"] path',[{opacity:0},{opacity:1}],{duration:140})}snd('cancel',{volume:.9,move:0})}}
+    return host._run=function(){clearInterval(timer);host.removeAttribute('aria-busy')};
+  }
   // svg(name, {style, size, title, value, from, stroke, absolute}) -> SVG markup string (works on a server too)
   function svg(name,opt){
     var ic=REG[name];if(!ic)return '';
-    opt=opt||{};var style=opt.style||'outline',size=/^\d*\.?\d+(px|em|rem|%)?$/.test(String(opt.size))?opt.size:24,gid='mg'+(++uid); // a size that is not a plain length falls back to 24, so it can never carry markup
-    var base=layered(ic,style,gid,opt)||draw(ic,style,gid,opt.bg),defs=base.defs,body=base.body,v=level(opt.value),title=opt.title;
+    opt=opt||{};var run=PHASE[opt.state],ic0=ic;if(run)ic=runIcon(ic,run);var style=opt.style||'outline',size=/^\d*\.?\d+(px|em|rem|%)?$/.test(String(opt.size))?opt.size:24,gid='mg'+(++uid); // a size that is not a plain length falls back to 24, so it can never carry markup
+    var base=layered(ic,style,gid,opt)||draw(ic,run==='waiting'&&style==='outline'?'dashed':style,gid,opt.bg),defs=base.defs,body=base.body,v=level(opt.value),title=opt.title;
     if(v!==null){var from=FROM[opt.from]?opt.from:'bottom',fid=gid+'f',full=draw(ic,'solid',fid,opt.bg),r={a:{},setAttribute:function(k,x){this.a[k]=x}};edge(r,v,from,BOX);
       defs+='<defs><clipPath id="'+fid+'v"><rect data-mg-fill data-v="'+v+'" data-from="'+from+'" x="'+r.a.x+'" y="'+r.a.y+'" width="'+r.a.width+'" height="'+r.a.height+'"/></clipPath></defs>'+full.defs;
       body='<g data-mg-base>'+body+'</g><g clip-path="url(#'+fid+'v)" style="color:var(--mg-fill,currentColor)">'+full.body+'</g>';
       // fill-outline: the icon's outline drawn again on top, so the border keeps the icon's colour over a fill of another colour, even when full
       if(opt.outline&&opt.outline!=='false'){var edgeD=draw(ic,'outline',gid+'o');defs+=edgeD.defs;body+='<g data-mg-edge>'+edgeD.body+'</g>'}
       if(title)title=title+', '+Math.round(v*100)+'%'}
+    if(run){body=run==='working'?'<g data-run-base="" opacity=".3">'+body+'</g>'+flow(ic0,style):'<g data-run-body="">'+body+'</g>';if(title)title=title+', '+run}
     var a11y=title?'role="img" aria-label="'+esc(title)+'"':'aria-hidden="true"';
     return '<svg xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" '+line(opt,size,ic)+' '+CAPS+' '+a11y+' overflow="visible">'+defs+body+'</svg>';
   }
@@ -272,7 +307,7 @@
     if(hooked)E.hook();if(unlocked){E.unlockAudio();E.ensureAudio()}
     for(var n in REG){var cu=REG[n].S&&REG[n].S.custom;if(cu&&typeof cu.src==='string'){var d=E.cleanDef(cu);if(d&&d.src)E.load(d.src).catch(function(){})}}
     auWait.forEach(function(r){r()});auWait=[]}
-  var api={sound:soundApi,register:register,svg:svg,attach:attach,textWeight:textWeight,group:group,swap:swap,level:level,state:state,origins:origins,transform:transform,has:function(n){return !!REG[n]},names:function(){return Object.keys(REG)},icon:function(n){return REG[n]},
+  var api={sound:soundApi,register:register,svg:svg,attach:attach,textWeight:textWeight,group:group,swap:swap,level:level,live:live,states:PHASE,state:state,origins:origins,transform:transform,has:function(n){return !!REG[n]},names:function(){return Object.keys(REG)},icon:function(n){return REG[n]},
     // compact data (mg-c1) back to the usual {icons:[...]} form; anything else comes back as it is
     unpack:function(d){return d&&d.f==='mg-c1'?{icons:unpack(d)}:d}};
   api.__audio=installAudio;if(typeof self!=='undefined'&&self.MG_AUDIO)installAudio(self.MG_AUDIO);
@@ -342,6 +377,7 @@
       if(a==='hide'){if((was===null)!==(now===null)){this._fx(now!==null);if(now===null&&this.getAttribute('trigger')!=='none'&&this.getAttribute('trigger')!=='manual')this.play()}return}
       if(a==='held'){if(now===null&&this._p)this._p.value(0);return}
       if(a==='loop'||a==='loop-gap'){if(loops(this))this.play();else clearTimeout(this._lt);return}
+      if(a==='state'&&was!==now&&!this.hasAttribute('states')&&(PHASE[now]||PHASE[was])){this._render();fire(this,'statechange',{state:now,from:was});return}
       if(a==='state'&&was!==now&&this.hasAttribute('states')){var g0=this.querySelector('[data-mg-ghost]');if(g0)this.removeChild(g0);var b0=this.innerHTML;this._render();swap(this,b0);
         this.play();fire(this,'statechange',{state:now,from:was});return}
       if(a==='on'&&(was===null)!==(now===null)){var g=this.querySelector('[data-mg-ghost]');if(g)this.removeChild(g);var before=this.innerHTML;this._render();swap(this,before);
@@ -350,7 +386,7 @@
     El.prototype._render=function(){
       var on=this.hasAttribute('on'),n=on&&REG[this.getAttribute('on-name')]?this.getAttribute('on-name'):this.getAttribute('name'),mt=this.hasAttribute('match-text');
       if(this.hasAttribute('toggle')){this.setAttribute('aria-pressed',on?'true':'false');if(!this.hasAttribute('role'))this.setAttribute('role','button');if(!this.hasAttribute('tabindex'))this.setAttribute('tabindex','0')}
-      var S=this.hasAttribute('state')?statesOf(this)[this.getAttribute('state')]:null;if(S&&REG[S.n])n=S.n;else S=null;
+      var st=this.getAttribute('state'),S=st!==null?statesOf(this)[st]:null;if(S&&REG[S.n])n=S.n;else S=null;var run=!this.hasAttribute('states')&&PHASE[st]||null;
       // hold draws the icon empty and ready to fill, as a button that cannot be selected or long-press-saved
       var hold=this.hasAttribute('hold'),val=this.getAttribute('value');if(hold){if(val===null)val=this.hasAttribute('held')?'1':'0';if(!this.hasAttribute('role'))this.setAttribute('role','button');if(!this.hasAttribute('tabindex'))this.setAttribute('tabindex','0');
         this.style.userSelect=this.style.webkitUserSelect='none';this.style.touchAction='none';this.style.cursor=this.style.cursor||'pointer'}
@@ -359,10 +395,11 @@
       var sty=(S&&S.v)||(on&&this.getAttribute('on-variant'))||this.getAttribute('variant')||'outline',bg='';
       // solid details: painted in --mg-bg when the page sets it (cheaper to animate), cut as real holes when it does not
       if(sty==='solid'||val!==null)bg=this.style.getPropertyValue('--mg-bg').trim()||pageBg();
-      this.innerHTML=svg(n,{style:sty,bg:bg,size:this.getAttribute('size')||(mt?'1.25em':24),title:this.getAttribute('label'),value:val,from:this.getAttribute('fill-from'),outline:hold||(this.hasAttribute('fill-outline')&&this.getAttribute('fill-outline')!=='false'),
+      if(n&&!REG[n]&&LATE.indexOf(this)<0)LATE.push(this);
+      this.innerHTML=svg(n,{style:sty,bg:bg,state:run,size:this.getAttribute('size')||(mt?'1.25em':24),title:this.getAttribute('label'),value:val,from:this.getAttribute('fill-from'),outline:hold||(this.hasAttribute('fill-outline')&&this.getAttribute('fill-outline')!=='false'),
         stroke:this.getAttribute('stroke')||(mt?textWeight(this):null),inline:mt,absolute:this.hasAttribute('absolute-stroke')&&this.getAttribute('absolute-stroke')!=='false'});
       // trigger="none": plain SVG, nothing set up for motion unless something calls play()
-      this._n=n;this._p=this.getAttribute('trigger')==='none'&&val===null?null:attach(this,n);
+      this._n=n;this._p=this.getAttribute('trigger')==='none'&&val===null?null:attach(this,n);if(run||this._run)live(this,run,n);
     };
     El.prototype.play=function(){if(!this._p&&this._n)this._p=attach(this,this._n);if(this._p)this._p.play();this._loop()};
     // el.state = 'done' does the same as the state attribute

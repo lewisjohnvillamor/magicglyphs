@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+- 1,500 icons are now free under the MIT licence, with no key. The library has 12,300+.
+- All 28 styles, and previews use the Magic Glyphs 0.22 renderer.
+
 ## 1.1.0
 
 - Previews use the Magic Glyphs 0.14.1 renderer, and the library now has 13,200+ icons.

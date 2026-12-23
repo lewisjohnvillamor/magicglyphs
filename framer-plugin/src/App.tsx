@@ -378,7 +378,7 @@ export function App() {
                             <>
                                 <input type="text" placeholder="Key from your purchase email" value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)} onKeyDown={(e) => e.key === "Enter" && unlock()} />
                                 <button className="framer-button-primary" onClick={unlock}>Unlock</button>
-                                <p>{keyMsg || <>120 icons are free. A licence unlocks the rest. <a href={BUY} target="_blank" rel="noreferrer">Get a licence</a></>}</p>
+                                <p>{keyMsg || <>1,500 icons are free. A licence unlocks the rest. <a href={BUY} target="_blank" rel="noreferrer">Get a licence</a></>}</p>
                             </>
                         )}
                     </div>

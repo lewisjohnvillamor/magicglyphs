@@ -4,7 +4,7 @@
 cargo add magic-glyphs
 ```
 
-The crate has no dependencies (it is `no_std` with `alloc`) and includes the 120 free icons. Each icon has its layers, its sound's name, and its spring motion pre-computed as one 2D matrix per layer per frame.
+The crate has no dependencies (it is `no_std` with `alloc`) and includes 120 of the free icons. Each icon has its layers, its sound's name, and its spring motion pre-computed as one 2D matrix per layer per frame.
 
 ```rust
 use magic_glyphs::{icons, Style};

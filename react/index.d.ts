@@ -21,6 +21,7 @@ export interface GlyphSoundOptions {
   /** Your own audio file instead of a named sound: a URL or a data: URI. */
   src?: string;
 }
+export type GlyphState = 'waiting' | 'working' | 'done' | 'failed' | 'queued' | 'pending' | 'running' | 'loading' | 'success' | 'complete' | 'error' | 'idle' | (string & {});
 export interface MagicGlyphProps {
   name?: string;
   variant?: GlyphVariant;
@@ -35,12 +36,14 @@ export interface MagicGlyphProps {
   fillFrom?: 'bottom' | 'top' | 'left' | 'right';
   /** Keep the icon's outline, in its own colour, on top of the fill (set the fill's colour with --mg-fill). */
   fillOutline?: boolean;
-  /** Line weight on the 24-unit grid, 1 to 2.5. Default 1.75 (or the page's --mg-stroke). */
+  /** Line weight on the 24-unit grid, 1 to 2.5. Default 2 (or the page's --mg-stroke). */
   stroke?: number | string;
   /** Keep the line weight in pixels at any size, so a 16px and a 48px icon carry the same line. Needs a size in pixels. */
   absoluteStroke?: boolean;
   /** Size the icon to the text around it (1.25em) and pick a line weight for its font weight. A size or stroke you set still wins. */
   matchText?: boolean;
+  /** Live state, on any icon: waiting is dashed and breathes, working runs a light along the icon's lines, done draws a tick, failed draws a cross and shakes. With sound: a quiet tick while working and a chime when done. */
+  state?: GlyphState | null;
   /** Two-state icons: when true the icon shows its second state, with a short swap animation. */
   on?: boolean;
   /** The icon to show while on, such as "pause" for "play". */

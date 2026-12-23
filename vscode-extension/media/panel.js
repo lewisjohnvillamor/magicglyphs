@@ -1,7 +1,7 @@
 // The side panel: search, filter and preview icons, then insert them into the editor (the extension writes the code).
 (function () {
   const vs = acquireVsCodeApi(), MG = window.MagicGlyphs, API = window.MG_API;
-  const STYLES = ['outline', 'solid', 'duotone', 'glass'];
+  const STYLES = ['outline', 'solid', 'duotone', 'glass', 'tile', 'offset', 'gradient', 'neon', 'dashed', 'multicolor', 'sticker', 'sketch', '3d', 'clay', 'glitch', 'halftone', 'hatched', 'inline', 'metallic', 'holographic', 'blueprint', 'badge', 'paper', 'pixel', 'isometric', 'emboss', 'chalk', 'stamp'];
   const state = { items: null, q: '', free: false, style: 'outline', key: false, sel: null, limit: 80, error: '' };
   const app = document.getElementById('app');
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

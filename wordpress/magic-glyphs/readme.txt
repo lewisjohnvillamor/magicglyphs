@@ -4,7 +4,7 @@ Tags: icons, animated icons, svg icons, block, sound
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.21.1
+Stable tag: 0.22.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,7 +39,7 @@ You can also type the element into a Custom HTML block: `<magic-glyph name="bell
 
 = The full library =
 
-These 120 icons are free for personal and commercial use. Want more? [Get the Starter pack](https://magicglyphs.com/buy/starter): 380 more icons, free for your email. The full Magic Glyphs library has more than 13,000 icons, an icon maker for your own artwork, and versions for React, Vue, iOS, Android, Flutter, Windows and more, at [magicglyphs.com](https://magicglyphs.com). Nothing in this plugin is locked or time-limited.
+These 120 icons are free for personal and commercial use. Want more? [1,500 icons are free](https://magicglyphs.com/free-animated-icons/) to copy from the website. The full Magic Glyphs library has more than 12,300 icons, an icon maker for your own artwork, and versions for React, Vue, iOS, Android, Flutter, Windows and more, at [magicglyphs.com](https://magicglyphs.com). Nothing in this plugin is locked or time-limited.
 
 = Source code =
 
@@ -75,6 +75,10 @@ The plugin includes 120 icons. The full library is available at magicglyphs.com.
 2. Icons in different styles.
 
 == Changelog ==
+
+= 0.22.0 =
+* The bundled player knows live states: waiting, working, done and failed.
+* Clearer drawings for 33 icons in the full library, and 160 new AI, coding and app icons.
 
 = 0.21.1 =
 * Halftone and hatched keep numbers, faces and other inner details. Inline, neon, pixel, isometric and holographic are clearer.

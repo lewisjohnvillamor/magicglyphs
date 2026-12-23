@@ -23,7 +23,7 @@ let length = bell.duration();
 let m = bell.matrix(0, 0.12);
 ```
 
-The crate includes the 120 free icons. The full library (12,100+ icons, each in four styles) is generated into your
+The crate includes 120 of the free icons. The full library (12,300+ icons, each in four styles) is generated into your
 project by the command line tool. Get a licence at [magicglyphs.com](https://magicglyphs.com/#pricing), then log in once:
 
 ```sh
@@ -38,4 +38,4 @@ designed or uploaded sound, export to WAV the same way.
 
 Tauri, Dioxus, Leptos and Yew apps can also use the web component from the `magic-glyphs` npm package, which plays the sound for you.
 
-Docs: https://magicglyphs.com/docs/rust/ · Support: support@magicglyphs.com · Licence: MIT for this crate and its 120 free icons (see LICENSE); the paid icons have their own licence: https://magicglyphs.com/docs/terms/
+Docs: https://magicglyphs.com/docs/rust/ · Support: support@magicglyphs.com · Licence: MIT for this crate and its built-in icons (see LICENSE); the paid icons have their own licence: https://magicglyphs.com/docs/terms/

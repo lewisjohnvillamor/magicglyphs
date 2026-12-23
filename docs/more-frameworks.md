@@ -7,7 +7,7 @@ npm install magic-glyphs
 ```
 
 ```js
-import 'magic-glyphs/all'; // the runtime and the 120 free icons; for paid icons see the CLI's bundle command
+import 'magic-glyphs/all'; // the runtime and 120 everyday icons; for paid icons see the CLI's bundle command
 ```
 
 Or with no build step:

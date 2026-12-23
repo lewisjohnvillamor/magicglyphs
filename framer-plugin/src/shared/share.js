@@ -7,6 +7,7 @@ const PROPS = ['tx', 'ty', 'r', 's', 'sx', 'sy'];
 export const MAX_LINK = 6000;       // characters of icon data in a link: longer ones get cut by chat apps
 const fin = Number.isFinite, clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const okPath = (x) => typeof x === 'string' && x.length > 0 && x.length < 40000 && /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s+-]*$/.test(x);
+const okColor = (x) => typeof x === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(x);   // a flag's own colours
 const slug = (s) => String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 
 // keeps only what an icon can contain; throws when it is not icon data
@@ -16,7 +17,7 @@ export function cleanIcon(ic, checkSynth) {
   const L = ic.L.map((l) => {
     if (!l || !/^[A-Za-z0-9_-]{1,40}$/.test(String(l.i)) || !Array.isArray(l.p) || !l.p.length || l.p.length > 60 || !l.p.every((q) => q && okPath(q.d))) throw new Error('bad');
     ids.add(String(l.i));
-    return { i: String(l.i), k: ['c', 'o', 'i', 'd', 'f', 'k'].includes(l.k) ? l.k : 'c', p: l.p.map((q) => Array.isArray(q.r) && q.r.length === 3 && q.r.every(fin) ? { d: q.d, r: q.r.map((v) => clamp(v, -1080, 1080)) } : { d: q.d }) };
+    return { i: String(l.i), k: ['c', 'o', 'i', 'd', 'f', 'k'].includes(l.k) ? l.k : 'c', p: l.p.map((q) => ({ d: q.d, ...(Array.isArray(q.r) && q.r.length === 3 && q.r.every(fin) ? { r: q.r.map((v) => clamp(v, -1080, 1080)) } : {}), ...(okColor(q.f) ? { f: q.f } : {}) })), ...(okPath(l.b) ? { b: l.b } : {}) };
   });
   const A = (Array.isArray(ic.A) ? ic.A : []).slice(0, 64).filter((a) => a && typeof a.l === 'string' && a.l.length < 2000 && a.l.split(/\s+/).every((id) => ids.has(id)) && PROPS.includes(a.p)
       && Array.isArray(a.k) && a.k.length > 0 && a.k.length <= MAX_KEYS && a.k.every((k) => Array.isArray(k) && k.length === 2 && k.every(fin)) && fin(a.st) && fin(a.d))

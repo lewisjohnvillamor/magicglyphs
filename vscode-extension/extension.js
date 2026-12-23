@@ -7,7 +7,7 @@ const path = require('path');
 const API = 'https://api.magicglyphs.com';
 const BUY = 'https://magicglyphs.com/buy';
 const KEY = 'magicGlyphs.key';
-const STYLES = ['outline', 'solid', 'duotone', 'glass'];
+const STYLES = ['outline', 'solid', 'duotone', 'glass', 'tile', 'offset', 'gradient', 'neon', 'dashed', 'multicolor', 'sticker', 'sketch', '3d', 'clay', 'glitch', 'halftone', 'hatched', 'inline', 'metallic', 'holographic', 'blueprint', 'badge', 'paper', 'pixel', 'isometric', 'emboss', 'chalk', 'stamp'];
 const TAG_LANGS = new Set(['html', 'php', 'astro', 'svelte', 'markdown', 'mdx', 'liquid', 'handlebars', 'twig', 'blade', 'erb', 'razor', 'django-html', 'jinja', 'nunjucks', 'ejs', 'pug', 'vue-html']);
 const CLI_FORMATS = { dart: 'flutter', swift: 'swiftui', kotlin: 'compose', csharp: 'winui', gdscript: 'godot', rust: 'rust', qml: 'qml', xml: 'svg', json: 'lottie' };
 

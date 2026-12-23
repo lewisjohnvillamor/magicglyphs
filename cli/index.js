@@ -170,7 +170,7 @@ try{
     cfg.registries=Object.assign({},cfg.registries,{'@magic-glyphs':lic.ok?{url,headers:{Authorization:'Bearer ${MAGIC_GLYPHS_KEY}'}}:url});
     fs.writeFileSync(f,JSON.stringify(cfg,null,2)+'\n');
     console.log('Added the @magic-glyphs registry to '+path.relative(process.cwd(),f)+'.\n\nAdd icons with:\n  npx shadcn@latest add @magic-glyphs/heart @magic-glyphs/bell\n');
-    if(!lic.ok){console.log('The 120 free icons work now. For the rest, log in (npx magic-glyphs login YOUR-KEY), then run this command again.'+(buyUrl()?'\n'+BUYLINE():''));return}
+    if(!lic.ok){console.log('The 1,500 free icons work now. For the rest, log in (npx magic-glyphs login YOUR-KEY), then run this command again.'+(buyUrl()?'\n'+BUYLINE():''));return}
     const dir=path.dirname(f),envFile=path.join(dir,'.env.local'),key=process.env.MAGIC_GLYPHS_KEY||JSON.parse(fs.readFileSync(Lic.storeFile(),'utf8')).key;
     if(opt.env){let t=fs.existsSync(envFile)?fs.readFileSync(envFile,'utf8'):'';t=t.replace(/^MAGIC_GLYPHS_KEY=.*\n?/m,'');fs.writeFileSync(envFile,(t&&!t.endsWith('\n')?t+'\n':t)+'MAGIC_GLYPHS_KEY='+key+'\n',{mode:0o600});
       const gi=path.join(dir,'.gitignore'),g=fs.existsSync(gi)?fs.readFileSync(gi,'utf8'):'';

@@ -220,10 +220,78 @@ server.registerTool('add_icons',{title:'Add icon files to the project',
 server.registerTool('licence_status',{title:'Licence status',
   description:'Which Magic Glyphs plan this computer has, whether paid icons and the icon maker are available, and what to do if not. Use it when a paid icon will not load.',inputSchema:{},annotations:{readOnlyHint:true}},
   async()=>{const c=Lic.current(),full=fs.existsSync(L.fullFile());
-    if(!c.ok)return text('No valid licence on this computer ('+c.reason+').\nFree: 120 icons, every motion and sound. Paid plans add every icon ('+L.total+') and the icon maker (make_icon).\nBuy: '+buy+'\nThen: npx magic-glyphs login YOUR-KEY (or set MAGIC_GLYPHS_KEY).');
+    if(!c.ok)return text('No valid licence on this computer ('+c.reason+').\nFree: '+Lic.FREE.size.toLocaleString('en-US')+' icons, every motion and sound. Paid plans add every icon ('+L.total+') and the icon maker (make_icon).\nBuy: '+buy+'\nThen: npx magic-glyphs login YOUR-KEY (or set MAGIC_GLYPHS_KEY).');
     const p=c.payload||{},em=String(p.email||'').replace(/^(.).*(@.*)$/,'$1***$2');
     return text('Plan: '+(p.plan||'paid')+(p.seats?' ('+p.seats+' '+(p.seats>1?'people':'person')+')':'')+'\nLicensed to: '+em+(p.expires?'\nValid until: '+p.expires:'')+
       '\nIcons on this computer: '+L.byName.size+' of '+L.total+(full?'':'\nThe full set is not downloaded yet. Run: npx magic-glyphs sync')+'\nIcon maker (make_icon): available'+(L.custom.size?'\nYour own icons loaded: '+[...L.custom].join(', '):'')+
       '\nDevices and seats are managed at https://magicglyphs.com (the key\'s purchase email).')});
+
+// ---------------- new in 0.22: working on an icon together with the person, live states, a project check, prompts ----------------
+const ST=require('../tools/studio.js');
+const readLink=t=>{const c=ST.linkCode(t);if(!c)throw new Error('That is not a Magic Glyphs icon link. Copy it from the icon maker (Share) or from draw_icon: it looks like https://magicglyphs.com/share/#i=1.…');
+  let j;try{j=JSON.parse(require('zlib').inflateRawSync(Buffer.from(c.slice(2).replace(/-/g,'+').replace(/_/g,'/'),'base64'),{maxOutputLength:400000}).toString())}catch(e){throw new Error('This link is incomplete or damaged. Ask for it to be copied again.')}
+  if(!j||typeof j!=='object')throw new Error('This link is damaged.');j.c='custom';j.t='';
+  // only plain icon fields are taken from a link, then the usual check runs
+  const o={};for(const k of ['n','c','t','s','S','L','A','w'])if(j[k]!==undefined)o[k]=j[k];if(!/^[a-z0-9][a-z0-9-]{0,59}$/.test(String(o.n||'')))o.n='shared-icon';return L.checkIcon(o,'link')};
+const packLink=ic=>{const c=JSON.parse(JSON.stringify(ic));delete c.t;delete c.c;if(c.S&&c.S.custom&&c.S.custom.src){delete c.S.custom;if(c.s==='custom')c.s='tap'}
+  const t='1.'+require('zlib').deflateRawSync(Buffer.from(JSON.stringify(c))).toString('base64').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return t.length<=6000?t:''};
+// the paid library icon this drawing belongs to, if any: those never go in a public link
+const paidTwin=ic=>{const mine=drawingOf(ic),n0=strokeCount(ic),sig=n0>=2?shapeOf(ic):null;for(const[n,o]of L.byName){if(L.custom.has(n)||Lic.isFree(n)||!o.L)continue;if(drawingOf(o)===mine||(sig&&strokeCount(o)===n0&&sameShape(sig,shapeOf(o))))return n}return ''};
+const describeIcon=ic=>ST.describe(ic).map(p=>'  '+p.part+': '+p.kind+', '+p.where+', '+p.moves).join('\n');
+// the icon to work on: a link, or a name on this computer
+const pick=(link,name)=>{if(link)return readLink(link);if(!name)throw new Error('Give a link or a name.');const ic=L.byName.get(name);
+  if(!ic)throw new Error(L.known.has(name)?(paidOk()?'"'+name+'" is in the paid set but not on this computer yet. Run: npx magic-glyphs sync':Lic.lockedMessage([name])):'No icon named "'+name+'". Use search_icons.');
+  if(L.locked([name]).length)throw new Error(Lic.lockedMessage([name]));return ic};
+server.registerTool('open_icon',{title:'Open an icon from a link',
+  description:'Read an icon the person made or edited: paste a link from the icon maker, a share link or a play link from draw_icon. Returns its parts, how each moves, its sound and a picture of the motion, so you can discuss it or change it with edit_icon. save: true also saves it in the project, so get_icon and add_icons can use it by name (needs a licence). Also takes the name of an icon on this computer.',
+  inputSchema:{link:z.string().max(20000).optional().describe('A magicglyphs.com/share or /maker link'),name:z.string().optional().describe('Or an icon name'),save:z.boolean().optional().describe('Save it in the project as magic-glyphs-icons/NAME.json'),as:z.string().regex(/^[a-z0-9][a-z0-9-]{0,59}$/).optional().describe('Name to save it under')}},
+  async({link,name,save,as})=>{try{const ic=JSON.parse(JSON.stringify(pick(link,name)));let note='';
+    if(save){if(!link)return err('save works with a link: "'+name+'" is already on this computer.');if(as)ic.n=as;note=saveIcon(ic)}
+    const f=MK().filmstrip(L.MG,ic,{});return both('"'+ic.n+'", sound: '+ic.s+', moves for about '+f.seconds+' s. Parts:\n'+describeIcon(ic)+note+'\n\nChange it with edit_icon (same link or name).',image(f.png))}catch(e){return err(e.message)}});
+function saveIcon(ic){if(!paidOk())throw new Error('Saving an icon into a project needs a Magic Glyphs licence; it comes with the icon maker in every paid plan.\nBuy: '+buy+'  Then: npx magic-glyphs login YOUR-KEY');
+  if(L.known.has(ic.n)&&!L.custom.has(ic.n))throw new Error('"'+ic.n+'" is already a library icon name. Give another name.');
+  const dir=saveDir(),file=path.join(dir,ic.n+'.json');fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(file,JSON.stringify(ic)+'\n');L.addCustom(file);madeDirs.add(dir);return '\nSaved to '+file+'. Use it by name: get_icon or add_icons with "'+ic.n+'".'}
+const TUNE={amount:z.number().min(.2).max(2.5).optional().describe('How far it moves, 1 = as now'),speed:z.number().min(.4).max(2.5).optional().describe('1 = as now, 2 = twice as fast'),bounce:z.number().min(.4).max(2.5).optional().describe('1 = as now, 2 = bouncier')};
+server.registerTool('edit_icon',{title:'Change an icon\'s motion or sound',
+  description:'Change an icon without redrawing it: how far, how fast or how bouncy it moves (all of it, or one part), a new motion for some parts, another sound, a new name, or parts removed. Works on a link from the icon maker or draw_icon, on icons made here, and on library icons this computer can use. Returns a picture of the new motion and new play and icon maker links; save: true keeps it in the project. The original is never changed.',
+  inputSchema:Object.assign({link:z.string().max(20000).optional(),name:z.string().optional().describe('Or an icon name on this computer'),new_name:z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/).optional(),sound:z.string().regex(/^[a-z0-9]{1,20}$/).optional().describe('See suggest_sounds')},TUNE,{
+    parts:z.array(z.object(Object.assign({part:z.string().describe('Part id from open_icon'),delay:z.number().min(0).max(2000).optional().describe('ms before it starts'),still:z.boolean().optional()},TUNE))).max(40).optional().describe('Changes for single parts'),
+    motions:z.array(z.object({l:z.string().describe('Part ids, separated by spaces'),p:z.enum(['tx','ty','r','s','sx','sy']),k:z.array(z.array(z.number()).length(2)).min(1).max(12).describe('[[ms, value], …] ending at 0'),st:z.number().optional(),d:z.number().optional(),o:z.array(z.number()).length(2).optional().describe('Pivot [x, y]')})).max(32).optional().describe('New motion; replaces what those parts did'),
+    remove_parts:z.array(z.string()).max(40).optional(),save:z.boolean().optional().describe('Save the result in the project (needs a licence)')})},
+  async(a)=>{try{if(a.sound&&!(L.MG.sound.builtIn(a.sound)||(L.MG.sound.steps&&L.MG.sound.steps(a.sound))))return err('No sound named "'+a.sound+'". Use suggest_sounds or list_sounds.');
+    const from=pick(a.link,a.name),libName=!a.link&&!L.custom.has(a.name);
+    const r=ST.edit(from,{name:a.new_name||(libName?a.name+'-custom':undefined),sound:a.sound,amount:a.amount,speed:a.speed,bounce:a.bounce,parts:a.parts,motions:a.motions,remove_parts:a.remove_parts});
+    if(!r.changes.filter(c=>!/^name: /.test(c)).length&&!a.new_name)return err('Say what to change: amount, speed, bounce, parts, motions, sound, new_name or remove_parts.');
+    const raw=Object.assign({},r.icon,{c:'custom'});const ic=L.checkIcon(raw,'edit_icon');let note=a.save?saveIcon(ic):'';
+    const twin=paidTwin(ic),code=twin?'':packLink(ic),f=MK().filmstrip(L.MG,ic,{});
+    return both('"'+ic.n+'": '+r.changes.join('; ')+'.'+note+'\nParts:\n'+describeIcon(ic)+(code?'\n\nPlay it: https://magicglyphs.com/share/#i='+code+'\nOpen in the icon maker: https://magicglyphs.com/maker/#shared='+code:twin?'\n\nNo link: this has the drawing of the paid library icon "'+twin+'", which cannot go in a public link. Use save: true and add_icons.':'\n\nThis icon has too much detail for a link. Use save: true.')+'\n\nLook at the frames, left to right: does it move as asked? If not, change it again.',image(f.png))}catch(e){return err(e.message)}});
+
+server.registerTool('live_states',{title:'Show job progress with an icon',
+  description:'Code for an icon that shows how a job is going: waiting, working, done or failed, with sound. Give the status values the app already uses (e.g. ["QUEUED","in_progress","succeeded"]) and they are matched to the states. Use it for uploads, builds, payments, background jobs and AI agent steps.',
+  inputSchema:{icon:z.string().optional().describe('Icon name, default "terminal"'),framework:z.enum(ST.FRAMEWORKS).optional().describe('Default "react"'),statuses:z.array(z.string().max(60)).max(40).optional().describe('Status values from the app'),label:z.string().max(60).optional().describe('What a screen reader says, e.g. "Upload"')},annotations:{readOnlyHint:true}},
+  async({icon,framework,statuses,label})=>{const n=icon||'terminal';if(!L.known.has(n)){const s=L.search(n,{limit:5}).map(x=>x.name);return err('No icon named "'+n+'".'+(s.length?' Did you mean: '+s.join(', ')+'?':''))}
+    const r=ST.states({icon:n,framework:framework||'react',statuses,label});
+    return text((statuses&&statuses.length?Object.keys(r.map).map(k=>k+' → '+r.map[k]).join('\n')+(r.unknown.length?'\nNot recognised, shown as the plain icon: '+r.unknown.join(', ')+'. Set these yourself if they mean something else.':'')+'\n\n':'')+r.code+'\n'+ST.STATES_ABOUT+(Lic.isFree(n)?'':'\n"'+n+'" is a paid icon.'))});
+
+server.registerTool('check_project',{title:'Check the icons in a project',
+  description:'Scan a project for Magic Glyphs icons and report problems: names that do not exist (with the closest match), retired names (with the icon to use now), paid icons this computer has no licence for, and icons with no label for screen readers. Reads only.',
+  inputSchema:{folder:z.string().optional().describe('Project folder, default the current one')},annotations:{readOnlyHint:true}},
+  async({folder})=>{try{const root=path.resolve(folder||'.');if(!fs.existsSync(root))return err('No such folder: '+folder);
+    const files=projectFiles(root).concat(htmlFiles(root)),use=new Map(),bare=[];
+    for(const f of files){const src=fs.readFileSync(f,'utf8'),rel=path.relative(root,f);
+      for(const m of src.matchAll(/<(MagicGlyph|magic-glyph)\b((?:[^>"'{]|"[^"]*"|'[^']*'|\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})*)/g)){const at=m[2],line=src.slice(0,m.index).split('\n').length;
+        for(const q of at.matchAll(/(?:^|\s)(?:name|on-?[Nn]ame)=(?:"([^"]+)"|'([^']+)'|\{\s*['"]([^'"]+)['"]\s*\})/g)){const n=q[1]||q[2]||q[3];if(!use.has(n))use.set(n,[]);use.get(n).push(rel+':'+line)}
+        if(!/(?:^|\s):?(label|title|aria-label|aria-hidden)\b/.test(at))bare.push(rel+':'+line)}}
+    if(!use.size)return text('No <MagicGlyph> or <magic-glyph> icons with a fixed name were found in '+files.length+' files. To add some: icons_for_ui, or migrate_icons if the project uses another icon set.');
+    const bad=[],old=[],lock=[];for(const[n,w]of use){const at=w.slice(0,3).join(', ')+(w.length>3?' and '+(w.length-3)+' more':'');
+      if(L.retired[n])old.push(n+' → '+(typeof L.retired[n]==='string'?L.retired[n]:L.retired[n].to||'see search_icons')+'  ('+at+')');else if(!L.known.has(n)&&!L.byName.has(n)){const s=L.search(n,{limit:3}).map(x=>x.name);bad.push(n+(s.length?' → maybe '+s.join(', '):'')+'  ('+at+')')}
+      else if(!L.custom.has(n)&&!Lic.isFree(n)&&!paidOk())lock.push(n+'  ('+at+')')}
+    const sec=(t,a)=>a.length?'\n\n'+t+' ('+a.length+'):\n'+a.slice(0,60).map(x=>'  '+x).join('\n'):'';
+    return text(use.size+' different icon'+(use.size>1?'s':'')+' in '+files.length+' files.'+sec('Names that do not exist',bad)+sec('Retired names (they still work; better replaced)',old)+sec('Paid icons without a licence here',lock)+sec('No label. Fine when text sits beside the icon; otherwise add label="…"',bare)+(bad.length+old.length+lock.length+bare.length?'':'\nNo problems found.'))}catch(e){return err(e.message)}});
+function htmlFiles(dir){const out=[],skip=new Set(['node_modules','.git','dist','build','out','coverage']);const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){if(skip.has(e.name)||e.name.startsWith('.')||out.length>2000)continue;const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(/\.(html?|php|liquid|blade\.php|erb|hbs|njk)$/.test(e.name)&&fs.statSync(p).size<1e6)out.push(p)}};walk(dir);return out}
+
+// draw_icon and its guide run on the website server; the local one points there instead of repeating them
+for(const p of ST.PROMPTS){const shape={};for(const a of p.arguments)shape[a.name]=a.required?z.string().describe(a.description):z.string().optional().describe(a.description);
+  server.registerPrompt(p.name,{title:p.title,description:p.description,argsSchema:shape},a=>({messages:[{role:'user',content:{type:'text',text:p.text(a||{})+(p.name==='draw_an_icon'?'\n(icon_drawing_guide and draw_icon are on the hosted Magic Glyphs server, https://magicglyphs.com/mcp. If it is not connected, draw the SVG yourself and use icon_parts and make_icon.)':'')}}]}))}
 
 server.connect(new StdioServerTransport()).catch(e=>{process.stderr.write('magic-glyphs-mcp: '+e.message+'\n');process.exit(1)});

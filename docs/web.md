@@ -1,6 +1,6 @@
 # Web: the `<magic-glyph>` element
 
-> `magic-glyphs.all.js` inside the package contains the 120 free icons. If you have a licence, run `npx magic-glyphs bundle --out magic-glyphs.js` to build the same kind of file with every icon you are licensed for (or name only the icons you need), and load that file instead.
+> `magic-glyphs.all.js` inside the package contains 120 everyday icons. The other free icons load one by one: `import 'magic-glyphs/icons/NAME'`. If you have a licence, run `npx magic-glyphs bundle --out magic-glyphs.js` to build the same kind of file with every icon you are licensed for (or name only the icons you need), and load that file instead.
 
 One script defines a custom element that works in any HTML, with or without a framework.
 

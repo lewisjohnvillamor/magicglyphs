@@ -10,7 +10,7 @@ In a shadcn project (one with a `components.json`):
 npx magic-glyphs shadcn
 ```
 
-This adds the `@magic-glyphs` registry to `components.json`. The 120 free icons work straight away:
+This adds the `@magic-glyphs` registry to `components.json`. The 1,500 free icons work straight away:
 
 ```bash
 npx shadcn@latest add @magic-glyphs/heart @magic-glyphs/bell

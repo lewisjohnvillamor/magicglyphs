@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.22.0
+
+1,500 icons are now free, live states with sound, 160 new AI, coding and app icons, and an MCP server that works on icons with you.
+
+- **1,500 free icons under the MIT licence, no sign-up** (was 120). `magic-glyphs/icons/NAME` works for every one, `magic-glyphs/icons-free.json` holds them all, and the CLI, MCP server and shadcn registry hand them out without a key. `magic-glyphs/icons.json` and the ready-made script stay at 120 everyday icons, so nobody's page gets heavier.
+- **MCP server, 20 tools:** `open_icon` and `edit_icon` pass an icon back and forth between your assistant and the icon maker through its link, `live_states` writes the code for progress icons from your app's own status words, `check_project` finds wrong, retired or unlabelled icons, and five ready-made prompts.
+- **Motion that makes sense:** 48 icons whose motion contradicted the object now move as it would: the anchor drops, the nail is driven in, the kettle tips, `chevrons-left` moves left.
+- **Icons registered late are drawn:** an icon whose data arrives after its tag now appears by itself.
+
+- **Live states on every icon.** `state="waiting"`, `working`, `done` or `failed` on `<magic-glyph>`, and a `state` prop in React and Vue. Waiting is dashed and breathes, working runs a light along the icon's own lines, done draws a tick, failed draws a cross and shakes. With sound on there is a quiet tick while it works and a chime when it is done. It works in all 28 styles and on your own icons; in 44 icons the mark is drawn inside the icon. `MagicGlyphs.svg(name, { state })` draws a state and `MagicGlyphs.live(element, state, name)` moves it. The player grows from about 10 KB to about 12 KB compressed.
+- **Agents and robots:** `coding-agent`, `subagent`, `agent-handoff`, `cloud-agent`, `watch-agent`, `robot-thinking`, `robot-happy`, `robot-wave`, `robot-dog` and more.
+- **AI:** `mcp-server`, `prompt-library`, `prompt-template`, `context-window`, `compact-context`, `tokenizer`, `extended-thinking`, `deep-research`, `stop-generating`, `approve-once`, `approve-always`, `auto-accept`, `kill-switch`, `voice-orb`, `dictate`, `remove-background`, `magic-eraser` and more.
+- **Second round:** `agent-chat`, `agent-schedule`, `effort-low`, `effort-medium`, `effort-high`, `chat-branch`, `memory-add`, `rate-limited`, `session-replay`, `split-view`, `tone-of-voice`, `outpaint` and more.
+- **Git and code:** `git-push`, `git-pull`, `git-clone`, `git-rebase`, `git-squash`, `git-stash`, `git-amend`, `git-revert`, `git-tag`, `worktree`, `branch-switch`, `localhost`, `run-code`, `dry-run`, `flame-graph`, `multi-cursor`, `storage-bucket`.
+- **33 icons redrawn** with new motion, among them `robot-arm`, `gpu`, `fridge`, `presenter`, `date-picker`, `kanban`, `timeline`, `toast`, `traffic-light`, `library`, `solar-panel` and `virtual-try-on`.
+- **Easier to find:** words such as "regenerate", "fact check" and "multi agent" now lead to the icons that show them.
+
 ## 0.21.1
 
 Better motion for 1,445 icons. No drawing or name changed.

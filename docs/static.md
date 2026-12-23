@@ -33,4 +33,4 @@ An `<img>` cannot inherit text colour. To recolour, inline the SVG or use the sp
 - Styles: outline, solid and duotone. Glass relies on a gradient and is not exported as a static file.
 - Solid icons knock inner details out in white. Pass `--background "#111111"` to match a dark surface.
 - Flags keep their own colours in every style.
-- Without a licence key the command writes the 120 free icons. See [licence.md](licence.md).
+- Without a licence key the command writes the 1,500 free icons. See [licence.md](licence.md).

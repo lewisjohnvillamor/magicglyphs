@@ -11,8 +11,8 @@ const STYLES = ['outline', 'solid', 'duotone'];
 (async () => {
   fs.rmSync(out, { recursive: true, force: true });
   for (const d of ['lib/src', 'assets/lottie', 'assets/sounds', 'test', 'example/lib']) fs.mkdirSync(path.join(out, d), { recursive: true });
-  const free = L.index.map((x) => x.name || x.n).filter((n) => Lic.isFree(n) && L.byName.has(n));
-  if (free.length !== 120) throw new Error('expected the 120 free icons, found ' + free.length);
+  const free = require('../data/core.json').filter((n) => L.byName.has(n));
+  if (free.length !== 120) throw new Error('expected the 120 built-in icons, found ' + free.length);
   const sounds = new Set(), meta = [];
   for (const n of free) {
     const ic = L.byName.get(n);

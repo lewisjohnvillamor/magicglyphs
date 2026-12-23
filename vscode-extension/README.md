@@ -2,7 +2,7 @@
 
 Animated icons that move and make a sound, without leaving your editor.
 
-Search 12,100+ icons in four styles (outline, solid, duotone and glass), watch each one play, and insert it as code that fits the file you are in.
+Search 12,300+ icons in 28 styles, watch each one play, and insert it as code that fits the file you are in.
 
 ## Insert an icon
 
@@ -24,7 +24,7 @@ Sound plays only after your page turns it on, and motion follows each visitor's 
 
 ## Free and full library
 
-120 icons are free under the MIT licence. The full library unlocks with a licence key: run **Magic Glyphs: Enter Licence Key** and paste the key from your purchase email. The key is kept in VS Code's secret storage.
+1,500 icons are free under the MIT licence. The full library unlocks with a licence key: run **Magic Glyphs: Enter Licence Key** and paste the key from your purchase email. The key is kept in VS Code's secret storage.
 
 Get a licence at [magicglyphs.com](https://magicglyphs.com/#pricing).
 

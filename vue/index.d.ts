@@ -25,6 +25,8 @@ export interface MagicGlyphProps {
   /** The icon to show while on, such as "pause" for "play". */
   onName?: string;
   /** The style to show while on, such as "solid" for a liked heart. */
+  /** Live state, on any icon: waiting, working, done or failed (loading, success and error work too). */
+  state?: string | null;
   onVariant?: 'outline' | 'solid' | 'duotone' | 'glass' | 'tile' | 'offset' | 'gradient' | 'neon' | 'dashed' | 'multicolor' | 'sticker' | 'sketch' | '3d' | 'clay' | 'glitch' | 'halftone' | 'hatched' | 'inline' | 'metallic' | 'holographic' | 'blueprint' | 'badge' | 'paper' | 'pixel' | 'isometric' | 'emboss' | 'chalk' | 'stamp';
   /** Play the icon's sound with its animation. */
   sound?: boolean;

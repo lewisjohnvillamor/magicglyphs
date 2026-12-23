@@ -2,7 +2,7 @@
 
 Illustrations are detailed, animated drawings: a flower with a few hundred separate shapes that opens when it comes into view. They are larger than icons and are used one at a time, as the picture on an empty state, a hero or a card.
 
-Illustrations come with every paid plan (Personal, Team and Business). They are not part of the free icons or the Starter pack.
+Illustrations come with every paid plan (Personal, Team and Business). They are not part of the free icons.
 
 ## Botanical flowers
 

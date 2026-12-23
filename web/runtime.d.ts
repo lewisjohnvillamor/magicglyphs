@@ -95,13 +95,17 @@ export interface MagicGlyphsRuntime {
   /** Add icon data, from a generated component or magic-glyphs/icons.json. */
   register(icons: unknown): MagicGlyphsRuntime;
   /** SVG markup for an icon in its resting pose. */
-  svg(name: string, options?: { style?: GlyphStyle; size?: number | string; title?: string; /** Fill the icon to this level, 0 to 1 or "62%". */ value?: number | string; /** Which side the fill rises from. */ from?: GlyphFillFrom; /** Line weight on the 24-unit grid, 1 to 2.5; default 2. */ stroke?: number | string; /** Keep that weight in pixels at any pixel size. */ absolute?: boolean; /** Sit on the text baseline like a letter. */ inline?: boolean; /** With value: draw the outline again on top of the fill. */ outline?: boolean }): string;
+  svg(name: string, options?: { style?: GlyphStyle; /** Live state: waiting, working, done or failed. */ state?: string | null; size?: number | string; title?: string; /** Fill the icon to this level, 0 to 1 or "62%". */ value?: number | string; /** Which side the fill rises from. */ from?: GlyphFillFrom; /** Line weight on the 24-unit grid, 1 to 2.5; default 2. */ stroke?: number | string; /** Keep that weight in pixels at any pixel size. */ absolute?: boolean; /** Sit on the text baseline like a letter. */ inline?: boolean; /** With value: draw the outline again on top of the fill. */ outline?: boolean }): string;
   /** The line weight that suits the text around an element, from its font weight (regular 1.5, bold 2.25). */
   textWeight(element: Element): number;
   /** The button, link or label around an element: what trigger="parent" listens to. */
   group(element: Element): Element | null;
   /** Two-state swap: call after putting new SVG markup in host, with the markup it held before. */
   swap(host: Element, before: string): void;
+  /** Move and sound an icon drawn with svg(name, { state }): waiting, working, done or failed. Returns a function that stops it; call with null to stop. */
+  live(host: Element, state: string | null, name?: string): () => void;
+  /** The state names live() understands, and the state each one means. */
+  states: Record<string, 'waiting' | 'working' | 'done' | 'failed'>;
   /** Make an element holding the icon's SVG playable. */
   attach(element: Element, name: string): GlyphPlayer;
   /** True when an icon with this name is registered. */

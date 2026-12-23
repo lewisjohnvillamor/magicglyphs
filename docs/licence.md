@@ -1,6 +1,6 @@
 # Licence keys
 
-120 icons are free. The rest need a licence key.
+1,500 icons are free. The rest need a licence key.
 
 ## For buyers
 

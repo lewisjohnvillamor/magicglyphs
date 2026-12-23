@@ -10,9 +10,10 @@
 
 **[Live demo, docs and free icon browser →](https://magicglyphs.com)**
 
-- **120 free icons** in this package, free for personal and commercial use.
-- **12,100+ icons** in the full library with a licence key: interface, arrows, files, commerce, devices, media, food, nature, people, travel and flags.
-- **Tiny:** about 7 KB compressed for the code that draws and animates every icon (the sound engine, about 6 KB, loads only when a page uses sound), about 0.2 KB per icon (import single icons: `magic-glyphs/icons/heart`), and no browser dependencies.
+- **1,500 free icons** in this package under the MIT licence, for personal and commercial use. No sign-up.
+- **12,300+ icons** in the full library with a licence key: interface, arrows, files, commerce, devices, media, food, nature, people, travel and flags.
+- **Live states with sound:** `<magic-glyph name="terminal" state="working" sound>` shows waiting, working, done or failed on any icon, with a quiet tick while it works and a chime when it is done. The same `state` prop works in React and Vue.
+- **Tiny:** about 12 KB compressed for the code that draws and animates every icon (the sound engine, about 6 KB, loads only when a page uses sound), about 0.2 KB per icon (import single icons: `magic-glyphs/icons/heart`), and no browser dependencies.
 - **Animated GIF, APNG, MP4 and WebM** for places that cannot run code: `--format gif`, video with the sound baked in.
 - **Accessible:** respects reduced motion, takes an accessible label, and sound is easy to mute.
 
@@ -348,7 +349,7 @@ Buy a licence at **[magicglyphs.com/buy](https://magicglyphs.com/buy)**. `login`
 
 Magic Glyphs uses two licences, like most icon libraries with a free and a paid tier:
 
-- **This package is MIT licensed:** the code, the 120 free icons and the sounds. Use them in any personal or commercial project, change them and share them; keep the copyright notice with copies of the files. See [`LICENSE`](./LICENSE).
+- **This package is MIT licensed:** the code, the 1,500 free icons and the sounds. Use them in any personal or commercial project, change them and share them; keep the copyright notice with copies of the files. See [`LICENSE`](./LICENSE).
 - **The paid icons** (everything that needs a licence key) are covered by the [commercial licence](https://magicglyphs.com/docs/terms/): a one-time purchase for the people in your plan, for any number of personal, commercial and client projects. Not allowed: reselling or redistributing them as icons, publishing them where others can download them, sharing keys, or using them to train or build icon generators.
 - **The name** "Magic Glyphs" is not covered by either licence: please don't use it as the name of your own project.
 

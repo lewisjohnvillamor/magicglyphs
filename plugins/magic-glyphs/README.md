@@ -1,6 +1,6 @@
 # Magic Glyphs plugin
 
-Find animated icons with sound and add them to your project without leaving your assistant. The plugin connects to the [Magic Glyphs](https://magicglyphs.com) library of 12,100+ animated icons (120 free under the MIT licence) and teaches the assistant how to pick the right icon for a button or state and add it with code that fits your framework: plain HTML, React, Next.js, Vue, Nuxt, Svelte, Astro, shadcn, React Native, SwiftUI, Jetpack Compose, Flutter, desktop frameworks, game engines and Lottie.
+Find animated icons with sound and add them to your project without leaving your assistant. The plugin connects to the [Magic Glyphs](https://magicglyphs.com) library of 12,300+ animated icons (1,500 free under the MIT licence) and teaches the assistant how to pick the right icon for a button or state and add it with code that fits your framework: plain HTML, React, Next.js, Vue, Nuxt, Svelte, Astro, shadcn, React Native, SwiftUI, Jetpack Compose, Flutter, desktop frameworks, game engines and Lottie.
 
 ## What's included
 
@@ -25,7 +25,7 @@ Then ask, for example: "Add an animated bell to the notifications button", "Swit
 
 ## Free and paid icons
 
-120 icons are free. The full library needs a licence from [magicglyphs.com/docs/licence](https://magicglyphs.com/docs/licence/). You enter your key yourself in your terminal with `npx magic-glyphs login <your-key>`; the plugin never asks for it and never writes it into your files.
+1,500 icons are free. The full library needs a licence from [magicglyphs.com/docs/licence](https://magicglyphs.com/docs/licence/). You enter your key yourself in your terminal with `npx magic-glyphs login <your-key>`; the plugin never asks for it and never writes it into your files.
 
 ## Data and privacy
 

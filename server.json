@@ -6,19 +6,19 @@
     "url": "https://github.com/lewisjohnvillamor/magicglyphs",
     "source": "github"
   },
-  "version": "0.21.1",
+  "version": "0.22.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "magic-glyphs-mcp",
-      "version": "0.21.1",
+      "version": "0.22.0",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "MAGIC_GLYPHS_KEY",
-          "description": "Optional, for build servers. Your licence key, so the paid icons can be used after npx magic-glyphs sync. On your own computer, run npx magic-glyphs login once instead. The 120 free icons work without it.",
+          "description": "Optional, for build servers. Your licence key, so the paid icons can be used after npx magic-glyphs sync. On your own computer, run npx magic-glyphs login once instead. The 1,500 free icons work without it.",
           "isRequired": false,
           "isSecret": true
         }
