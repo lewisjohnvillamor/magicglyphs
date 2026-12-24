@@ -412,7 +412,7 @@ Call \`play()\` to play an icon yourself, and connect \`played\` to react to it.
 
 ## The full library
 
-The full Magic Glyphs library has more than 8,000 icons, an icon maker for your own artwork, and 528 sounds. Export any of them for Godot with the command line tool: see [magicglyphs.com/docs/godot](https://magicglyphs.com/docs/godot/).
+The full Magic Glyphs library has more than 12,300 icons, an icon maker for your own artwork, and 528 sounds. Export any of them for Godot with the command line tool: see [magicglyphs.com/docs/godot](https://magicglyphs.com/docs/godot/).
 
 ## Licence
 

@@ -4,7 +4,7 @@ Tags: icons, animated icons, svg icons, block, sound
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.22.0
+Stable tag: 0.22.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,6 +75,9 @@ The plugin includes 120 icons. The full library is available at magicglyphs.com.
 2. Icons in different styles.
 
 == Changelog ==
+
+= 0.22.1 =
+* The rocket's window and the bug's legs stay in place while they move.
 
 = 0.22.0 =
 * The bundled player knows live states: waiting, working, done and failed.

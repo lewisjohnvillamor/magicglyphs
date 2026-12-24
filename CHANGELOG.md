@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.22.1
+
+Motion corrected in 1,265 icons, 57 of them free. No icon was added, removed or renamed.
+
+- **Everything moves the way it faces.** Arrows go where they point, trucks, carts and animals move forwards, rain and drips fall.
+- **Every motion ends where the icon rests.** Gears, coins, recycling arrows and about 50 `lock-`, `mic-` and `video-` icons no longer jump at the end.
+- **Parts stay together.** Eyes, knobs, blades and roofs turn or grow around their own centre instead of drifting off.
+- **Lines stay inside.** Text lines, chart bars and the slash on "off" icons no longer overshoot their card or frame.
+- **Matching pairs:** left and right panels, diagonal arrows, and up and down icons now share matching motion and sounds.
+
 ## 0.22.0
 
 1,500 icons are now free, live states with sound, 160 new AI, coding and app icons, and an MCP server that works on icons with you.

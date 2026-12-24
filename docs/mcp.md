@@ -32,7 +32,7 @@ The server lives in its own small package, `magic-glyphs-mcp`, so that installin
 
 ## Remote server (no install)
 
-The website also answers MCP at `https://magicglyphs.com/mcp` (Streamable HTTP, read only). It can search all 10,100+ icon names, give ready-to-paste code for any icon, show a preview, suggest sounds, suggest icons for a whole screen from its code, rewrite one file from another icon set, list categories and return any setup guide as markdown. It does not export files; use the local server above for that.
+The website also answers MCP at `https://magicglyphs.com/mcp` (Streamable HTTP, read only). It can search all 12,300+ icon names, give ready-to-paste code for any icon, show a preview, suggest sounds, suggest icons for a whole screen from its code, rewrite one file from another icon set, list categories and return any setup guide as markdown. It does not export files; use the local server above for that.
 
 ```json
 {
