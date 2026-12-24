@@ -4,6 +4,15 @@ const MG=require('./web/runtime.js');
 // the extra sound pack, so the command line tool and MCP server know every sound (pages load it only when asked)
 try{MG.sound.add(require('./web/sounds-more.js'))}catch(e){}
 const Lic=require('./licence.js');
+// Pro sounds: downloaded by `magic-glyphs login` or `sync` and used while the licence is valid. data/sounds-pro.json lists their names only.
+const proFile=()=>path.join(Lic.home(),'sounds-pro.json');
+const proSounds=(()=>{try{return JSON.parse(fs.readFileSync(path.join(__dirname,'data','sounds-pro.json'),'utf8'))}catch(e){return{groups:{},collections:{}}}})();
+const proNames=new Set(Object.values(proSounds.groups).flat());
+if(fs.existsSync(proFile())&&Lic.current().ok)try{MG.sound.add(JSON.parse(fs.readFileSync(proFile(),'utf8')))}catch(e){}
+// why a sound name cannot be used here, or null when it can
+function soundProblem(n){const S=MG.sound;if(S.builtIn(n)||S.steps(n))return null;
+  if(proNames.has(n)){const r=Lic.current();return '"'+n+'" is a Pro sound. '+(r.ok?'The licence is valid, but the Pro sounds are not on this computer yet. Run: npx magic-glyphs sync':'It comes with the paid plans. '+r.reason)}
+  return 'No sound named "'+n+'".'}
 // The published package carries the free icons. After `magic-glyphs login`, the full set is downloaded to the
 // user's home folder and used from there for as long as the stored licence key stays valid.
 const packaged=JSON.parse(fs.readFileSync(path.join(__dirname,'data','icons.json'),'utf8'));
@@ -113,4 +122,4 @@ if(process.env.MAGIC_GLYPHS_CUSTOM)try{addCustom(process.env.MAGIC_GLYPHS_CUSTOM
   if(!listed.includes(own)&&fs.existsSync(own)&&fs.statSync(own).isDirectory())try{addCustom(own)}catch(e){process.stderr.write('magic-glyphs: magic-glyphs-icons: '+e.message+'\n')}}
 // kits: ready-made sets for one kind of product (data/kits.json lists names only)
 let kitList=null;const kits=()=>{if(!kitList)try{kitList=JSON.parse(fs.readFileSync(path.join(__dirname,'data','kits.json'),'utf8'))}catch(e){kitList=[]}return kitList};
-module.exports={kits,isFree:Lic.isFree,MG,data,byName,index,known,retired,total:index.length,fullFile,categories,search,render,staticSvg,pascal,STYLES,FORMATS,addCustom,custom,locked,checkIcon};
+module.exports={proFile,proSounds,proNames,soundProblem,kits,isFree:Lic.isFree,MG,data,byName,index,known,retired,total:index.length,fullFile,categories,search,render,staticSvg,pascal,STYLES,FORMATS,addCustom,custom,locked,checkIcon};

@@ -60,6 +60,27 @@ Put a speaker button on the page. Visitors turn icon sounds on or off, and the c
 
 Attributes: `default` (`on` or `off`), `size`, `show-label`, `label-on`, `label-off`. In React and Vue, use `<SoundToggle defaultOn={false} />` from `magic-glyphs/react` or `magic-glyphs/vue`. From script: `MagicGlyphs.sound.toggle()`. When a visitor mutes, every icon is silent, including ones with the `sound` attribute.
 
+## Collections
+
+A collection is a matching set for a whole app: 16 sounds that share one instrument, key and loudness. The jobs are always the same: `tap`, `press`, `toggle-on`, `toggle-off`, `open`, `close`, `success`, `error`, `warning`, `notify`, `message`, `send`, `delete`, `loading`, `complete` and `reward`.
+
+```js
+import MagicGlyphs from 'magic-glyphs';
+import pack from 'magic-glyphs/sounds';
+MagicGlyphs.sound.add(pack);
+MagicGlyphs.sound.play('soft-success');      // collection name, then the job
+MagicGlyphs.sound.collections();             // every collection on the page and its sounds
+```
+
+**Soft** and **Minimal** are free. **Glass, Wood, Paper, Cosy, Arcade, Future, Playful** and **Classic** come with the paid plans, along with more real-world sounds. After `npx magic-glyphs login YOUR-KEY`, save any of them as files:
+
+```bash
+npx magic-glyphs sounds                                               # list everything; * marks Pro
+npx magic-glyphs sounds --collection soft --format wav --out sounds   # 16 WAV files, for apps, games and video
+npx magic-glyphs sounds --collection glass --format js --out public   # one script for a web page
+npx magic-glyphs sounds footsteps coin --format mp3 --out sounds        # single sounds; mp3 needs ffmpeg
+```
+
 ## Sound for native apps
 
 Lottie files carry the motion but no sound. Export each icon's sound as a WAV file and play it alongside the animation:

@@ -4,7 +4,7 @@ Tags: icons, animated icons, svg icons, block, sound
 Requires at least: 6.3
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.22.1
+Stable tag: 0.23.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,6 +75,9 @@ The plugin includes 120 icons. The full library is available at magicglyphs.com.
 2. Icons in different styles.
 
 == Changelog ==
+
+= 0.23.0 =
+* Better matching sounds for hundreds of icons: the printer prints, the flag flaps, the coffee is sipped.
 
 = 0.22.1 =
 * The rocket's window and the bug's legs stay in place while they move.

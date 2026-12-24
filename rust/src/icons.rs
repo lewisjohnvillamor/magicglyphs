@@ -527,7 +527,7 @@ pub const TAG: Icon = Icon {
 /// "flag"
 pub const FLAG: Icon = Icon {
     name: "flag",
-    sound: Some("breeze"),
+    sound: Some("flagflap"),
     fps: 30,
     frames: 77,
     layers: &[
@@ -1166,7 +1166,7 @@ pub const TABLET: Icon = Icon {
 /// "printer"
 pub const PRINTER: Icon = Icon {
     name: "printer",
-    sound: Some("ratchet"),
+    sound: Some("printer"),
     fps: 30,
     frames: 34,
     layers: &[
@@ -1279,7 +1279,7 @@ pub const HAND: Icon = Icon {
 /// "coffee"
 pub const COFFEE: Icon = Icon {
     name: "coffee",
-    sound: Some("soft"),
+    sound: Some("sip"),
     fps: 30,
     frames: 80,
     layers: &[
@@ -1319,7 +1319,7 @@ pub const CAKE: Icon = Icon {
 /// "apple"
 pub const APPLE: Icon = Icon {
     name: "apple",
-    sound: Some("crunch"),
+    sound: Some("bite"),
     fps: 30,
     frames: 66,
     layers: &[
@@ -1331,7 +1331,7 @@ pub const APPLE: Icon = Icon {
 /// "dog"
 pub const DOG: Icon = Icon {
     name: "dog",
-    sound: Some("pop"),
+    sound: Some("bounce"),
     fps: 30,
     frames: 81,
     layers: &[
@@ -1374,7 +1374,7 @@ pub const BIRD: Icon = Icon {
 /// "fish"
 pub const FISH: Icon = Icon {
     name: "fish",
-    sound: Some("bubble"),
+    sound: Some("splash"),
     fps: 30,
     frames: 94,
     layers: &[
@@ -1411,7 +1411,7 @@ pub const PLANE: Icon = Icon {
 /// "bike"
 pub const BIKE: Icon = Icon {
     name: "bike",
-    sound: Some("ratchet"),
+    sound: Some("freewheel"),
     fps: 30,
     frames: 62,
     layers: &[
@@ -1464,7 +1464,7 @@ pub const BOOK: Icon = Icon {
 /// "pencil"
 pub const PENCIL: Icon = Icon {
     name: "pencil",
-    sound: Some("scribble"),
+    sound: Some("pencil"),
     fps: 30,
     frames: 45,
     layers: &[

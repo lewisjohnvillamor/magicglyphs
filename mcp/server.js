@@ -37,7 +37,10 @@ server.registerTool('list_sounds',{title:'List sounds',
   async({family})=>{const g=L.MG.sound.groups();delete g.yours;if(family&&!g[family])return err('No sound family "'+family+'". Families: '+Object.keys(g).join(', '));
     const fams=family?{[family]:g[family]}:g;
     const S=L.MG.sound,line=k=>{const b=fams[k].filter(n=>S.builtIn(n)),x=fams[k].filter(n=>!S.builtIn(n));return k+': '+b.join(', ')+(x.length?'\n  extra pack: '+x.join(', '):'')};
-    return text(Object.keys(fams).map(line).join('\n')+'\n\nBuilt-in sounds always work. Sounds listed under "extra pack" need the pack loaded once on the page: import pack from \'magic-glyphs/sounds\'; MagicGlyphs.sound.add(pack); or <script src="https://cdn.jsdelivr.net/npm/magic-glyphs/web/sounds-more.js"></script> after the runtime. Icons made in the icon maker carry their sound, so they need nothing extra.'+'\nUse one on an element: <magic-glyph name="bell" sound sound-name="ping"></magic-glyph>; in React or Vue: soundOptions={{ sound: \'ping\' }}.'+
+    const sets=Object.assign({},S.collections(),L.proSounds.collections),lock=n=>!S.builtIn(n)&&!S.steps(n),mine=L.proSounds.groups,more=Object.keys(mine).filter(k=>k!=='collections'&&(!family||k===family)&&mine[k].some(lock));
+    const about=family&&family!=='collections'?'':'\n\nCollections: matching sets for a whole app, 16 sounds each ('+Object.keys(sets.soft.roles).join(', ')+'). Name a sound set-job, e.g. soft-success. '+Object.keys(sets).map(k=>k+(lock(sets[k].roles.tap)?' [paid]':'')+': '+sets[k].note).join(' ')+' Save one as files with: npx magic-glyphs sounds --collection soft --format wav (or mp3, or js for a web page).';
+    const paid=more.length?'\n\nAlso with a licence: '+more.map(k=>k+': '+mine[k].filter(lock).join(', ')).join('; '):'';
+    return text(Object.keys(fams).filter(k=>k!=='collections').map(line).join('\n')+about+paid+'\n\nBuilt-in sounds always work. Sounds listed under "extra pack" need the pack loaded once on the page: import pack from \'magic-glyphs/sounds\'; MagicGlyphs.sound.add(pack); or <script src="https://cdn.jsdelivr.net/npm/magic-glyphs/web/sounds-more.js"></script> after the runtime. Icons made in the icon maker carry their sound, so they need nothing extra.'+'\nUse one on an element: <magic-glyph name="bell" sound sound-name="ping"></magic-glyph>; in React or Vue: soundOptions={{ sound: \'ping\' }}.'+
       '\nYour own audio file: sound-src="/sounds/x.mp3" (React and Vue: soundOptions={{ src: \'/sounds/x.mp3\' }}), or MagicGlyphs.sound.define(\'name\', { src: \'/sounds/x.mp3\' }).'+
       '\nA designed sound: MagicGlyphs.sound.define(\'name\', { synth: [[\'t\', hz, startSec, lengthSec, level, wave, endHz?], [\'n\', fromHz, toHz, startSec, lengthSec, level, focus?]] }). MagicGlyphs.sound.steps(\'chime\') returns the steps of a built-in sound to start from.'+
       '\nSettings: volume 0-2, pitch -12..12 semitones, speed 0.5-2, tone -1..1, pan 0-1, delay ms or "auto". Details: https://magicglyphs.com/docs/sound/')});
@@ -109,7 +112,7 @@ server.registerTool('make_icon',{title:'Animate a logo or drawing (icon maker)',
     if(!paidOk())return err('Making icons needs a Magic Glyphs licence; the icon maker is included in every paid plan. '+(Lic.current().reason||'')+'\nBuy: '+buy+'  Then: npx magic-glyphs login YOUR-KEY\nTell the user, and offer icon_parts (free) to show how their logo would be split.');
     try{const M=MK(),art=M.load(artwork(a.svg,a.file));
       if(L.known.has(a.name)&&!L.custom.has(a.name))return err('"'+a.name+'" is already a library icon name. Pick another name.');
-      if(a.sound&&!(L.MG.sound.builtIn(a.sound)||(L.MG.sound.steps&&L.MG.sound.steps(a.sound))))return err('No sound named "'+a.sound+'". Use suggest_sounds or list_sounds.');
+      if(a.sound&&L.soundProblem(a.sound))return err(L.soundProblem(a.sound)+' Use suggest_sounds or list_sounds to find another.');
       const raw=M.build({name:a.name,parts:art.parts,mode:a.mode,motion:a.motion,each:a.parts,strength:a.strength,feel:a.feel,sound:a.sound,details:a.details,tags:a.tags});
       if(!a.sound&&!L.MG.sound.builtIn(raw.s))raw.s='pop';
       const ic=L.checkIcon(raw,'make_icon'),dir=saveDir(a.save_to);fs.mkdirSync(dir,{recursive:true});
@@ -258,7 +261,7 @@ server.registerTool('edit_icon',{title:'Change an icon\'s motion or sound',
     parts:z.array(z.object(Object.assign({part:z.string().describe('Part id from open_icon'),delay:z.number().min(0).max(2000).optional().describe('ms before it starts'),still:z.boolean().optional()},TUNE))).max(40).optional().describe('Changes for single parts'),
     motions:z.array(z.object({l:z.string().describe('Part ids, separated by spaces'),p:z.enum(['tx','ty','r','s','sx','sy']),k:z.array(z.array(z.number()).length(2)).min(1).max(12).describe('[[ms, value], …] ending at 0'),st:z.number().optional(),d:z.number().optional(),o:z.array(z.number()).length(2).optional().describe('Pivot [x, y]')})).max(32).optional().describe('New motion; replaces what those parts did'),
     remove_parts:z.array(z.string()).max(40).optional(),save:z.boolean().optional().describe('Save the result in the project (needs a licence)')})},
-  async(a)=>{try{if(a.sound&&!(L.MG.sound.builtIn(a.sound)||(L.MG.sound.steps&&L.MG.sound.steps(a.sound))))return err('No sound named "'+a.sound+'". Use suggest_sounds or list_sounds.');
+  async(a)=>{try{if(a.sound&&L.soundProblem(a.sound))return err(L.soundProblem(a.sound)+' Use suggest_sounds or list_sounds to find another.');
     const from=pick(a.link,a.name),libName=!a.link&&!L.custom.has(a.name);
     const r=ST.edit(from,{name:a.new_name||(libName?a.name+'-custom':undefined),sound:a.sound,amount:a.amount,speed:a.speed,bounce:a.bounce,parts:a.parts,motions:a.motions,remove_parts:a.remove_parts});
     if(!r.changes.filter(c=>!/^name: /.test(c)).length&&!a.new_name)return err('Say what to change: amount, speed, bounce, parts, motions, sound, new_name or remove_parts.');

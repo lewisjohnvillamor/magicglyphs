@@ -439,7 +439,7 @@ Call \`Play()\` to play an icon yourself. Mute every icon with \`Glyphs.SoundEna
 
 ## The full library
 
-The full Magic Glyphs library has ${COUNT} icons, each in outline, solid, duotone and glass, plus an icon maker for your own artwork and 528 sounds. Get a licence at [magicglyphs.com](https://magicglyphs.com/#pricing), then log in once and export the icons you want for Avalonia with the command line tool:
+The full Magic Glyphs library has ${COUNT} icons, each in outline, solid, duotone and glass, plus an icon maker for your own artwork and more than 780 sounds. Get a licence at [magicglyphs.com](https://magicglyphs.com/#pricing), then log in once and export the icons you want for Avalonia with the command line tool:
 
 \`\`\`sh
 npx magic-glyphs login YOUR-LICENCE-KEY

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.23.0
+
+Curated sound collections, more free sounds, and sounds that fit the icon. No icon was added, removed or renamed.
+
+- **Sound collections.** A collection is 16 matching sounds for a whole app: tap, press, toggle on and off, open, close, success, error, warning, notify, message, send, delete, loading, complete and reward. **Soft** and **Minimal** are free. **Glass, Wood, Paper, Cosy, Arcade, Future, Playful** and **Classic** come with the paid plans. `MagicGlyphs.sound.play('soft-success')` plays one and `MagicGlyphs.sound.collections()` lists them.
+- **88 more free sounds** in the extra pack: food, home, people, tools, travel, sport and nature. Every sound that was free stays free.
+- **`magic-glyphs sounds`** lists every sound and saves any of them, or a whole collection, as WAV or MP3 files or as one script for a web page. `login` and `sync` also download the Pro sounds.
+- **Sounds that fit.** More than 1,000 icons play something closer to what they show: ships have a ship's horn, the printer prints, the flag flaps, trumpets play a fanfare. Set `sound` to go back to another one, as before.
+- **Tidier lists.** 28 sounds that were nearly the same as another are no longer listed. They still play by name.
+- **MCP server:** `list_sounds` covers the collections and marks what needs a licence.
+
 ## 0.22.1
 
 Motion corrected in 1,265 icons, 57 of them free. No icon was added, removed or renamed.

@@ -291,7 +291,7 @@
     remember:function(d){var v=null;try{v=localStorage.getItem(STORE)}catch(e){}return setOn(v?v==='on':!!d,false)},
     muted:function(){return muted},volume:function(v){if(typeof v==='number')vol=Math.max(0,Math.min(1,v));return vol},
     play:function(){hook();needAudio();return false},icon:function(){hook();needAudio();return false},set:function(){return api},get:function(){return null},
-    defaults:function(o){var c={};for(var k in o||{})c[k]=o[k];return c},wav:function(){return null},names:function(){return []},groups:function(){return {}},
+    defaults:function(o){var c={};for(var k in o||{})c[k]=o[k];return c},wav:function(){return null},names:function(){return []},groups:function(){return {}},collections:function(){return {}},
     add:function(){return api},builtIn:function(){return false},recipe:function(){return null},define:function(){return api},steps:function(){return null},check:function(){return null},unlocked:function(){return unlocked}};
   EARLY.ready=function(){return whenAudio()};
   var QUEUE={enable:1,toggle:1,remember:1,volume:1,set:1,defaults:1,add:1,define:1},LATER={render:1,preload:1};

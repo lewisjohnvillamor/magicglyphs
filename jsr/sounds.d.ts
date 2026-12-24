@@ -1,5 +1,5 @@
 /**
- * The extra sound pack: 428 designed sounds in ten families, on top of the 100 built into the runtime.
+ * The extra sound pack: 548 designed sounds, with two curated collections, on top of the 100 built into the runtime.
  *
  * @example
  * ```ts
@@ -10,7 +10,7 @@
  * ```
  * @module
  */
-import type { GlyphSoundStep } from './runtime.d.ts';
-/** About 400 designed sounds on top of the 100 built in. Add them with MagicGlyphs.sound.add(pack). */
-declare const pack: { v: number; groups: Record<string, string[]>; sounds: Record<string, GlyphSoundStep[]> };
+import type { GlyphSoundCollection, GlyphSoundStep } from './runtime.d.ts';
+/** 548 designed sounds on top of the 100 built in. Add them with MagicGlyphs.sound.add(pack). */
+declare const pack: { v: number; groups: Record<string, string[]>; sounds: Record<string, GlyphSoundStep[]>; collections: Record<string, GlyphSoundCollection> };
 export default pack;

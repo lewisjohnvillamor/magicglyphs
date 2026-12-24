@@ -14,6 +14,7 @@ Usage
   magic-glyphs add --kit <kit> [options]      every icon in a kit, such as ecommerce (see: magic-glyphs kits)
   magic-glyphs add --all [options]
   magic-glyphs illustrations [add <name...> | add --all] [--out <dir>]  paid illustrations: list them, or download the SVG files
+  magic-glyphs sounds [name... | --collection <set>] [--format wav|mp3|js] [--out <dir>]   list the sounds, or save them as files
   magic-glyphs bundle [name...] [--out <file>]                         one script for web pages: the runtime plus the icons you name (all if none)
   magic-glyphs static [--out <dir>] [--styles outline,solid,duotone]   plain SVG files and sprites, no JavaScript
   magic-glyphs registry [--out <dir>] [--homepage <url>]              shadcn registry files to host
@@ -76,7 +77,15 @@ async function download(force){
   const r=await fetch(api+'/v1/icons.json',{headers:{authorization:'Bearer '+key,'x-mg-device':Lic.deviceId()}});
   if(!r.ok){let m='server answered '+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}
   const text=await r.text(),d=JSON.parse(text);if(!d||!Array.isArray(d.icons))throw new Error('the server sent something unexpected');
-  fs.mkdirSync(Lic.home(),{recursive:true});fs.writeFileSync(L.fullFile(),text);return d.icons.length}
+  fs.mkdirSync(Lic.home(),{recursive:true});fs.writeFileSync(L.fullFile(),text);await downloadSounds(api,key);return d.icons.length}
+// the Pro sounds come next to the icons. Icons are what matters most, so a problem here is a warning, never a failed sync
+async function downloadSounds(api,key){
+  try{const r=await fetch(api+'/v1/sounds.json',{headers:{authorization:'Bearer '+key,'x-mg-device':Lic.deviceId()}});
+    if(r.status===404||r.status===503)return 0; // a server that has no Pro sounds yet
+    if(!r.ok){let m='server answered '+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}
+    const text=await r.text(),d=JSON.parse(text);if(!d||!d.sounds||!d.collections)throw new Error('the server sent something unexpected');
+    fs.writeFileSync(L.proFile(),text);const n=Object.keys(d.sounds).length;console.log('Downloaded '+n+' Pro sounds.');return n
+  }catch(e){process.stderr.write('magic-glyphs: the Pro sounds were not downloaded ('+e.message+')\n');return 0}}
 function fail(msg){process.stderr.write('magic-glyphs: '+msg+'\n');process.exit(1)}
 // where to buy a licence; MAGIC_GLYPHS_BUY or package.json "magicGlyphs.buy"
 const buyUrl=()=>process.env.MAGIC_GLYPHS_BUY||(require('../package.json').magicGlyphs||{}).buy||'';
@@ -154,6 +163,30 @@ try{
         if(!r.ok){let m='server answered '+r.status;try{m=(await r.json()).error||m}catch(e){}fail(m)}
         fs.writeFileSync(path.join(dir,n+'.svg'),await r.text());console.log('Wrote '+path.relative(process.cwd(),path.join(dir,n+'.svg')))}
       console.log('Use one with: <magic-illustration src="/illustrations/'+names[0]+'.svg"></magic-illustration>  (docs: https://magicglyphs.com/docs/illustrations/)')})().catch(e=>fail(e.message))}}
+  else if(cmd==='sounds'||cmd==='sound'){
+    // list the sounds, or save them: WAV and MP3 files for apps, games and video, or one script (js) that adds them to a web page
+    const S=L.MG.sound,have=S.collections(),sets=Object.assign({},have,L.proSounds.collections),here=n=>S.builtIn(n)||!!S.steps(n),set=opt.collection;
+    if(set&&!Object.prototype.hasOwnProperty.call(sets,set))fail('No collection "'+set+'". Collections: '+Object.keys(sets).join(', '));
+    const names=[...new Set(set?Object.values(sets[set].roles).concat(pos):pos)];
+    if(!names.length){const fams=S.groups();delete fams.collections;delete fams.yours;for(const g in L.proSounds.groups)if(g!=='collections')fams[g]=[...new Set((fams[g]||[]).concat(L.proSounds.groups[g]))];
+      const mark=n=>n+(L.proNames.has(n)?'*':'');
+      if(opt.json){console.log(JSON.stringify({collections:Object.keys(sets).map(k=>({name:k,note:sets[k].note,pro:!!L.proSounds.collections[k],roles:sets[k].roles})),families:Object.keys(fams).map(k=>({family:k,sounds:fams[k].map(n=>({name:n,pro:L.proNames.has(n)}))}))}));return}
+      console.log('Collections: matching sets of 16 sounds (tap, success, error, send...)');Object.keys(sets).forEach(k=>console.log('  '+(k+(L.proSounds.collections[k]?'*':'')).padEnd(12)+sets[k].note));
+      console.log('\nSounds by family');Object.keys(fams).forEach(k=>console.log('  '+k.padEnd(12)+fams[k].map(mark).join(' ')));
+      console.log('\n* Pro: comes with the paid plans.\nSave a set with: magic-glyphs sounds --collection soft --format wav --out sounds');return}
+    const format=opt.format||'wav';if(!['wav','mp3','js'].includes(format))fail('--format for sounds is wav, mp3 or js.');
+    const wrong=names.filter(n=>!here(n)&&!L.proNames.has(n));if(wrong.length)fail('No sound called '+wrong.join(', ')+'. List them with: magic-glyphs sounds');
+    const locked=names.filter(n=>!here(n));if(locked.length){if(Lic.current().ok)fail(L.soundProblem(locked[0]));failBuy((set&&L.proSounds.collections[set]?'The '+sets[set].label+' collection':locked.length>1?locked.join(', ')+' are Pro sounds. They':'"'+locked[0]+'" is a Pro sound. It')+' come'+(set&&L.proSounds.collections[set]||locked.length===1?'s':'')+' with the paid plans. '+Lic.current().reason)}
+    const dir=path.resolve(opt.out||'magic-glyphs-sounds');
+    if(format==='js'){const pack={v:2,groups:{},sounds:{},collections:set?{[set]:sets[set]}:{}},f=path.join(dir,(set||'sounds')+'.js');names.forEach(n=>{if(!S.builtIn(n))pack.sounds[n]=S.steps(n)});pack.groups[set||'picked']=Object.keys(pack.sounds);
+      if(!opt['dry-run']){fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(f,"(function(root,pack){if(typeof module==='object'&&module.exports)module.exports=pack;var MG=root&&root.MagicGlyphs;if(MG&&MG.sound&&MG.sound.add)MG.sound.add(pack)})(typeof self!=='undefined'?self:this,"+JSON.stringify(pack)+');\n')}
+      console.log((opt['dry-run']?'Would write ':'Wrote ')+names.length+' sounds to '+f+'. Load it after the runtime, then: MagicGlyphs.sound.play(\''+names[0]+'\')');return}
+    if(opt['dry-run']){console.log('Would write '+names.length+' file'+(names.length>1?'s':'')+' to '+dir);return}
+    (async()=>{const A=require('../tools/audio.js');fs.mkdirSync(dir,{recursive:true});
+      if(format==='mp3'&&require('child_process').spawnSync('ffmpeg',['-version']).error)fail('MP3 files need ffmpeg (https://ffmpeg.org). WAV files need nothing extra: use --format wav.');
+      for(const n of names){const wav=Buffer.from(S.wav(await S.render('',{sound:n,delay:0,pan:0},A.OfflineContext))),f=path.join(dir,n+'.'+format);
+        if(format==='wav')fs.writeFileSync(f,wav);else{const r=require('child_process').spawnSync('ffmpeg',['-y','-loglevel','error','-i','pipe:0','-b:a','192k',f],{input:wav});if(r.status)throw new Error('ffmpeg could not write '+f+': '+r.stderr)}}
+      console.log('Wrote '+names.length+' file'+(names.length>1?'s':'')+' to '+dir)})().catch(e=>fail(e.message))}
   else if(cmd==='update'){const mine=require('../package.json').version;
     const newer=(a,b)=>{const x=a.split(/[.-]/).map(Number),y=b.split(/[.-]/).map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
     (async()=>{let latest=null;try{const r=await fetch('https://registry.npmjs.org/magic-glyphs/latest');if(r.ok)latest=(await r.json()).version}catch(e){}

@@ -301,7 +301,7 @@
   var num=function(v,d,lo,hi){v=parseFloat(v);return isFinite(v)?Math.max(lo,Math.min(hi,v)):d};
   // ---- custom sounds: a designed synth (a list of steps) or an audio file, attached to an icon (S.custom) or named with sound.define ----
   // a step is ['t', hz, start s, length s, level 0-1, wave, end hz?] for a tone or ['n', hz, end hz, start s, length s, level 0-1, q?] for filtered noise
-  var WAVES={sine:1,triangle:1,square:1,sawtooth:1},DEFS={},BUFS={},LOADING={},EXTRA={},EXTRA_GROUPS={};
+  var WAVES={sine:1,triangle:1,square:1,sawtooth:1},DEFS={},BUFS={},LOADING={},EXTRA={},EXTRA_GROUPS={},COLLS={};
   var fin=function(v,lo,hi){return typeof v==='number'&&isFinite(v)&&v>=lo&&v<=hi};
   function cleanSteps(a){if(!Array.isArray(a)||!a.length||a.length>48)return null;var out=[];
     for(var i=0;i<a.length;i++){var x=a[i];if(!Array.isArray(x))return null;
@@ -433,7 +433,10 @@
       var mine=Object.keys(DEFS).filter(function(n){return !EXTRA[n]});if(mine.length)g.yours=mine;return g},
     // add a pack of sounds, like the extra pack in magic-glyphs/sounds: {groups:{family:[names]}, sounds:{name:steps}}
     add:function(pack){if(!pack||!pack.sounds)return api;var n,c;for(n in pack.sounds){if(SND[n]||!/^[a-z0-9-]{1,40}$/.test(n))continue;c=cleanDef({synth:pack.sounds[n]});if(c){DEFS[n]=c;EXTRA[n]=1}}
+      for(var co in pack.collections||{})COLLS[co]=pack.collections[co];
       for(var g in pack.groups||{}){var have=EXTRA_GROUPS[g]||[];EXTRA_GROUPS[g]=have.concat((pack.groups[g]||[]).filter(function(x){return EXTRA[x]&&have.indexOf(x)<0}))}return api},
+    // curated matching sets from the extra pack: {soft:{label, note, roles:{success:'soft-success', ...}}, ...}
+    collections:function(){moreSounds();return JSON.parse(JSON.stringify(COLLS))},
     // true for the 100 sounds built into the runtime
     builtIn:function(name){return !!SND[name]},
     // a built-in sound as an icon can carry it (the icon's q field): [name, level, steps], or null

@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// Note: this builds the first 428 sounds only. The published pack (web/sounds-more.js) also holds newer sounds that are built separately,
+// so running this file replaces the pack with the older, smaller one.
 // Builds the extra sound pack (web/sounds-more.js): about 400 designed sounds on top of the 100 built into the runtime.
 // Each sound is a list of steps the runtime plays: ['t', hz, start, length, level, wave, endHz?] or ['n', fromHz, toHz, start, length, level, focus].
 // Levels are measured after rendering and trimmed so every sound sits at the same loudness as the built-in ones.

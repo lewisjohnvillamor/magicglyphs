@@ -48,6 +48,8 @@ export interface GlyphSoundOptions {
   src?: string;
 }
 /** One layer of a designed sound: a tone ['t', hz, start s, length s, level 0-1, wave, end hz?] or filtered noise ['n', hz, end hz, start s, length s, level 0-1, focus?]. */
+/** One curated set: 16 jobs (tap, success, error, message...), each with the name of the sound that does it. */
+export interface GlyphSoundCollection { label: string; note: string; roles: Record<string, string> }
 export type GlyphSoundStep = ['t', number, number, number, number, 'sine' | 'triangle' | 'square' | 'sawtooth', number?] | ['n', number, number, number, number, number, number?];
 /** Your own sound: an audio file, or a design made of steps. */
 export type GlyphCustomSound = { src: string } | { synth: GlyphSoundStep[] };
@@ -79,8 +81,10 @@ export interface GlyphSound {
   names(): string[];
   /** The built-in sounds by family (interface, alerts, motion, impacts, nature, musical, game, machines), plus yours. */
   groups(): Record<string, string[]>;
+  /** Curated matching sets from the extra pack: { soft: { label, note, roles: { success: 'soft-success', ... } }, ... }. Empty until the pack is added. */
+  collections(): Record<string, GlyphSoundCollection>;
   /** Add a pack of sounds, such as the extra pack: import pack from 'magic-glyphs/sounds'. */
-  add(pack: { groups?: Record<string, string[]>; sounds: Record<string, GlyphSoundStep[]> }): MagicGlyphsRuntime;
+  add(pack: { groups?: Record<string, string[]>; sounds: Record<string, GlyphSoundStep[]>; collections?: Record<string, GlyphSoundCollection> }): MagicGlyphsRuntime;
   /** True for the 100 sounds built into the runtime. */
   builtIn(name: string): boolean;
   /** Add your own named sound; null removes it. Built-in names cannot be replaced. */

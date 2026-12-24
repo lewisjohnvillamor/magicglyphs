@@ -13,6 +13,7 @@
 - **1,500 free icons** in this package under the MIT licence, for personal and commercial use. No sign-up.
 - **12,300+ icons** in the full library with a licence key: interface, arrows, files, commerce, devices, media, food, nature, people, travel and flags.
 - **Live states with sound:** `<magic-glyph name="terminal" state="working" sound>` shows waiting, working, done or failed on any icon, with a quiet tick while it works and a chime when it is done. The same `state` prop works in React and Vue.
+- **Sound collections:** 16 matching sounds for a whole app, from tap to success. Soft and Minimal are free, eight more come with a licence. `npx magic-glyphs sounds` saves any of them as WAV or MP3. ([docs](https://magicglyphs.com/docs/sound/))
 - **Tiny:** about 12 KB compressed for the code that draws and animates every icon (the sound engine, about 6 KB, loads only when a page uses sound), about 0.2 KB per icon (import single icons: `magic-glyphs/icons/heart`), and no browser dependencies.
 - **Animated GIF, APNG, MP4 and WebM** for places that cannot run code: `--format gif`, video with the sound baked in.
 - **Accessible:** respects reduced motion, takes an accessible label, and sound is easy to mute.
